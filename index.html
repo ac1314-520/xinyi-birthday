@@ -17744,7 +17744,7 @@ window.XINYI_PHOTOS = [
     if (lastX !== null) {
       const dx = (smoothX - lastX) * 3.4;
       const dy = (smoothY - lastY) * 2.4;
-      if (Math.abs(dx) + Math.abs(dy) > 0.0015) api.gestureRotate(dx, dy);
+      if (Math.abs(dx) + Math.abs(dy) > 0.004) api.gestureRotate(dx, dy);
     }
     lastX = smoothX;
     lastY = smoothY;
