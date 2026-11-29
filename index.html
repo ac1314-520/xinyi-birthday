@@ -17204,11 +17204,10 @@ window.XINYI_PHOTOS = [
     const build = reduceMotion ? 1 : Math.min(1, elapsed / 2.4);
     const progress = reduceMotion ? 1 : easeOutCubic(build);
 
-    if (!reduceMotion) {
-      state.yaw += (state.targetYaw - state.yaw) * 0.06 + (state.autoRotate ? dt * (0.22 + state.disperse * 0.72) : 0);
-    } else {
-      state.yaw = state.targetYaw;
-    }
+    // Keep the cake and its photo wall turning even when the OS asks for
+    // reduced motion: this rotation is the core interaction, not decoration.
+    state.yaw += (state.targetYaw - state.yaw) * 0.06
+      + (state.autoRotate ? dt * (0.3 + state.disperse * 0.9) : 0);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -17508,6 +17507,8 @@ window.XINYI_PHOTOS = [
     isBlown: () => state.blown,
     isFailed: () => state.failed,
     getTheme: () => state.theme,
+    getRotation: () => state.yaw,
+    getDisperse: () => state.disperse,
   };
 })();
 
