@@ -13247,6 +13247,314 @@ body.photo-viewer-open {
   animation-delay: 1.55s;
 }
 
+/* Center the numbers that sit inside circular marks. */
+.frames-title__num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15em;
+  height: 1em;
+  margin: 0 0.03em;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.age-seal__num {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  line-height: 1;
+}
+
+.birthday-pack__seal b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Trigger for the gesture-summoned centered photo. */
+.cake-focus-trigger {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(239, 211, 162, 0.34);
+  border-radius: 999px;
+  background: rgba(8, 11, 19, 0.48);
+  color: rgba(248, 227, 190, 0.84);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.cake-focus-trigger:hover {
+  border-color: rgba(239, 211, 162, 0.65);
+  color: #fff2d7;
+}
+
+/* A single summoned photo, large enough to actually look at. */
+.cake-focus {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.cake-focus:not([hidden]) {
+  pointer-events: auto;
+}
+
+.cake-focus.is-open {
+  opacity: 1;
+}
+
+.cake-focus__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(32, 22, 14, 0.28), transparent 45%),
+    rgba(3, 6, 12, 0.74);
+  backdrop-filter: blur(8px);
+}
+
+.cake-focus__frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 82vw);
+  max-height: 78vh;
+  margin: 0;
+  padding: 10px 10px 0;
+  border: 1px solid rgba(255, 236, 203, 0.46);
+  border-radius: 2px;
+  background: #f2eadc;
+  box-shadow:
+    0 22px 70px rgba(0, 0, 0, 0.46),
+    0 0 0 5px rgba(255, 241, 214, 0.045);
+  color: #30261f;
+  transform: rotate(-0.7deg) scale(0.9);
+  opacity: 0;
+  transition: transform 440ms cubic-bezier(.18,.8,.2,1), opacity 300ms ease;
+}
+
+.cake-focus.is-open .cake-focus__frame {
+  opacity: 1;
+  transform: rotate(-0.7deg) scale(1);
+}
+
+.cake-focus__photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(156, 120, 78, 0.35);
+  background: #0c1018;
+}
+
+.cake-focus__photo img {
+  display: block;
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+}
+
+.cake-focus__glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16), transparent 34%, transparent 68%, rgba(255, 244, 221, 0.06));
+  pointer-events: none;
+}
+
+.cake-focus__caption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 11px 4px 13px;
+}
+
+.cake-focus__counter {
+  color: #a15740;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cake-focus__title {
+  margin: 0;
+  color: #30261f;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.cake-focus__meta {
+  grid-column: 2;
+  margin: 0;
+  color: rgba(48, 38, 31, 0.58);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.cake-focus__close {
+  position: absolute;
+  z-index: 5;
+  top: -34px;
+  right: -1px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 239, 211, 0.48);
+  border-radius: 50%;
+  background: rgba(7, 10, 17, 0.38);
+  color: #fbf0dd;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cake-focus__arrow {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 58px;
+  border: 1px solid rgba(255, 236, 204, 0.28);
+  background: rgba(15, 12, 9, 0.28);
+  color: #f8e8cd;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.cake-focus__arrow:hover {
+  border-color: rgba(255, 236, 204, 0.65);
+  background: rgba(74, 48, 25, 0.44);
+}
+
+.cake-focus__arrow--prev {
+  left: -54px;
+}
+
+.cake-focus__arrow--next {
+  right: -54px;
+}
+
+.cake-focus__hint {
+  position: absolute;
+  z-index: 2;
+  bottom: 20px;
+  left: 50%;
+  margin: 0;
+  color: rgba(248, 231, 201, 0.58);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+body.is-cake-focus-open {
+  overflow: hidden;
+}
+
+@media (max-width: 620px) {
+  .cake-focus {
+    padding: 16px;
+  }
+
+  .cake-focus__frame {
+    width: min(84vw, 360px);
+    max-height: 76vh;
+  }
+
+  .cake-focus__photo img {
+    max-height: 55vh;
+  }
+
+  .cake-focus__arrow {
+    top: auto;
+    bottom: -46px;
+    width: 42px;
+    height: 38px;
+    font-size: 27px;
+    transform: none;
+  }
+
+  .cake-focus__arrow--prev {
+    left: 0;
+  }
+
+  .cake-focus__arrow--next {
+    right: 0;
+  }
+
+  .cake-focus__close {
+    top: -35px;
+  }
+
+  .cake-focus__hint {
+    bottom: 8px;
+    font-size: 8px;
+  }
+
+  .cake-focus__caption {
+    padding: 8px 3px 10px;
+  }
+
+  .cake-focus__title {
+    font-size: 17px;
+  }
+
+  .cake-focus-trigger {
+    min-height: 32px;
+    padding: 0 9px;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cake-focus,
+  .cake-focus__frame,
+  .cake-focus__arrow {
+    transition: none;
+  }
+}
+
+.frames-title__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1em;
+  margin: 0 0.03em;
+  line-height: 1;
+  vertical-align: 0.06em;
+  transform: none;
+}
+
+.frames-title__line:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .frames-title__line:last-child {
+    font-size: 0.94em;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -13626,8 +13934,8 @@ body.photo-viewer-open {
           <p class="section-label"><span>01</span> THE 81 FRAMES</p>
           <div class="frames-head__grid">
             <h2 class="display-title frames-title">
-              一年不是<br />
-              <em>十二个月</em>，<br />
+              <span class="frames-title__line">一年不是</span>
+              <span class="frames-title__line"><em>十二个月</em>，</span>
               <span class="frames-title__line frames-title__line--number">是 <span class="frames-title__num">81</span> 个</span>
               <span class="frames-title__line">被拍下来的日子。</span>
             </h2>
@@ -14155,9 +14463,10 @@ body.photo-viewer-open {
               <video id="cakeCamVideo" muted playsinline></video>
               <canvas id="cakeCamOverlay" aria-hidden="true"></canvas>
               <span class="cake-cam-preview__tag">LOCAL · 手势</span>
-              <p class="cake-cam-preview__hint" id="cakeCamStatus">手掌左右移动，旋转蛋糕</p>
+              <p class="cake-cam-preview__hint" id="cakeCamStatus">张开手掌看中间这张，左右挥手翻页</p>
               <button class="cake-cam-preview__close" id="cakeCamClose" type="button" aria-label="关闭手势摄像头">×</button>
             </div>
+            <button class="cake-focus-trigger" id="cakeFocusButton" type="button">看中间这张</button>
           </div>
 
           <div class="cake-tools">
@@ -14177,6 +14486,25 @@ body.photo-viewer-open {
             </button>
             <button class="cake-action" id="openPhotoArchive" type="button">这一年的 81 页</button>
             <button class="cake-action cake-action--quiet" id="replayCake" type="button">再看一次</button>
+          </div>
+
+          <div class="cake-focus" id="cakeFocus" hidden role="dialog" aria-modal="true" aria-label="照片特写">
+            <div class="cake-focus__backdrop" aria-hidden="true"></div>
+            <figure class="cake-focus__frame">
+              <button class="cake-focus__close" id="cakeFocusClose" type="button" aria-label="关闭照片">×</button>
+              <button class="cake-focus__arrow cake-focus__arrow--prev" id="cakeFocusPrev" type="button" aria-label="上一张">‹</button>
+              <div class="cake-focus__photo">
+                <img id="cakeFocusImage" alt="" />
+                <span class="cake-focus__glare" aria-hidden="true"></span>
+              </div>
+              <figcaption class="cake-focus__caption">
+                <span class="cake-focus__counter" id="cakeFocusCounter">01 / 81</span>
+                <p class="cake-focus__title" id="cakeFocusTitle">那一年</p>
+                <p class="cake-focus__meta" id="cakeFocusMeta">胡欣仪 · 二十一岁</p>
+              </figcaption>
+              <button class="cake-focus__arrow cake-focus__arrow--next" id="cakeFocusNext" type="button" aria-label="下一张">›</button>
+            </figure>
+            <p class="cake-focus__hint">左右挥手 · 翻到下一张 · 握拳收回</p>
           </div>
         </div>
       </div>
@@ -18424,6 +18752,20 @@ window.XINYI_PHOTOS = [
     getTheme: () => state.theme,
     getRotation: () => state.yaw,
     getDisperse: () => state.disperse,
+    getCenterPhotoIndex: () => {
+      if (!photoWallData.length) return 0;
+      let best = 0;
+      let bestDiff = Infinity;
+      photoWallData.forEach((data, index) => {
+        const world = ((data.angle + state.yaw) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const diff = Math.min(world, Math.PI * 2 - world);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = index;
+        }
+      });
+      return photoWallData[best]?.photoIndex ?? 0;
+    },
   };
 })();
 
@@ -18461,6 +18803,8 @@ window.XINYI_PHOTOS = [
   let farFrames = 0;
   let dispersed = false;
   let spreadOpen = false;
+  let focusSwipeX = null;
+  let lastFocusFlipAt = 0;
   let lastGesture = "";
   let gestureFrames = 0;
   let lastFrameAt = 0;
@@ -18490,6 +18834,7 @@ window.XINYI_PHOTOS = [
     farFrames = 0;
     lastGesture = "";
     gestureFrames = 0;
+    focusSwipeX = null;
   };
 
   const loadScript = (url, timeoutMs = 9000) => new Promise((resolve, reject) => {
@@ -18573,7 +18918,7 @@ window.XINYI_PHOTOS = [
       resetTracking();
       if (status && performance.now() - lastStatusAt > 1200) {
         lastStatusAt = performance.now();
-        setStatus("手掌旋转 · 靠近屏幕散成粒子 · 张开放大照片 · 握拳收回");
+        setStatus("张开手掌召唤中间照片 · 左右挥手翻页 · 握拳收回");
       }
       return;
     }
@@ -18591,6 +18936,48 @@ window.XINYI_PHOTOS = [
     const palmY = lm[9].y;
     const api = window.XINYI_PARTICLE_CAKE;
     if (!api) return;
+
+    const focus = window.XINYI_PHOTO_FOCUS;
+    const focusOpen = Boolean(focus?.isOpen?.());
+
+    if (focusOpen) {
+      if (gesture === "fist" && gestureFrames >= 2) {
+        focus.close();
+        focusSwipeX = null;
+        lastX = null;
+        lastY = null;
+        setStatus("✊ 照片收回 · 继续挥手或转动手掌");
+        return;
+      }
+      if (gesture === "open") {
+        if (focusSwipeX !== null) {
+          const dx = palmX - focusSwipeX;
+          if (Math.abs(dx) > 0.045 && performance.now() - lastFocusFlipAt > 550) {
+            lastFocusFlipAt = performance.now();
+            focus.next(dx > 0 ? 1 : -1);
+            setStatus(dx > 0 ? "👋 向右翻页" : "👋 向左翻页");
+          }
+        }
+        focusSwipeX = palmX;
+      } else {
+        focusSwipeX = null;
+      }
+      return;
+    }
+
+    focusSwipeX = null;
+
+    if (gesture === "open" && gestureFrames >= 3) {
+      if (focus?.summonCenter) {
+        spreadOpen = false;
+        api.setPhotoSpread(false);
+        focus.summonCenter();
+        lastX = null;
+        lastY = null;
+        setStatus("✋ 照片已召唤 · 左右挥手翻页 · 握拳收回");
+        return;
+      }
+    }
 
     smoothX = smoothX === null ? palmX : smoothX * 0.7 + palmX * 0.3;
     smoothY = smoothY === null ? palmY : smoothY * 0.7 + palmY * 0.3;
@@ -18632,11 +19019,7 @@ window.XINYI_PHOTOS = [
       setStatus("手掌远离 · 蛋糕重新合拢");
     }
 
-    if (gesture === "open" && gestureFrames >= 3 && !spreadOpen) {
-      spreadOpen = true;
-      api.setPhotoSpread(true);
-      setStatus("✋ 五指张开 · 照片展开 · 移动手掌旋转");
-    } else if (gesture === "fist") {
+    if (gesture === "fist") {
       if (spreadOpen) {
         spreadOpen = false;
         api.setPhotoSpread(false);
@@ -18671,6 +19054,7 @@ window.XINYI_PHOTOS = [
     setUi(false);
     dispersed = false;
     spreadOpen = false;
+    focusSwipeX = null;
     resetTracking();
     window.XINYI_PARTICLE_CAKE?.setGestureActive?.(false);
     window.XINYI_PARTICLE_CAKE?.setPhotoSpread?.(false);
@@ -19365,6 +19749,141 @@ window.XINYI_PHOTOS = [
     const trigger = document.getElementById("openPhotoArchive");
     if (trigger) trigger.click();
   });
+})();
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  const overlay = document.getElementById("cakeFocus");
+  const image = document.getElementById("cakeFocusImage");
+  const title = document.getElementById("cakeFocusTitle");
+  const meta = document.getElementById("cakeFocusMeta");
+  const counter = document.getElementById("cakeFocusCounter");
+  const closeButton = document.getElementById("cakeFocusClose");
+  const prevButton = document.getElementById("cakeFocusPrev");
+  const nextButton = document.getElementById("cakeFocusNext");
+  const trigger = document.getElementById("cakeFocusButton");
+  const frame = overlay?.querySelector(".cake-focus__frame");
+  if (!overlay || !image || !title || !meta || !counter || !frame) return;
+
+  const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
+  if (!photos.length) {
+    if (trigger) trigger.hidden = true;
+    return;
+  }
+
+  let currentIndex = 0;
+  let isOpen = false;
+  let returnFocus = null;
+  let pointerStartX = null;
+  let pointerStartY = null;
+
+  const pad = (value) => String(value).padStart(2, "0");
+
+  const setPhoto = (index, direction = 0) => {
+    currentIndex = (index + photos.length) % photos.length;
+    const photo = photos[currentIndex];
+    image.classList.remove("is-changing");
+    image.src = photo.large || photo.card;
+    image.alt = photo.alt || photo.label;
+    title.textContent = photo.label;
+    meta.textContent = `${photo.month} · ${photo.shortLabel || "这一年"}`;
+    counter.textContent = `${pad(currentIndex + 1)} / ${pad(photos.length)}`;
+    if (direction && image.animate) {
+      image.animate(
+        [
+          { opacity: 0.2, transform: `translateX(${direction * 22}px) scale(0.97)` },
+          { opacity: 1, transform: "translateX(0) scale(1)" },
+        ],
+        { duration: 360, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    }
+  };
+
+  const openAt = (index) => {
+    returnFocus = document.activeElement;
+    setPhoto(Number.isFinite(index) ? index : currentIndex);
+    overlay.hidden = false;
+    isOpen = true;
+    document.body.classList.add("is-cake-focus-open");
+    requestAnimationFrame(() => overlay.classList.add("is-open"));
+    window.setTimeout(() => closeButton?.focus({ preventScroll: true }), 80);
+  };
+
+  const close = () => {
+    if (!isOpen) return;
+    isOpen = false;
+    overlay.classList.remove("is-open");
+    document.body.classList.remove("is-cake-focus-open");
+    window.setTimeout(() => {
+      if (!isOpen) overlay.hidden = true;
+    }, 240);
+    if (returnFocus && typeof returnFocus.focus === "function") {
+      returnFocus.focus({ preventScroll: true });
+    }
+  };
+
+  const next = (direction = 1) => {
+    if (!isOpen) return;
+    setPhoto(currentIndex + direction, direction);
+  };
+
+  const summonCenter = () => {
+    const centerIndex = window.XINYI_PARTICLE_CAKE?.getCenterPhotoIndex?.();
+    openAt(Number.isFinite(centerIndex) ? centerIndex : currentIndex);
+  };
+
+  trigger?.addEventListener("click", () => {
+    if (isOpen) close();
+    else summonCenter();
+  });
+
+  closeButton?.addEventListener("click", close);
+  prevButton?.addEventListener("click", () => next(-1));
+  nextButton?.addEventListener("click", () => next(1));
+  overlay.querySelector(".cake-focus__backdrop")?.addEventListener("click", close);
+
+  frame.addEventListener("pointerdown", (event) => {
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+  });
+
+  frame.addEventListener("pointerup", (event) => {
+    if (pointerStartX === null) return;
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+    pointerStartX = null;
+    pointerStartY = null;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      next(dx < 0 ? 1 : -1);
+    }
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (!isOpen) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      next(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      next(-1);
+    }
+  });
+
+  window.XINYI_PHOTO_FOCUS = {
+    open: openAt,
+    close,
+    next,
+    prev: () => next(-1),
+    summonCenter,
+    isOpen: () => isOpen,
+    current: () => currentIndex,
+  };
 })();
 
 </script>
