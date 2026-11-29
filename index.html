@@ -13555,6 +13555,319 @@ body.is-cake-focus-open {
   }
 }
 
+/* Five-picture carousel summoned from the cake. */
+.cake-focus {
+  overflow: hidden;
+}
+
+.cake-focus__frame {
+  width: min(1180px, 96vw);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f7ead5;
+  transform: translateY(12px) scale(0.97);
+}
+
+.cake-focus.is-open .cake-focus__frame {
+  transform: translateY(0) scale(1);
+}
+
+.cake-focus__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 22px);
+  width: 100%;
+  perspective: 1200px;
+}
+
+.cake-focus__slide {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 6px 6px 0;
+  border: 1px solid rgba(255, 239, 215, 0.48);
+  border-radius: 1px;
+  background: #f3eadb;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+  opacity: 0.52;
+  transform: translateY(20px) rotate(-1.2deg) scale(0.86);
+  transition:
+    width 420ms cubic-bezier(.18,.8,.2,1),
+    height 420ms cubic-bezier(.18,.8,.2,1),
+    opacity 360ms ease,
+    transform 420ms cubic-bezier(.18,.8,.2,1),
+    filter 360ms ease;
+  cursor: pointer;
+  filter: saturate(0.86);
+}
+
+.cake-focus__slide.is-far {
+  width: clamp(72px, 13vw, 190px);
+}
+
+.cake-focus__slide.is-near {
+  width: clamp(118px, 22vw, 300px);
+  z-index: 2;
+  opacity: 0.8;
+  transform: translateY(10px) rotate(-0.5deg) scale(0.94);
+}
+
+.cake-focus__slide.is-center {
+  width: clamp(230px, 35vw, 470px);
+  z-index: 3;
+  opacity: 1;
+  transform: translateY(0) rotate(-0.7deg) scale(1);
+  filter: saturate(1);
+}
+
+.cake-focus__slide-photo {
+  display: block;
+  overflow: hidden;
+  height: clamp(92px, 24vh, 310px);
+  border: 1px solid rgba(145, 109, 70, 0.32);
+  background: #10141c;
+}
+
+.cake-focus__slide.is-near .cake-focus__slide-photo {
+  height: clamp(150px, 34vh, 390px);
+}
+
+.cake-focus__slide.is-center .cake-focus__slide-photo {
+  height: clamp(260px, 52vh, 560px);
+}
+
+.cake-focus__slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cake-focus__slide.is-far img {
+  opacity: 0.72;
+}
+
+.cake-focus__slide-foot {
+  display: block;
+  overflow: hidden;
+  min-height: 22px;
+  padding: 5px 2px 6px;
+  color: rgba(57, 43, 31, 0.58);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cake-focus__slide.is-center .cake-focus__slide-foot {
+  min-height: 27px;
+  padding-top: 7px;
+  color: #884734;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.cake-focus__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.cake-focus__counter {
+  color: rgba(248, 219, 169, 0.72);
+  font-size: 8px;
+}
+
+.cake-focus__title {
+  color: #f8ead3;
+  font-size: clamp(18px, 2.2vw, 27px);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.cake-focus__meta {
+  color: rgba(248, 234, 211, 0.62);
+}
+
+.cake-focus__auto {
+  margin-top: 2px;
+  color: rgba(248, 219, 169, 0.46);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.cake-focus__close {
+  top: -38px;
+  right: 0;
+}
+
+.cake-focus__arrow {
+  top: 50%;
+  border-color: rgba(255, 236, 204, 0.32);
+  background: rgba(8, 10, 16, 0.44);
+  backdrop-filter: blur(8px);
+}
+
+.cake-focus__arrow--prev {
+  left: max(-48px, calc(50% - 520px));
+}
+
+.cake-focus__arrow--next {
+  right: max(-48px, calc(50% - 520px));
+}
+
+.cake-focus__hint {
+  bottom: 18px;
+}
+
+.cake-focus__backdrop::before {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(circle, rgba(255, 228, 175, 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(216, 231, 255, 0.7) 0 1px, transparent 1.6px);
+  background-position: 0 0, 23px 31px;
+  background-size: 57px 63px, 71px 79px;
+  content: "";
+  mask-image: radial-gradient(ellipse at 50% 44%, #000 0 35%, transparent 78%);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .cake-focus__frame {
+    width: 96vw;
+  }
+
+  .cake-focus__stage {
+    gap: 6px;
+  }
+
+  .cake-focus__slide.is-far {
+    width: 58px;
+  }
+
+  .cake-focus__slide.is-near {
+    width: 96px;
+  }
+
+  .cake-focus__slide.is-center {
+    width: clamp(210px, 60vw, 280px);
+  }
+
+  .cake-focus__slide-photo {
+    height: 78px;
+  }
+
+  .cake-focus__slide.is-near .cake-focus__slide-photo {
+    height: 126px;
+  }
+
+  .cake-focus__slide.is-center .cake-focus__slide-photo {
+    height: clamp(265px, 42vh, 380px);
+  }
+
+  .cake-focus__slide-foot {
+    min-height: 17px;
+    padding: 3px 1px 4px;
+    font-size: 5.5px;
+  }
+
+  .cake-focus__slide.is-center .cake-focus__slide-foot {
+    min-height: 21px;
+    font-size: 7px;
+  }
+
+  .cake-focus__caption {
+    margin-top: 8px;
+  }
+
+  .cake-focus__arrow {
+    top: auto;
+    bottom: -47px;
+    transform: none;
+  }
+
+  .cake-focus__arrow--prev {
+    left: 0;
+  }
+
+  .cake-focus__arrow--next {
+    right: 0;
+  }
+
+  .cake-focus__close {
+    top: -38px;
+  }
+
+  .cake-focus__hint {
+    bottom: 4px;
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cake-focus__slide {
+    transition: none;
+  }
+}
+
+/* Center the countdown digit exactly inside its ring. */
+.gift-countdown strong {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 5px;
+  line-height: 1;
+  text-align: center;
+}
+
+.gift-countdown small {
+  z-index: 3;
+}
+
+/* Five cards on wider screens, three readable cards plus peeks on phones. */
+.cake-focus__slide.is-far {
+  width: clamp(66px, 10vw, 130px);
+}
+
+.cake-focus__slide.is-near {
+  width: clamp(112px, 18vw, 230px);
+}
+
+.cake-focus__slide.is-center {
+  width: clamp(230px, 30vw, 400px);
+}
+
+@media (max-width: 720px) {
+  .cake-focus__slide.is-far {
+    width: 52px;
+  }
+
+  .cake-focus__slide.is-near {
+    width: 86px;
+  }
+
+  .cake-focus__slide.is-center {
+    width: clamp(205px, 56vw, 270px);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -14493,18 +14806,22 @@ body.is-cake-focus-open {
             <figure class="cake-focus__frame">
               <button class="cake-focus__close" id="cakeFocusClose" type="button" aria-label="关闭照片">×</button>
               <button class="cake-focus__arrow cake-focus__arrow--prev" id="cakeFocusPrev" type="button" aria-label="上一张">‹</button>
-              <div class="cake-focus__photo">
-                <img id="cakeFocusImage" alt="" />
-                <span class="cake-focus__glare" aria-hidden="true"></span>
+              <div class="cake-focus__stage" id="cakeFocusStage">
+                <div class="cake-focus__slide" data-slot="-2"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
+                <div class="cake-focus__slide" data-slot="-1"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
+                <div class="cake-focus__slide" data-slot="0"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
+                <div class="cake-focus__slide" data-slot="1"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
+                <div class="cake-focus__slide" data-slot="2"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
               </div>
               <figcaption class="cake-focus__caption">
                 <span class="cake-focus__counter" id="cakeFocusCounter">01 / 81</span>
                 <p class="cake-focus__title" id="cakeFocusTitle">那一年</p>
                 <p class="cake-focus__meta" id="cakeFocusMeta">胡欣仪 · 二十一岁</p>
+                <span class="cake-focus__auto" aria-hidden="true">AUTO · 5 FRAMES</span>
               </figcaption>
               <button class="cake-focus__arrow cake-focus__arrow--next" id="cakeFocusNext" type="button" aria-label="下一张">›</button>
             </figure>
-            <p class="cake-focus__hint">左右挥手 · 翻到下一张 · 握拳收回</p>
+            <p class="cake-focus__hint">左右挥手翻页 · 自动轮播 · 握拳收回</p>
           </div>
         </div>
       </div>
@@ -18428,7 +18745,7 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + rotationDt * (0.6 + state.disperse * 1.1);
+      + rotationDt * (0.85 + state.disperse * 1.1);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -19012,7 +19329,8 @@ window.XINYI_PHOTOS = [
     if (!dispersed && closeFrames >= 4) {
       dispersed = true;
       api.setDisperse(1);
-      setStatus("✋ 已靠近 · 蛋糕散成粒子 · 照片会跟着自动旋转");
+      window.XINYI_PHOTO_FOCUS?.summonCenter?.();
+      setStatus("✋ 相册已放大 · 看中间这五张 · 左右挥手翻页");
     } else if (dispersed && farFrames >= 8) {
       dispersed = false;
       api.setDisperse(0);
@@ -19757,7 +20075,7 @@ window.XINYI_PHOTOS = [
   "use strict";
 
   const overlay = document.getElementById("cakeFocus");
-  const image = document.getElementById("cakeFocusImage");
+  const stage = document.getElementById("cakeFocusStage");
   const title = document.getElementById("cakeFocusTitle");
   const meta = document.getElementById("cakeFocusMeta");
   const counter = document.getElementById("cakeFocusCounter");
@@ -19766,7 +20084,7 @@ window.XINYI_PHOTOS = [
   const nextButton = document.getElementById("cakeFocusNext");
   const trigger = document.getElementById("cakeFocusButton");
   const frame = overlay?.querySelector(".cake-focus__frame");
-  if (!overlay || !image || !title || !meta || !counter || !frame) return;
+  if (!overlay || !stage || !title || !meta || !counter || !frame) return;
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
   if (!photos.length) {
@@ -19774,47 +20092,84 @@ window.XINYI_PHOTOS = [
     return;
   }
 
+  const slides = [...stage.querySelectorAll(".cake-focus__slide")];
   let currentIndex = 0;
   let isOpen = false;
   let returnFocus = null;
+  let autoTimer = 0;
   let pointerStartX = null;
   let pointerStartY = null;
 
   const pad = (value) => String(value).padStart(2, "0");
 
-  const setPhoto = (index, direction = 0) => {
-    currentIndex = (index + photos.length) % photos.length;
-    const photo = photos[currentIndex];
-    image.classList.remove("is-changing");
-    image.src = photo.large || photo.card;
-    image.alt = photo.alt || photo.label;
-    title.textContent = photo.label;
-    meta.textContent = `${photo.month} · ${photo.shortLabel || "这一年"}`;
-    counter.textContent = `${pad(currentIndex + 1)} / ${pad(photos.length)}`;
-    if (direction && image.animate) {
-      image.animate(
+  const restartAuto = () => {
+    window.clearInterval(autoTimer);
+    autoTimer = window.setInterval(() => {
+      if (isOpen) change(1, true);
+    }, 3000);
+  };
+
+  const render = (direction = 0) => {
+    const total = photos.length;
+    const center = photos[((currentIndex % total) + total) % total];
+    title.textContent = center.label;
+    meta.textContent = `${center.month} · ${center.shortLabel || "这一年"}`;
+    counter.textContent = `${pad(currentIndex + 1)} / ${pad(total)}`;
+
+    slides.forEach((slide) => {
+      const slot = Number(slide.dataset.slot);
+      const photo = photos[((currentIndex + slot) % total + total) % total];
+      const image = slide.querySelector("img");
+      const foot = slide.querySelector(".cake-focus__slide-foot");
+      if (!image || !photo) return;
+      const nextSrc = photo.large || photo.card;
+      if (image.getAttribute("src") !== nextSrc) {
+        image.src = nextSrc;
+      }
+      image.alt = photo.alt || photo.label;
+      if (foot) foot.textContent = `${photo.month} · ${String(photo.index).padStart(2, "0")}`;
+      slide.classList.toggle("is-center", slot === 0);
+      slide.classList.toggle("is-near", Math.abs(slot) === 1);
+      slide.classList.toggle("is-far", Math.abs(slot) === 2);
+    });
+
+    const centerSlide = slides.find((slide) => Number(slide.dataset.slot) === 0);
+    const centerImage = centerSlide?.querySelector("img");
+    if (direction && centerImage?.animate) {
+      centerImage.animate(
         [
-          { opacity: 0.2, transform: `translateX(${direction * 22}px) scale(0.97)` },
+          { opacity: 0.25, transform: `translateX(${direction * 20}px) scale(0.97)` },
           { opacity: 1, transform: "translateX(0) scale(1)" },
         ],
-        { duration: 360, easing: "cubic-bezier(.2,.8,.2,1)" }
+        { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }
       );
     }
   };
 
+  const change = (direction, fromAuto = false) => {
+    if (!isOpen) return;
+    currentIndex = (currentIndex + direction + photos.length) % photos.length;
+    render(direction);
+    if (!fromAuto) restartAuto();
+  };
+
   const openAt = (index) => {
     returnFocus = document.activeElement;
-    setPhoto(Number.isFinite(index) ? index : currentIndex);
+    currentIndex = Number.isFinite(index) ? ((index % photos.length) + photos.length) % photos.length : currentIndex;
+    render();
     overlay.hidden = false;
     isOpen = true;
     document.body.classList.add("is-cake-focus-open");
     requestAnimationFrame(() => overlay.classList.add("is-open"));
+    restartAuto();
     window.setTimeout(() => closeButton?.focus({ preventScroll: true }), 80);
   };
 
   const close = () => {
     if (!isOpen) return;
     isOpen = false;
+    window.clearInterval(autoTimer);
+    autoTimer = 0;
     overlay.classList.remove("is-open");
     document.body.classList.remove("is-cake-focus-open");
     window.setTimeout(() => {
@@ -19825,11 +20180,7 @@ window.XINYI_PHOTOS = [
     }
   };
 
-  const next = (direction = 1) => {
-    if (!isOpen) return;
-    setPhoto(currentIndex + direction, direction);
-  };
-
+  const next = (direction = 1) => change(direction, false);
   const summonCenter = () => {
     const centerIndex = window.XINYI_PARTICLE_CAKE?.getCenterPhotoIndex?.();
     openAt(Number.isFinite(centerIndex) ? centerIndex : currentIndex);
@@ -19839,11 +20190,20 @@ window.XINYI_PHOTOS = [
     if (isOpen) close();
     else summonCenter();
   });
-
   closeButton?.addEventListener("click", close);
   prevButton?.addEventListener("click", () => next(-1));
   nextButton?.addEventListener("click", () => next(1));
   overlay.querySelector(".cake-focus__backdrop")?.addEventListener("click", close);
+
+  slides.forEach((slide) => {
+    slide.addEventListener("click", () => {
+      const slot = Number(slide.dataset.slot);
+      if (slot === 0) next(1);
+      else currentIndex = (currentIndex + slot + photos.length) % photos.length;
+      render(slot > 0 ? 1 : -1);
+      restartAuto();
+    });
+  });
 
   frame.addEventListener("pointerdown", (event) => {
     pointerStartX = event.clientX;
