@@ -16360,8 +16360,8 @@ window.XINYI_PHOTOS = [
   let sparklePointsRef = null;
   let accentSeeds = [];
   let sparkleSeeds = [];
-  let photoGroup = null;
-  let photoMeshes = [];
+  let photoWallMesh = null;
+  let photoWallData = [];
   let raycaster = null;
   let pointerVector = null;
   let topper = null;
@@ -16947,11 +16947,44 @@ window.XINYI_PHOTOS = [
     ctx.fillRect(width / 2 - 16, 3, 32, 4);
   }
 
+  function updatePhotoWall(elapsed) {
+    if (!photoWallMesh || !photoWallData.length) return;
+    const positions = photoWallMesh.geometry.attributes.position;
+    const array = positions.array;
+    photoWallData.forEach((data, index) => {
+      const spread = state.photoSpread;
+      const disperse = state.disperse;
+      const radius = data.radius + spread * 0.24 + disperse * (1.7 + data.baseY * 0.35);
+      const centerX = Math.sin(data.angle) * radius;
+      const centerZ = Math.cos(data.angle) * radius;
+      const centerY = data.baseY
+        + Math.sin(elapsed * 1.4 + data.phase) * 0.022 * (0.35 + spread)
+        + disperse * 0.4;
+      const scale = 1 + disperse * 0.26;
+      const halfWidth = (data.width * scale) * 0.5;
+      const halfHeight = (data.height * scale) * 0.5;
+      const rightX = Math.cos(data.angle) * halfWidth;
+      const rightZ = -Math.sin(data.angle) * halfWidth;
+      const base = index * 12;
+      array[base + 0] = centerX - rightX;
+      array[base + 1] = centerY - halfHeight;
+      array[base + 2] = centerZ - rightZ;
+      array[base + 3] = centerX + rightX;
+      array[base + 4] = centerY - halfHeight;
+      array[base + 5] = centerZ + rightZ;
+      array[base + 6] = centerX + rightX;
+      array[base + 7] = centerY + halfHeight;
+      array[base + 8] = centerZ + rightZ;
+      array[base + 9] = centerX - rightX;
+      array[base + 10] = centerY + halfHeight;
+      array[base + 11] = centerZ - rightZ;
+    });
+    positions.needsUpdate = true;
+  }
+
   function makePhotoRibbon() {
     const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
     if (!photos.length) return;
-    photoGroup = new THREE.Group();
-    cakeGroup.add(photoGroup);
     raycaster = new THREE.Raycaster();
     pointerVector = new THREE.Vector2();
 
@@ -16977,46 +17010,68 @@ window.XINYI_PHOTOS = [
         { y: 2.18, radius: 1.08, count: 13, width: 0.25, height: 0.31, offset: 0.28 },
       ];
 
+      const quadCount = rows.reduce((sum, row) => sum + row.count, 0);
+      const positionsArray = new Float32Array(quadCount * 4 * 3);
+      const uvs = new Float32Array(quadCount * 4 * 2);
+      const indices = [];
       let photoIndex = 0;
+
       rows.forEach((row) => {
         for (let i = 0; i < row.count; i += 1) {
           const photo = photos[photoIndex % photos.length];
           if (!photo) continue;
           const dataIndex = photoIndex;
-          photoIndex += 1;
-
-          const geometry = new THREE.PlaneGeometry(row.width, row.height);
-          if (Array.isArray(photo.atlas)) {
-            const [u0, v0, u1, v1] = photo.atlas;
-            const uv = geometry.attributes.uv;
-            for (let vertex = 0; vertex < uv.count; vertex += 1) {
-              uv.setXY(
-                vertex,
-                u0 + uv.getX(vertex) * (u1 - u0),
-                v0 + uv.getY(vertex) * (v1 - v0)
-              );
-            }
-            uv.needsUpdate = true;
-          }
-
-          const mesh = new THREE.Mesh(geometry, material);
           const angle = row.offset + (i / row.count) * Math.PI * 2;
-          mesh.position.set(Math.sin(angle) * row.radius, row.y, Math.cos(angle) * row.radius);
-          mesh.rotation.y = angle;
-          mesh.renderOrder = 3;
-          mesh.userData = {
+          const vertexBase = photoIndex * 4;
+          const uvBase = photoIndex * 8;
+          const [u0, v0, u1, v1] = Array.isArray(photo.atlas)
+            ? photo.atlas
+            : [0, 0, 1, 1];
+
+          uvs[uvBase + 0] = u0;
+          uvs[uvBase + 1] = v0;
+          uvs[uvBase + 2] = u1;
+          uvs[uvBase + 3] = v0;
+          uvs[uvBase + 4] = u1;
+          uvs[uvBase + 5] = v1;
+          uvs[uvBase + 6] = u0;
+          uvs[uvBase + 7] = v1;
+
+          indices.push(
+            vertexBase,
+            vertexBase + 1,
+            vertexBase + 2,
+            vertexBase,
+            vertexBase + 2,
+            vertexBase + 3
+          );
+
+          photoWallData.push({
             angle,
             radius: row.radius,
             baseY: row.y,
+            width: row.width,
+            height: row.height,
             photoIndex: dataIndex,
             phase: Math.random() * Math.PI * 2,
-          };
-          photoGroup.add(mesh);
-          photoMeshes.push(mesh);
+          });
+          photoIndex += 1;
         }
       });
 
-      window.dispatchEvent(new CustomEvent("xinyi:photo-wall-ready", { detail: { count: photoMeshes.length } }));
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positionsArray, 3).setUsage(THREE.DynamicDrawUsage));
+      geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.6, 0), 14);
+
+      photoWallMesh = new THREE.Mesh(geometry, material);
+      photoWallMesh.frustumCulled = false;
+      photoWallMesh.renderOrder = 3;
+      cakeGroup.add(photoWallMesh);
+      updatePhotoWall(0);
+
+      window.dispatchEvent(new CustomEvent("xinyi:photo-wall-ready", { detail: { count: photoWallData.length } }));
     }).catch(() => {
       // The particle cake can still run without the photo wall.
     });
@@ -17198,7 +17253,9 @@ window.XINYI_PHOTOS = [
       return;
     }
 
-    const dt = state.lastNow ? Math.min(0.04, (now - state.lastNow) / 1000) : 0;
+    const frameSeconds = state.lastNow ? (now - state.lastNow) / 1000 : 0;
+    const dt = Math.min(0.04, frameSeconds);
+    const rotationDt = Math.min(0.12, frameSeconds);
     state.lastNow = now;
     const elapsed = (now - state.startAt) / 1000;
     const build = reduceMotion ? 1 : Math.min(1, elapsed / 2.4);
@@ -17207,23 +17264,13 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + (state.autoRotate ? dt * (0.3 + state.disperse * 0.9) : 0);
+      + (state.autoRotate ? rotationDt * (0.3 + state.disperse * 0.9) : 0);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
     state.disperse += (state.disperseTarget - state.disperse) * 0.075;
     state.photoSpread += (state.photoSpreadTarget - state.photoSpread) * 0.08;
-    photoMeshes.forEach((photo, index) => {
-      const data = photo.userData;
-      const radius = data.radius + state.photoSpread * 0.24 + state.disperse * (1.7 + data.baseY * 0.35);
-      photo.position.x = Math.sin(data.angle) * radius;
-      photo.position.z = Math.cos(data.angle) * radius;
-      photo.position.y = data.baseY
-        + Math.sin(elapsed * 1.4 + data.phase) * 0.022 * (0.35 + state.photoSpread)
-        + state.disperse * 0.4;
-      photo.rotation.z = Math.sin(elapsed * 0.7 + index) * 0.012 + state.disperse * (index % 2 ? 0.05 : -0.05);
-      photo.scale.setScalar(1 + state.disperse * 0.26);
-    });
+    updatePhotoWall(elapsed);
 
     state.cameraZoom += (state.cameraZoomTarget - state.cameraZoom) * 0.07;
     if (camera) {
@@ -17404,16 +17451,17 @@ window.XINYI_PHOTOS = [
   }
 
   function onPointerUp(event) {
-    if (state.dragging && !state.movedDuringDrag && raycaster && photoMeshes.length) {
+    if (state.dragging && !state.movedDuringDrag && raycaster && photoWallMesh) {
       const rect = canvas.getBoundingClientRect();
       pointerVector.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1
       );
       raycaster.setFromCamera(pointerVector, camera);
-      const hits = raycaster.intersectObjects(photoMeshes, false);
-      if (hits.length) {
-        const index = hits[0].object.userData.photoIndex;
+      const hits = raycaster.intersectObject(photoWallMesh, false);
+      const faceIndex = hits[0]?.faceIndex;
+      if (Number.isInteger(faceIndex)) {
+        const index = Math.floor(faceIndex / 2);
         window.XINYI_ALBUM?.openLightbox?.(index, canvas);
       }
     }
@@ -17476,6 +17524,13 @@ window.XINYI_PHOTOS = [
     state.disperseTarget = Math.max(0, Math.min(1, (state.cameraZoomTarget - 0.05) / 0.55));
   }
 
+  function setGestureDepth(relative) {
+    const depth = Math.max(0, Math.min(1, relative));
+    state.cameraZoomTarget = Math.max(-0.2, Math.min(0.8, depth * 1.8));
+    if (depth > 0.16) state.disperseTarget = 1;
+    else if (depth < 0.09) state.disperseTarget = 0;
+  }
+
   function setDisperse(value) {
     state.disperseTarget = Math.max(0, Math.min(1, value));
     state.cameraZoomTarget = state.disperseTarget * 0.6;
@@ -17501,6 +17556,7 @@ window.XINYI_PHOTOS = [
     setGestureActive,
     gestureRotate,
     gestureZoom,
+    setGestureDepth,
     setDisperse,
     setPhotoSpread,
     resetView,
@@ -17537,7 +17593,11 @@ window.XINYI_PHOTOS = [
   let active = false;
   let lastX = null;
   let lastY = null;
+  let smoothX = null;
+  let smoothY = null;
   let lastHandScale = null;
+  let baseHandScale = null;
+  let smoothHandScale = null;
   let lastGesture = "";
   let gestureFrames = 0;
   let lastFrameAt = 0;
@@ -17558,7 +17618,11 @@ window.XINYI_PHOTOS = [
   const resetTracking = () => {
     lastX = null;
     lastY = null;
+    smoothX = null;
+    smoothY = null;
     lastHandScale = null;
+    baseHandScale = null;
+    smoothHandScale = null;
     lastGesture = "";
     gestureFrames = 0;
   };
@@ -17663,27 +17727,32 @@ window.XINYI_PHOTOS = [
     const api = window.XINYI_PARTICLE_CAKE;
     if (!api) return;
 
+    smoothX = smoothX === null ? palmX : smoothX * 0.7 + palmX * 0.3;
+    smoothY = smoothY === null ? palmY : smoothY * 0.7 + palmY * 0.3;
     if (lastX !== null) {
-      const dx = (palmX - lastX) * 3.6;
-      const dy = (palmY - lastY) * 2.6;
-      if (Math.abs(dx) + Math.abs(dy) > 0.002) api.gestureRotate(dx, dy);
+      const dx = (smoothX - lastX) * 3.4;
+      const dy = (smoothY - lastY) * 2.4;
+      if (Math.abs(dx) + Math.abs(dy) > 0.0015) api.gestureRotate(dx, dy);
     }
-    lastX = palmX;
-    lastY = palmY;
+    lastX = smoothX;
+    lastY = smoothY;
 
     const handScale = Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
-    if (lastHandScale !== null) {
-      const depthDelta = handScale - lastHandScale;
-      if (Math.abs(depthDelta) > 0.002) api.gestureZoom(depthDelta * 7);
+    if (baseHandScale === null) {
+      baseHandScale = handScale;
+      smoothHandScale = handScale;
     }
-    lastHandScale = handScale;
+    smoothHandScale = smoothHandScale * 0.84 + handScale * 0.16;
+    const relativeDepth = (smoothHandScale - baseHandScale) / Math.max(0.04, baseHandScale);
+    api.setGestureDepth(relativeDepth);
 
     if (gesture === "open") {
       api.setPhotoSpread(true);
       if (gestureFrames === 2) setStatus("✋ 五指张开 · 照片展开 · 移动手掌旋转");
     } else if (gesture === "fist") {
       api.setPhotoSpread(false);
-      if (gestureFrames === 2) setStatus("✊ 握拳 · 照片收回 · 再张开手掌展开");
+      api.setGestureDepth(0);
+      if (gestureFrames === 2) setStatus("✊ 握拳 · 照片收回 · 蛋糕重新合拢");
     } else if (gesture === "point") {
       api.setPhotoSpread(false);
       if (gestureFrames === 2) setStatus("☝ 单指移动 · 精细旋转");
@@ -17728,7 +17797,7 @@ window.XINYI_PHOTOS = [
     setStatus("正在打开摄像头…");
     try {
       const mediaRequest = navigator.mediaDevices.getUserMedia({
-        video: { width: 320, height: 240, facingMode: "user" },
+        video: { width: 256, height: 192, facingMode: "user" },
         audio: false,
       });
       const timeout = new Promise((_, reject) => {
@@ -17757,7 +17826,7 @@ window.XINYI_PHOTOS = [
       setStatus("手掌旋转 · 靠近屏幕散成粒子 · 张开放大照片 · 握拳收回");
       const process = async (now) => {
         if (!active) return;
-        if (hands && !document.hidden && video.readyState >= 2 && now - lastFrameAt > 64) {
+        if (hands && !document.hidden && video.readyState >= 2 && now - lastFrameAt > 90) {
           lastFrameAt = now;
           try {
             await hands.send({ image: video });
