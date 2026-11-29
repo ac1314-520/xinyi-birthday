@@ -17270,7 +17270,7 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + (state.autoRotate ? rotationDt * (0.45 + state.disperse * 0.95) : 0);
+      + rotationDt * (0.45 + state.disperse * 0.95);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -17607,6 +17607,7 @@ window.XINYI_PHOTOS = [
   let closeFrames = 0;
   let farFrames = 0;
   let dispersed = false;
+  let spreadOpen = false;
   let lastGesture = "";
   let gestureFrames = 0;
   let lastFrameAt = 0;
@@ -17778,11 +17779,15 @@ window.XINYI_PHOTOS = [
       setStatus("手掌远离 · 蛋糕重新合拢");
     }
 
-    if (gesture === "open") {
+    if (gesture === "open" && gestureFrames >= 3 && !spreadOpen) {
+      spreadOpen = true;
       api.setPhotoSpread(true);
-      if (gestureFrames === 2) setStatus("✋ 五指张开 · 照片展开 · 移动手掌旋转");
+      setStatus("✋ 五指张开 · 照片展开 · 移动手掌旋转");
     } else if (gesture === "fist") {
-      api.setPhotoSpread(false);
+      if (spreadOpen) {
+        spreadOpen = false;
+        api.setPhotoSpread(false);
+      }
       if (dispersed) {
         dispersed = false;
         closeFrames = 0;
@@ -17790,11 +17795,10 @@ window.XINYI_PHOTOS = [
         api.setDisperse(0);
       }
       if (gestureFrames === 2) setStatus("✊ 握拳 · 照片收回 · 蛋糕重新合拢");
-    } else if (gesture === "point") {
+    } else if (gesture === "point" && gestureFrames >= 3 && spreadOpen) {
+      spreadOpen = false;
       api.setPhotoSpread(false);
-      if (gestureFrames === 2) setStatus("☝ 单指移动 · 精细旋转");
-    } else {
-      api.setPhotoSpread(false);
+      setStatus("☝ 单指移动 · 精细旋转");
     }
   };
 
@@ -17813,6 +17817,7 @@ window.XINYI_PHOTOS = [
     drawOverlay(null);
     setUi(false);
     dispersed = false;
+    spreadOpen = false;
     resetTracking();
     window.XINYI_PARTICLE_CAKE?.setGestureActive?.(false);
     window.XINYI_PARTICLE_CAKE?.setPhotoSpread?.(false);
