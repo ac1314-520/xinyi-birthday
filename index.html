@@ -12266,6 +12266,54 @@ body.photo-viewer-open {
   80% { opacity: 0.14; transform: scale(1.22) rotate(24deg); }
 }
 
+/* Gesture control lives in the top-right utility corner. */
+.cake-cam-widget {
+  position: absolute;
+  z-index: 9;
+  top: 74px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  pointer-events: auto;
+}
+
+.cake-cam-widget .cake-cam-preview {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: 176px;
+}
+
+.cake-cam-widget .cake-cam-preview video,
+.cake-cam-widget .cake-cam-preview canvas {
+  height: 122px;
+}
+
+.cake-tools {
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .cake-cam-widget {
+    top: 66px;
+    right: 12px;
+    gap: 7px;
+  }
+
+  .cake-cam-widget .cake-cam-preview {
+    width: 130px;
+  }
+
+  .cake-cam-widget .cake-cam-preview video,
+  .cake-cam-widget .cake-cam-preview canvas {
+    height: 96px;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -13092,12 +13140,18 @@ body.photo-viewer-open {
             <p class="cake-scene__subtitle"><span>2026.11.29</span> · 生日快乐，亲爱的你</p>
           </div>
 
-          <div class="cake-cam-preview" id="cakeCamPreview" hidden>
-            <video id="cakeCamVideo" muted playsinline></video>
-            <canvas id="cakeCamOverlay" aria-hidden="true"></canvas>
-            <span class="cake-cam-preview__tag">LOCAL · 手势</span>
-            <p class="cake-cam-preview__hint" id="cakeCamStatus">手掌左右移动，旋转蛋糕</p>
-            <button class="cake-cam-preview__close" id="cakeCamClose" type="button" aria-label="关闭手势摄像头">×</button>
+          <div class="cake-cam-widget" id="cakeCamWidget">
+            <button class="cake-cam-toggle" id="cakeCamButton" type="button" aria-pressed="false">
+              <span class="cake-cam-toggle__hand" aria-hidden="true">✋</span>
+              <span>手势</span>
+            </button>
+            <div class="cake-cam-preview" id="cakeCamPreview" hidden>
+              <video id="cakeCamVideo" muted playsinline></video>
+              <canvas id="cakeCamOverlay" aria-hidden="true"></canvas>
+              <span class="cake-cam-preview__tag">LOCAL · 手势</span>
+              <p class="cake-cam-preview__hint" id="cakeCamStatus">手掌左右移动，旋转蛋糕</p>
+              <button class="cake-cam-preview__close" id="cakeCamClose" type="button" aria-label="关闭手势摄像头">×</button>
+            </div>
           </div>
 
           <div class="cake-tools">
@@ -13107,10 +13161,6 @@ body.photo-viewer-open {
               <button class="cake-theme" type="button" data-cake-theme="emerald" aria-pressed="false">翡翠圣诞</button>
               <button class="cake-theme" type="button" data-cake-theme="cyber" aria-pressed="false">赛博霓虹</button>
             </div>
-            <button class="cake-cam-toggle" id="cakeCamButton" type="button" aria-pressed="false">
-              <span class="cake-cam-toggle__hand" aria-hidden="true">✋</span>
-              <span>手势</span>
-            </button>
           </div>
 
           <div class="cake-scene__hint" id="cakeSceneHint">拖动旋转 · 照片夹在蛋糕里 · 点照片看大图</div>
@@ -15998,6 +16048,8 @@ window.XINYI_PHOTOS = [
     autoRotate: true,
     cameraZoom: 0,
     cameraZoomTarget: 0,
+    disperse: 0,
+    disperseTarget: 0,
     movedDuringDrag: false,
   };
 
@@ -16392,6 +16444,7 @@ window.XINYI_PHOTOS = [
         uPixelRatio: { value: 1 },
         uTint: { value: new THREE.Color(0xffffff) },
         uTintAmount: { value: 0.03 },
+        uDisperse: { value: 0 },
       },
       vertexShader: `
         attribute vec3 aStart;
@@ -16401,6 +16454,7 @@ window.XINYI_PHOTOS = [
         uniform float uProgress;
         uniform float uTime;
         uniform float uPixelRatio;
+        uniform float uDisperse;
         varying vec3 vColor;
         varying float vAlpha;
 
@@ -16414,12 +16468,20 @@ window.XINYI_PHOTOS = [
           pos.xz = mat2(c, -s, s, c) * pos.xz;
           pos.y += sin(uTime * 1.7 + aSeed * 6.283) * 0.012 * (0.4 + 0.6 * p);
 
+          vec3 explodeDir = normalize(vec3(
+            sin(aSeed * 29.1 + 1.2),
+            cos(aSeed * 19.7 + 0.7) * 0.8 + 0.22,
+            sin(aSeed * 41.3 + 3.1)
+          ));
+          pos += explodeDir * uDisperse * (0.9 + aSeed * 1.9);
+          pos.y += uDisperse * (0.14 + aSeed * 0.52);
+
           vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-          gl_PointSize = aSize * uPixelRatio * (600.0 / max(1.0, -mvPosition.z));
+          gl_PointSize = aSize * uPixelRatio * (600.0 / max(1.0, -mvPosition.z)) * (1.0 + uDisperse * 0.4);
           gl_Position = projectionMatrix * mvPosition;
           vColor = aColor;
           float twinkle = 0.84 + 0.16 * sin(uTime * 2.6 + aSeed * 31.0);
-          vAlpha = smoothstep(0.0, 0.08, uProgress) * twinkle;
+          vAlpha = smoothstep(0.0, 0.08, uProgress) * twinkle * (1.0 - uDisperse * 0.18);
         }
       `,
       fragmentShader: `
@@ -16857,14 +16919,18 @@ window.XINYI_PHOTOS = [
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
+    state.disperse += (state.disperseTarget - state.disperse) * 0.075;
     state.photoSpread += (state.photoSpreadTarget - state.photoSpread) * 0.08;
     photoMeshes.forEach((photo, index) => {
       const data = photo.userData;
-      const radius = data.radius + state.photoSpread * 0.24;
+      const radius = data.radius + state.photoSpread * 0.24 + state.disperse * (1.7 + data.baseY * 0.35);
       photo.position.x = Math.sin(data.angle) * radius;
       photo.position.z = Math.cos(data.angle) * radius;
-      photo.position.y = data.baseY + Math.sin(elapsed * 1.4 + data.phase) * 0.022 * (0.35 + state.photoSpread);
-      photo.rotation.z = Math.sin(elapsed * 0.7 + index) * 0.012;
+      photo.position.y = data.baseY
+        + Math.sin(elapsed * 1.4 + data.phase) * 0.022 * (0.35 + state.photoSpread)
+        + state.disperse * 0.4;
+      photo.rotation.z = Math.sin(elapsed * 0.7 + index) * 0.012 + state.disperse * (index % 2 ? 0.05 : -0.05);
+      photo.scale.setScalar(1 + state.disperse * 0.26);
     });
 
     state.cameraZoom += (state.cameraZoomTarget - state.cameraZoom) * 0.07;
@@ -16876,26 +16942,28 @@ window.XINYI_PHOTOS = [
     if (particleMaterial) {
       particleMaterial.uniforms.uProgress.value = progress;
       particleMaterial.uniforms.uTime.value = elapsed;
+      particleMaterial.uniforms.uDisperse.value = state.disperse;
     }
 
+    const solidFade = 1 - state.disperse * 0.94;
     tierMeshes.forEach((mesh) => {
-      mesh.material.opacity = Math.min(0.82, progress * 0.95);
+      mesh.material.opacity = Math.min(0.82, progress * 0.95) * solidFade;
     });
     rimMeshes.forEach((mesh) => {
-      mesh.material.opacity = Math.min(0.88, progress * 0.95);
+      mesh.material.opacity = Math.min(0.88, progress * 0.95) * solidFade;
     });
 
     const plateParts = cakeGroup.userData.plateParts;
     if (plateParts) {
       plateParts.plate.visible = progress > 0.1;
-      plateParts.ring.material.opacity = Math.min(0.9, progress);
-      plateParts.ring2.material.opacity = Math.min(0.65, progress * 0.8);
-      plateParts.disc.material.opacity = 0.17 * Math.min(1, progress * 2);
+      plateParts.ring.material.opacity = Math.min(0.9, progress) * solidFade;
+      plateParts.ring2.material.opacity = Math.min(0.65, progress * 0.8) * solidFade;
+      plateParts.disc.material.opacity = 0.17 * Math.min(1, progress * 2) * solidFade;
     }
 
     const candleGroup = cakeGroup.userData.candleGroup;
     if (candleGroup) {
-      candleGroup.visible = progress > 0.38;
+      candleGroup.visible = progress > 0.38 && state.disperse < 0.16;
       candleGroup.scale.setScalar(0.72 + progress * 0.28);
       candles.forEach((candle) => {
         candle.material.opacity = state.blown ? Math.max(0, candle.material.opacity - dt * 2.2) : 0.9 + Math.sin(elapsed * 8 + candle.seed) * 0.08;
@@ -16905,7 +16973,7 @@ window.XINYI_PHOTOS = [
     }
 
     if (topper) {
-      topper.material.opacity = Math.min(1, Math.max(0, (progress - 0.62) / 0.2)) * (0.88 + Math.sin(elapsed * 1.8) * 0.05);
+      topper.material.opacity = Math.min(1, Math.max(0, (progress - 0.62) / 0.2)) * (0.88 + Math.sin(elapsed * 1.8) * 0.05) * (1 - state.disperse);
       topper.position.y = 3.66 + Math.sin(elapsed * 1.6) * 0.02;
     }
 
@@ -16957,6 +17025,13 @@ window.XINYI_PHOTOS = [
     state.targetYaw = 0;
     state.pitch = 0;
     state.targetPitch = 0;
+    state.autoRotate = true;
+    state.cameraZoom = 0;
+    state.cameraZoomTarget = 0;
+    state.disperse = 0;
+    state.disperseTarget = 0;
+    state.photoSpread = 0;
+    state.photoSpreadTarget = 0;
     canvas.style.display = "";
     stage.classList.remove("has-fallback");
     stage.classList.add("is-live");
@@ -17087,7 +17162,6 @@ window.XINYI_PHOTOS = [
 
   function gestureRotate(dx, dy) {
     if (!state.active || state.failed) return;
-    state.autoRotate = false;
     state.targetYaw += dx * 2.4;
     state.targetPitch = Math.max(-0.24, Math.min(0.24, state.targetPitch + dy * 1.8));
   }
@@ -17098,11 +17172,21 @@ window.XINYI_PHOTOS = [
 
   function setGestureActive(active) {
     state.gestureActive = Boolean(active);
-    state.autoRotate = !active;
+    state.autoRotate = true;
+    if (!active) {
+      state.disperseTarget = 0;
+      state.cameraZoomTarget = 0;
+    }
   }
 
   function gestureZoom(value) {
     state.cameraZoomTarget = Math.max(-0.9, Math.min(1.2, state.cameraZoomTarget + value));
+    state.disperseTarget = Math.max(0, Math.min(1, (state.cameraZoomTarget - 0.05) / 0.55));
+  }
+
+  function setDisperse(value) {
+    state.disperseTarget = Math.max(0, Math.min(1, value));
+    state.cameraZoomTarget = state.disperseTarget * 0.6;
   }
 
   function resetView() {
@@ -17110,6 +17194,7 @@ window.XINYI_PHOTOS = [
     state.targetPitch = 0;
     state.photoSpreadTarget = 0;
     state.cameraZoomTarget = 0;
+    state.disperseTarget = 0;
     state.autoRotate = true;
   }
 
@@ -17124,6 +17209,7 @@ window.XINYI_PHOTOS = [
     setGestureActive,
     gestureRotate,
     gestureZoom,
+    setDisperse,
     setPhotoSpread,
     resetView,
     isBlown: () => state.blown,
@@ -17264,7 +17350,7 @@ window.XINYI_PHOTOS = [
       resetTracking();
       if (status && performance.now() - lastStatusAt > 1200) {
         lastStatusAt = performance.now();
-        setStatus("手掌移动旋转 · 靠近远离缩放 · 张开放大照片 · 握拳收回");
+        setStatus("手掌旋转 · 靠近屏幕散成粒子 · 张开放大照片 · 握拳收回");
       }
       return;
     }
@@ -17374,7 +17460,7 @@ window.XINYI_PHOTOS = [
       }
 
       window.XINYI_PARTICLE_CAKE?.setGestureActive?.(true);
-      setStatus("手掌移动旋转 · 靠近远离缩放 · 张开放大照片 · 握拳收回");
+      setStatus("手掌旋转 · 靠近屏幕散成粒子 · 张开放大照片 · 握拳收回");
       const process = async (now) => {
         if (!active) return;
         if (hands && !document.hidden && video.readyState >= 2 && now - lastFrameAt > 64) {
@@ -17442,10 +17528,11 @@ window.XINYI_PHOTOS = [
   let particles = [];
   let fireworks = [];
   let stars = [];
+  let textLayout = null;
   let nextFireworkAt = 0;
   let fireworkIndex = 0;
 
-  const colors = ["#fff4d4", "#ffe2a7", "#f5c879", "#ffd2ba", "#cfe3ff"];
+  const colors = ["#f6d79a", "#ffe7b9", "#e8c27c", "#ffd6a4", "#d6e4ff"];
 
   const ease = (value) => 1 - Math.pow(1 - value, 3);
 
@@ -17453,7 +17540,7 @@ window.XINYI_PHOTOS = [
     if (!ctx) return;
     width = Math.max(1, scene.clientWidth);
     height = Math.max(1, scene.clientHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
@@ -17471,19 +17558,22 @@ window.XINYI_PHOTOS = [
     const text = "亲爱的你";
     const fontSize = Math.min(width * 0.178, height * 0.26, 220);
     const tracking = fontSize * 0.17;
-    offCtx.font = `600 ${fontSize}px "Noto Serif SC", "Songti SC", serif`;
+    offCtx.font = `500 ${fontSize}px "Noto Serif SC", "Songti SC", serif`;
     offCtx.textAlign = "center";
     offCtx.textBaseline = "middle";
     const widths = [...text].map((char) => offCtx.measureText(char).width);
     const total = widths.reduce((sum, value) => sum + value, 0) + tracking * (text.length - 1);
     let cursor = width / 2 - total / 2;
     const y = height * 0.37;
+    const positions = [];
     offCtx.fillStyle = "#ffffff";
     [...text].forEach((char, index) => {
-      offCtx.fillText(char, cursor + widths[index] / 2, y);
+      const x = cursor + widths[index] / 2;
+      positions.push(x);
+      offCtx.fillText(char, x, y);
       cursor += widths[index] + tracking;
     });
-    return { canvas: off, ctx: offCtx, fontSize, centerY: y };
+    return { canvas: off, ctx: offCtx, fontSize, centerY: y, chars: [...text], positions };
   };
 
   const buildParticles = async () => {
@@ -17495,18 +17585,19 @@ window.XINYI_PHOTOS = [
     resize();
     if (!width) return;
     const mask = drawTextMask();
+    textLayout = mask;
     const data = mask.ctx.getImageData(0, 0, width, height).data;
-    const step = width < 600 ? 3 : 4;
+    const step = width < 600 ? 2 : 3;
     const points = [];
     for (let y = 0; y < height; y += step) {
       for (let x = 0; x < width; x += step) {
-        if (data[(y * width + x) * 4 + 3] > 112) points.push({ x, y });
+        if (data[(y * width + x) * 4 + 3] > 172) points.push({ x, y });
       }
     }
     if (!points.length) return;
 
-    const limited = points.length > 7200
-      ? points.filter((_, index) => index % Math.ceil(points.length / 7200) === 0)
+    const limited = points.length > 9800
+      ? points.filter((_, index) => index % Math.ceil(points.length / 9800) === 0)
       : points;
 
     particles = limited.map((point) => {
@@ -17532,7 +17623,7 @@ window.XINYI_PHOTOS = [
         ty: point.y + (Math.random() - 0.5) * 1.8,
         delay: Math.random() * 0.55,
         duration: 1.35 + Math.random() * 0.8,
-        size: 1.1 + Math.random() * 1.9,
+        size: 0.72 + Math.random() * 0.92,
         color: colors[Math.floor(Math.random() * colors.length)],
         phase: Math.random() * Math.PI * 2,
         drift: (Math.random() - 0.5) * 0.35,
@@ -17629,6 +17720,22 @@ window.XINYI_PHOTOS = [
       ctx.stroke();
       return true;
     });
+
+    if (textLayout) {
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = "#f2d59b";
+      ctx.font = `500 ${textLayout.fontSize}px "Noto Serif SC", "Songti SC", serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      textLayout.chars.forEach((char, index) => {
+        ctx.fillText(char, textLayout.positions[index], textLayout.centerY);
+      });
+      ctx.restore();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 1;
+    }
 
     particles.forEach((particle) => {
       const progress = reduceMotion
