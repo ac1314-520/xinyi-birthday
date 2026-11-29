@@ -12582,6 +12582,11 @@ body.photo-viewer-open {
   }
 }
 
+/* Storyline removed from this version. */
+#story {
+  display: none !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16875,18 +16880,18 @@ window.XINYI_PHOTOS = [
     candles = [];
     const candleGroup = makeCandles();
     const plateParts = makePlate();
-    const topperMaterial = new THREE.SpriteMaterial({
+    const topperMaterial = new THREE.MeshBasicMaterial({
       map: makeTopperTexture(),
       color: 0xffe0ae,
       transparent: true,
       opacity: 0,
       depthWrite: false,
       depthTest: false,
+      side: THREE.DoubleSide,
       toneMapped: false,
     });
-    topper = new THREE.Sprite(topperMaterial);
-    topper.position.set(0.12, 3.68, 0.12);
-    topper.scale.set(1.55, 0.78, 1);
+    topper = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.78), topperMaterial);
+    topper.position.set(0.12, 3.58, 0.12);
     cakeGroup.add(topper);
 
     cakeGroup.userData.candleGroup = candleGroup;
@@ -16957,8 +16962,9 @@ window.XINYI_PHOTOS = [
       const radius = data.radius + spread * 0.24 + disperse * (1.7 + data.baseY * 0.35);
       const centerX = Math.sin(data.angle) * radius;
       const centerZ = Math.cos(data.angle) * radius;
+      const bobAmplitude = disperse > 0.35 ? 0.004 : 0.022;
       const centerY = data.baseY
-        + Math.sin(elapsed * 1.4 + data.phase) * 0.022 * (0.35 + spread)
+        + Math.sin(elapsed * 1.4 + data.phase) * bobAmplitude * (0.35 + spread)
         + disperse * 0.4;
       const scale = 1 + disperse * 0.26;
       const halfWidth = (data.width * scale) * 0.5;
@@ -17264,7 +17270,7 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + (state.autoRotate ? rotationDt * (0.3 + state.disperse * 0.9) : 0);
+      + (state.autoRotate ? rotationDt * (0.45 + state.disperse * 0.95) : 0);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -17313,7 +17319,7 @@ window.XINYI_PHOTOS = [
 
     if (topper) {
       topper.material.opacity = Math.min(1, Math.max(0, (progress - 0.62) / 0.2)) * (0.88 + Math.sin(elapsed * 1.8) * 0.05) * (1 - state.disperse);
-      topper.position.y = 3.66 + Math.sin(elapsed * 1.6) * 0.02;
+      topper.position.y = 3.56 + Math.sin(elapsed * 1.6) * 0.02;
     }
 
     if (accentPoints) {
@@ -17598,6 +17604,9 @@ window.XINYI_PHOTOS = [
   let lastHandScale = null;
   let baseHandScale = null;
   let smoothHandScale = null;
+  let closeFrames = 0;
+  let farFrames = 0;
+  let dispersed = false;
   let lastGesture = "";
   let gestureFrames = 0;
   let lastFrameAt = 0;
@@ -17623,6 +17632,8 @@ window.XINYI_PHOTOS = [
     lastHandScale = null;
     baseHandScale = null;
     smoothHandScale = null;
+    closeFrames = 0;
+    farFrames = 0;
     lastGesture = "";
     gestureFrames = 0;
   };
@@ -17744,14 +17755,40 @@ window.XINYI_PHOTOS = [
     }
     smoothHandScale = smoothHandScale * 0.84 + handScale * 0.16;
     const relativeDepth = (smoothHandScale - baseHandScale) / Math.max(0.04, baseHandScale);
-    api.setGestureDepth(relativeDepth);
+
+    // Latch the dispersion instead of continuously following a noisy hand-size
+    // estimate. Small landmark jitter must never make the photo wall twitch.
+    if (relativeDepth > 0.18) {
+      closeFrames += 1;
+      farFrames = 0;
+    } else if (relativeDepth < 0.06) {
+      farFrames += 1;
+      closeFrames = 0;
+    } else {
+      closeFrames = 0;
+      farFrames = 0;
+    }
+    if (!dispersed && closeFrames >= 4) {
+      dispersed = true;
+      api.setDisperse(1);
+      setStatus("✋ 已靠近 · 蛋糕散成粒子 · 照片会跟着自动旋转");
+    } else if (dispersed && farFrames >= 8) {
+      dispersed = false;
+      api.setDisperse(0);
+      setStatus("手掌远离 · 蛋糕重新合拢");
+    }
 
     if (gesture === "open") {
       api.setPhotoSpread(true);
       if (gestureFrames === 2) setStatus("✋ 五指张开 · 照片展开 · 移动手掌旋转");
     } else if (gesture === "fist") {
       api.setPhotoSpread(false);
-      api.setGestureDepth(0);
+      if (dispersed) {
+        dispersed = false;
+        closeFrames = 0;
+        farFrames = 0;
+        api.setDisperse(0);
+      }
       if (gestureFrames === 2) setStatus("✊ 握拳 · 照片收回 · 蛋糕重新合拢");
     } else if (gesture === "point") {
       api.setPhotoSpread(false);
@@ -17775,6 +17812,7 @@ window.XINYI_PHOTOS = [
     video.pause?.();
     drawOverlay(null);
     setUi(false);
+    dispersed = false;
     resetTracking();
     window.XINYI_PARTICLE_CAKE?.setGestureActive?.(false);
     window.XINYI_PARTICLE_CAKE?.setPhotoSpread?.(false);
@@ -19855,5 +19893,32 @@ window.XINYI_PHOTOS = [
 })();
 
 </script>
+  <script>
+    (() => {
+      const removeStory = () => {
+        document.getElementById("story")?.remove();
+        document.querySelectorAll('a[href="#story"]').forEach((link) => {
+          const item = link.closest("li");
+          if (item) item.remove();
+          else link.remove();
+        });
+        const cakeNumber = document.querySelector("#cake .section-label span");
+        const letterNumber = document.querySelector("#letter .section-label span");
+        if (cakeNumber) cakeNumber.textContent = "01";
+        if (letterNumber) letterNumber.textContent = "02";
+        document.querySelectorAll('[data-nav="cake"] span').forEach((node) => {
+          node.textContent = "01";
+        });
+        document.querySelectorAll('[data-nav="letter"] span').forEach((node) => {
+          node.textContent = "02";
+        });
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", removeStory, { once: true });
+      } else {
+        removeStory();
+      }
+    })();
+  </script>
 </body>
 </html>
