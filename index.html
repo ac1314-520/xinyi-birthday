@@ -16334,6 +16334,16 @@ body.is-cake-focus-open {
   }
 }
 
+/* Both Android Chromium and iOS WebKit render the embedded WebGL scene
+   with its vertical axis inverted. Correct it on touch/mobile devices,
+   while leaving desktop browsers upright. */
+@media (pointer: coarse), (max-width: 760px) {
+  .main-cake__sparkle {
+    transform: scaleY(-1) !important;
+    transform-origin: center center;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21419,7 +21429,7 @@ window.XINYI_PHOTO_NOTES = [
     if (!AudioCtx) return null;
     ctx = new AudioCtx();
     master = ctx.createGain();
-    master.gain.value = 0.2;
+    master.gain.value = 0.34;
     master.connect(ctx.destination);
     noise = buildNoise();
     return ctx;
@@ -21512,10 +21522,26 @@ window.XINYI_PHOTO_NOTES = [
     if (ctx && ctx.state === "running") ctx.suspend?.();
   };
 
+  const unlock = () => {
+    if (!ensureAudio()) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    try {
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    } catch (error) {}
+  };
+  ["pointerdown", "touchstart", "click", "keydown"].forEach((eventName) => {
+    window.addEventListener(eventName, unlock, { passive: true });
+  });
+
   const isLive = () => !wishScene.hidden && wishScene.classList.contains("is-live") && !wishScene.classList.contains("is-leaving");
   new MutationObserver(() => { if (isLive()) start(); else stop(); }).observe(wishScene, { attributes: true, attributeFilter: ["hidden", "class"] });
   if (isLive()) start();
 })();
+
 
 
 </script>
