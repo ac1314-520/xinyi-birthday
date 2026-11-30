@@ -16383,6 +16383,46 @@ body.is-cake-focus-open {
   }
 }
 
+/* Extra fireworks around the main cake, in the same star-dust palette. */
+.main-cake__pyro {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.main-cake__pyro i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(86px * var(--s));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fffdf2 0 4%, var(--c) 5% 8%, transparent 18%),
+    repeating-conic-gradient(from 0deg, var(--c) 0 1.1deg, transparent 1.3deg 10deg);
+  -webkit-mask: radial-gradient(circle, #000 0 67%, transparent 77%);
+  mask: radial-gradient(circle, #000 0 67%, transparent 77%);
+  filter: drop-shadow(0 0 10px var(--c));
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+  animation: main-pyro 2.9s ease-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes main-pyro {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.08); }
+  9% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.45); }
+  28% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-cake__pyro i { animation: none; opacity: 0.25; }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16916,6 +16956,16 @@ body.is-cake-focus-open {
               <div class="atelier-orbit main-cake__orbit" id="mainCakeOrbit" aria-hidden="true"></div>
               <div class="main-cake__slot" id="mainCakeSlot" aria-hidden="true"></div>
               <iframe class="main-cake__sparkle" id="mainCakeSparkle" src="assets/birthday-sparkle.html?qa&scene=cake" title="生日星尘蛋糕" loading="eager"></iframe>
+              <div class="main-cake__pyro" aria-hidden="true">
+                <i style="--x:7%;--y:28%;--d:-.2s;--c:#ffe0ad;--s:.85"></i>
+                <i style="--x:22%;--y:18%;--d:-1.1s;--c:#ffc8ac;--s:.64"></i>
+                <i style="--x:40%;--y:11%;--d:-2.2s;--c:#fff3cc;--s:.9"></i>
+                <i style="--x:61%;--y:14%;--d:-.7s;--c:#ffd1ae;--s:.72"></i>
+                <i style="--x:80%;--y:25%;--d:-2.8s;--c:#ffe8b4;--s:.8"></i>
+                <i style="--x:93%;--y:14%;--d:-1.6s;--c:#ffc4ba;--s:.6"></i>
+                <i style="--x:12%;--y:53%;--d:-3.3s;--c:#ffe2b8;--s:.5"></i>
+                <i style="--x:87%;--y:57%;--d:-2.5s;--c:#ffd0b0;--s:.48"></i>
+              </div>
               <p class="main-cake__caption">THE LAST CARD · 星尘蛋糕，慢慢旋转</p>
             </div>
 
