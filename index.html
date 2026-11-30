@@ -16357,6 +16357,32 @@ body.is-cake-focus-open {
   }
 }
 
+/* Final mobile framing: a normal landscape panel, no rotated iframe,
+   no black side bars. */
+.main-cake__sparkle {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  transform-origin: center center !important;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .main-cake-showcase {
+    height: 320px !important;
+    min-height: 320px !important;
+  }
+
+  .main-cake__sparkle {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21576,6 +21602,19 @@ window.XINYI_PHOTO_NOTES = [
   ["pointerdown", "touchstart", "click", "keydown"].forEach((eventName) => {
     window.addEventListener(eventName, unlock, { passive: true });
   });
+
+  // The first card click is a trusted gesture. Start the first explosion
+  // there instead of waiting for a later timer, which mobile browsers
+  // frequently treat as non-gesture playback.
+  window.addEventListener("click", (event) => {
+    const card = event.target.closest?.('.pack-card[data-card="0"]');
+    if (!card) return;
+    unlock();
+    if (!running) {
+      running = true;
+      window.setTimeout(schedule, 180);
+    }
+  }, true);
 
   const isLive = () => !wishScene.hidden && wishScene.classList.contains("is-live") && !wishScene.classList.contains("is-leaving");
   new MutationObserver(() => { if (isLive()) start(); else stop(); }).observe(wishScene, { attributes: true, attributeFilter: ["hidden", "class"] });
