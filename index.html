@@ -16229,6 +16229,93 @@ body.is-cake-focus-open {
   }
 }
 
+/* Use the original birthday-sparkle WebGL cake and fireworks inside the page. */
+.cake-visual .main-cake__slot,
+.cake-visual .main-cake__orbit,
+.cake-visual .main-cake__themes {
+  display: none !important;
+}
+
+.main-cake__sparkle {
+  position: absolute;
+  z-index: 2;
+  top: -205px;
+  left: 0;
+  width: 100%;
+  height: 760px;
+  border: 0;
+  background: #05040a;
+  pointer-events: none;
+}
+
+.main-cake__caption {
+  z-index: 6;
+  bottom: 17px;
+  color: rgba(241, 215, 185, 0.58);
+}
+
+.main-cake-showcase {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(244, 207, 171, 0.06), transparent 55%),
+    #05040a;
+}
+
+.main-cake-showcase::before {
+  background: radial-gradient(circle, rgba(255, 238, 213, 0.06), transparent 68%);
+}
+
+.main-cake__halo {
+  z-index: 1;
+  top: 16%;
+  border-color: rgba(247, 220, 174, 0.08);
+  box-shadow: 0 0 80px rgba(232, 171, 156, 0.06);
+}
+
+.wish-scene__sky,
+.wish-scene__moon,
+.wish-scene__bokeh,
+.wish-scene__garden,
+.wish-scene__city,
+.wish-scene__fireworks,
+.wish-scene__firework {
+  display: none !important;
+}
+
+.wish-sparkle-frame {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #05040a;
+  pointer-events: none;
+}
+
+.wish-scene {
+  background: #05040a !important;
+}
+
+.wish-scene__canvas {
+  z-index: 4 !important;
+}
+
+.wish-scene__caption,
+.wish-scene__copy {
+  z-index: 6 !important;
+}
+
+@media (max-width: 760px) {
+  .main-cake__sparkle {
+    top: -195px;
+    height: 690px;
+  }
+
+  .main-cake__caption {
+    bottom: 11px;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16761,13 +16848,8 @@ body.is-cake-focus-open {
               <span class="main-cake__sparkles" aria-hidden="true">✦ · ✧ · ✦</span>
               <div class="atelier-orbit main-cake__orbit" id="mainCakeOrbit" aria-hidden="true"></div>
               <div class="main-cake__slot" id="mainCakeSlot" aria-hidden="true"></div>
-              <p class="main-cake__caption">THE LAST CARD · 四款蛋糕，自动旋转</p>
-              <div class="main-cake__themes" role="group" aria-label="选择蛋糕款式">
-                <button class="main-cake-theme is-active" type="button" data-main-cake-theme="rose" aria-pressed="true">香槟玫瑰</button>
-                <button class="main-cake-theme" type="button" data-main-cake-theme="aurora" aria-pressed="false">极光雪夜</button>
-                <button class="main-cake-theme" type="button" data-main-cake-theme="emerald" aria-pressed="false">翡翠圣诞</button>
-                <button class="main-cake-theme" type="button" data-main-cake-theme="cyber" aria-pressed="false">赛博霓虹</button>
-              </div>
+              <iframe class="main-cake__sparkle" id="mainCakeSparkle" src="assets/birthday-sparkle.html?qa&scene=cake" title="生日星尘蛋糕" loading="eager"></iframe>
+              <p class="main-cake__caption">THE LAST CARD · 星尘蛋糕，慢慢旋转</p>
             </div>
 
             <button class="cake-album" id="openPhotoCake" type="button" aria-haspopup="dialog" aria-controls="packWorld">
@@ -17021,6 +17103,7 @@ body.is-cake-focus-open {
 
         <div class="wish-scene" id="wishScene" hidden aria-hidden="true">
           <div class="wish-scene__sky" aria-hidden="true"></div>
+          <iframe class="wish-sparkle-frame" id="wishSparkleFrame" src="assets/birthday-sparkle.html?qa&scene=fireworks" title="星尘烟花" loading="lazy" aria-hidden="true"></iframe>
           <div class="wish-scene__moon" aria-hidden="true"></div>
           <div class="wish-scene__bokeh" aria-hidden="true"></div>
           <div class="wish-scene__fireworks" aria-hidden="true">
@@ -21226,6 +21309,67 @@ window.XINYI_PHOTO_NOTES = [
 
   buildOrbit();
   buildCake();
+})();
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  const mainFrame = document.getElementById("mainCakeSparkle");
+  const wishFrame = document.getElementById("wishSparkleFrame");
+  const packWorld = document.getElementById("packWorld");
+  const wishScene = document.getElementById("wishScene");
+  if (!mainFrame && !wishFrame) return;
+
+  const post = (frame, message) => {
+    if (!frame?.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage(message, "*");
+    } catch (error) {
+      // The iframe can still be loading; its own load handler will sync again.
+    }
+  };
+
+  const isPackOpen = () => {
+    if (!packWorld) return false;
+    // The dialog can stay in the DOM while closed. Only pause the main
+    // showcase when the pack actually has one of its open/cake states.
+    return packWorld.classList.contains("is-open")
+      || packWorld.classList.contains("is-opening")
+      || packWorld.classList.contains("is-cake")
+      || packWorld.classList.contains("is-wish");
+  };
+
+  const isWishLive = () => Boolean(
+    wishScene
+    && !wishScene.hidden
+    && wishScene.classList.contains("is-live")
+    && !wishScene.classList.contains("is-leaving")
+  );
+
+  const sync = () => {
+    const wishLive = isWishLive();
+    const mainShouldPause = wishLive;
+    if (mainFrame) post(mainFrame, mainShouldPause ? "pause" : "resume");
+    if (wishFrame) post(wishFrame, wishLive ? "resume" : "pause");
+  };
+
+  mainFrame?.addEventListener("load", sync);
+  wishFrame?.addEventListener("load", () => {
+    post(wishFrame, "pause");
+    sync();
+  });
+
+  [packWorld, wishScene].forEach((node) => {
+    if (!node) return;
+    new MutationObserver(sync).observe(node, {
+      attributes: true,
+      attributeFilter: ["hidden", "class", "aria-hidden"],
+    });
+  });
+
+  sync();
 })();
 
 </script>
