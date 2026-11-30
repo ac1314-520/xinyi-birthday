@@ -16423,6 +16423,46 @@ body.is-cake-focus-open {
   .main-cake__pyro i { animation: none; opacity: 0.25; }
 }
 
+/* Label the current letter/easter-egg content as test copy. */
+.letter-copy__test {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 8px;
+  padding: 5px 10px;
+  border: 1px solid rgba(157, 91, 82, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.58);
+  color: #9a5a50;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.letter-test-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 4px 9px;
+  border: 1px solid rgba(164, 101, 83, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 247, 233, 0.5);
+  color: #a25e50;
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.qq-window__test {
+  color: #8d4e55 !important;
+  font-family: var(--font-sans);
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16993,14 +17033,15 @@ body.is-cake-focus-open {
         <div class="letter-grid">
           <div class="letter-copy">
             <h2 class="display-title">有些话，<br />想<span class="text-rose">慢慢</span>说给你听。</h2>
-            <p class="letter-copy__body">聊天框装不下的那些话，就折进了这封信里。找一个安静的时刻，拆开它吧。</p>
+            <p class="letter-copy__test">当前为布局测试版 · 信内为测试文案，不是正式内容。</p>
+            <p class="letter-copy__body">这里是一封用于检查版式的测试信件。正式内容会在之后单独替换，当前页面不会展示私人文字。</p>
             <button class="button button--dark letter-open" id="openLetter" type="button">
-              <span>拆开这封信</span>
+              <span>拆开测试信件</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"/></svg>
             </button>
-            <p class="letter-copy__hint">本来想留一点空白，结果还是不知不觉写满了。</p>
+            <p class="letter-copy__hint">当前展示：测试文案 · 非正式内容。</p>
             <div class="qq-egg-wrap">
-              <button class="qq-egg" id="qqEgg" type="button" aria-haspopup="dialog" aria-controls="qqLetterDialog" aria-label="打开一只QQ企鹅藏起来的彩蛋消息" title="QQ 2005 · 有一点点东西想给你看">
+              <button class="qq-egg" id="qqEgg" type="button" aria-haspopup="dialog" aria-controls="qqLetterDialog" aria-label="打开一只QQ企鹅藏起来的测试彩蛋消息" title="QQ 2005 · 测试彩蛋">
                 <svg viewBox="0 0 64 72" aria-hidden="true">
                   <ellipse cx="32" cy="44" rx="22" ry="25" fill="#1b1720"/>
                   <ellipse cx="32" cy="49" rx="13.5" ry="19" fill="#f7efe4"/>
@@ -17017,7 +17058,7 @@ body.is-cake-focus-open {
                 </svg>
                 <span class="qq-egg__badge">1</span>
               </button>
-              <span class="qq-egg__copy">QQ 2005 <small>1 条未读</small></span>
+              <span class="qq-egg__copy">QQ 2005 <small>1 条测试消息</small></span>
             </div>
           </div>
 
@@ -17521,28 +17562,28 @@ body.is-cake-focus-open {
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
       </button>
       <div class="letter-paper__stamp" aria-hidden="true"><span>21</span><small>12 · 09</small></div>
-      <p class="letter-paper__eyebrow">TO XINYI, WITH LOVE</p>
-      <h2 id="letterDialogTitle">给二十一岁的你</h2>
+      <p class="letter-paper__eyebrow">TO YOU, WITH LOVE · TEST</p>
+      <h2 id="letterDialogTitle">给二十一岁的你（测试版）</h2>
       <div class="letter-paper__ornament" aria-hidden="true"><span></span><b>✦</b><span></span></div>
 
       <div class="letter-paper__body">
         <!-- LETTER CONTENT START · 以后替换这封信时，只需要改这一段 -->
-        <p class="letter-greeting">亲爱的欣仪：</p>
-        <p class="letter-opening">你看，说了要留白，但想对你说的话，还是不知不觉写满了。</p>
-        <p>回想我们的相识，真的像一场奇妙的意外。2020年1月4号的凌晨，我和同学偷偷在网吧包夜。后半夜玩累了，随手点开QQ扩列，屏幕一闪，偏偏就匹配到了你。那时候你才15岁吧？从那晚的几句闲聊开始，缘分这东西，就这么把咱们俩绑在了一起。</p>
-        <p>今天，你21岁了。十二月的冬天很冷，但射手座的女孩子永远像小太阳一样。二十一岁是一个特别好的年纪，刚好褪去了一点十几岁的青涩，又还没有被大人的世界完全框住。</p>
-        <p>所以，我不祝你完美无缺，因为那太累了。我只愿你从容自在，允许自己偶尔脆弱，偶尔任性。去读想读的书，去爱想爱的人，去吹想吹的风。</p>
-        <p>因网吧相识，所以现在送你一个小网页，读到这里就请早点休息叭(っ•̀ω•́)っ✎⁾⁾睡醒应该就能看到蛋糕出现眼前咯—晚安老妹</p>
-        <p class="letter-highlight">二十一岁生日快乐。</p>
+        <p class="letter-test-badge">测试文案 · 非正式内容</p>
+        <p class="letter-greeting">测试文案 · 给正在看这封信的朋友：</p>
+        <p class="letter-opening">这是一段用于检查排版的测试文字，不是正式信件内容。</p>
+        <p>这里放一段较长的测试段落，用来观察行距、换行和纸张留白是否合适。正式内容会在之后替换，当前页面不会展示任何私人文字。</p>
+        <p>第二段测试文字。可以在手机上检查字体大小、纸张边距，以及长段落阅读起来是否舒服。</p>
+        <p>第三段测试文字。正式版本会恢复为原本的信件，这一版只用于给朋友查看整体布局。</p>
+        <p class="letter-highlight">测试文案结束。</p>
         <div class="letter-signature">
           <span class="letter-signature__line"></span>
-          <p>—— 永远站在你这边的我<br /><small>2026.12.09</small></p>
+          <p>—— 测试签名<br /><small>测试日期</small></p>
         </div>
         <!-- LETTER CONTENT END -->
       </div>
 
-      <div class="letter-paper__seal" aria-hidden="true">欣</div>
-      <p class="letter-paper__foot">A LITTLE LETTER, KEPT FOR YOU <span>✦</span></p>
+      <div class="letter-paper__seal" aria-hidden="true">✦</div>
+      <p class="letter-paper__foot">A LITTLE LETTER · TEST PREVIEW <span>✦</span></p>
     </div>
   </dialog>
 
@@ -17550,7 +17591,7 @@ body.is-cake-focus-open {
     <div class="qq-window">
       <header class="qq-window__bar">
         <span class="qq-window__brand">QQ</span>
-        <span class="qq-window__title" id="qqDialogTitle">那年冬 · 一条未读消息</span>
+        <span class="qq-window__title" id="qqDialogTitle">测试彩蛋 · 一条未读消息</span>
         <button class="qq-window__close" id="closeQqLetter" type="button" aria-label="收起这条彩蛋消息">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
         </button>
@@ -17575,20 +17616,20 @@ body.is-cake-focus-open {
         </div>
         <div class="qq-window__message">
           <div class="qq-window__meta">
-            <strong>永远站在你这边的我</strong>
-            <span>2020.01.04 · 03:17</span>
+            <strong>测试发送者</strong>
+            <span>测试时间</span>
           </div>
           <div class="qq-window__bubble">
-            <p>恭喜你发现了这个小彩蛋哦！<span class="qq-window__heart">比心❤️</span></p>
-            <p>从网吧半夜的一次匹配，到现在，时间过得真快。</p>
-            <p>世界很大，以后你还会遇见很多很多人，经历很多很多事。但不管走到哪里，你永远是我最亲爱的妹妹。</p>
-            <p>新的一岁，不祝你完美无缺，因为那太累了，我只愿你从容自在，觉得辛苦的时候可以坦然地停下来歇一歇，不用事事都硬撑。</p>
-            <p class="qq-window__wish">生日快乐，欣仪。</p>
+            <p class="qq-window__test">【测试文案 · 非正式内容】</p>
+            <p>这是一条彩蛋测试消息，用来检查对话气泡、换行和留白。</p>
+            <p>当前不是正式信件，正式内容会在之后恢复。</p>
+            <p>这里放一段稍长的测试文字，检查在手机上的阅读宽度和气泡边距是否合适。</p>
+            <p class="qq-window__wish">测试文案结束。</p>
           </div>
         </div>
       </div>
       <footer class="qq-window__foot">
-        <span>发送于 2020 年的后半夜</span>
+        <span>测试文案 · 非正式内容</span>
         <i>已读</i>
       </footer>
     </div>
