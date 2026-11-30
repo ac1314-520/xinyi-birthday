@@ -15598,6 +15598,369 @@ body.is-cake-focus-open {
   animation-duration: 9s;
 }
 
+/* =========================================================
+   A grand, fast fireworks garden for the starlight card
+   ========================================================= */
+.wish-scene {
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(119, 69, 98, 0.5), transparent 48%),
+    radial-gradient(ellipse at 50% 84%, rgba(139, 68, 76, 0.34), transparent 48%),
+    radial-gradient(ellipse at 84% 38%, rgba(233, 150, 143, 0.14), transparent 33%),
+    linear-gradient(164deg, #120d20 0%, #1b1428 42%, #29151f 73%, #100d16 100%);
+}
+
+.wish-scene__moon {
+  position: absolute;
+  z-index: 1;
+  top: 7%;
+  right: 10%;
+  width: clamp(72px, 10vw, 132px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, #fff9e6 0 4%, transparent 5%),
+    radial-gradient(circle at 58% 64%, rgba(215, 178, 135, 0.24) 0 6%, transparent 7%),
+    radial-gradient(circle at 36% 32%, #fff6dd, #f4d2a2 52%, #c48b73 100%);
+  box-shadow:
+    0 0 30px rgba(255, 222, 177, 0.28),
+    0 0 90px rgba(255, 194, 157, 0.18);
+  opacity: 0.9;
+}
+
+.wish-scene__moon::after {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 170, 0.16), transparent 68%);
+  content: "";
+}
+
+.wish-scene__city {
+  z-index: 1;
+  background:
+    linear-gradient(0deg, rgba(8, 8, 15, 0.82), transparent 72%),
+    repeating-linear-gradient(90deg, transparent 0 24px, rgba(255, 212, 164, 0.1) 24px 25px, transparent 25px 43px);
+  opacity: 0.6;
+}
+
+.wish-scene__garden {
+  z-index: 1;
+  opacity: 1;
+  filter: saturate(1.02) brightness(1.08) blur(0);
+}
+
+.wish-scene__fireworks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.wish-scene__fireworks i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(clamp(84px, 15vw, 210px) * var(--s));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fffdf2 0 5%, rgba(255, 248, 218, 0.9) 6%, transparent 15%),
+    repeating-conic-gradient(from 0deg, var(--c) 0 0.75deg, transparent 0.9deg 9.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 12%, #000 14% 68%, transparent 74%);
+  mask: radial-gradient(circle, transparent 0 12%, #000 14% 68%, transparent 74%);
+  filter: drop-shadow(0 0 13px var(--c));
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.08) rotate(0deg);
+  animation: wish-grand-firework 2.15s cubic-bezier(.12,.7,.24,1) infinite;
+  animation-delay: var(--d);
+}
+
+.wish-scene__fireworks i::before {
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef6, var(--c) 34%, transparent 72%);
+  content: "";
+  box-shadow: 0 0 22px var(--c);
+}
+
+.wish-scene__fireworks i::after {
+  position: absolute;
+  inset: -20%;
+  border: 1px solid rgba(255, 236, 196, 0.22);
+  border-radius: 50%;
+  content: "";
+}
+
+@keyframes wish-grand-firework {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.08) rotate(0deg); }
+  7% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(4deg); }
+  17% { opacity: 0.94; transform: translate(-50%, -50%) scale(0.92) rotate(12deg); }
+  42% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.18) rotate(22deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.52) rotate(36deg); }
+}
+
+.wish-scene__firework {
+  animation-duration: 1.9s !important;
+  opacity: 0.45;
+}
+
+/* The atelier cake gets pastry detail, gold beads and tiny sugar roses. */
+.atelier-orbit {
+  animation-duration: 18s;
+}
+
+.atelier-cake {
+  transform: scale(1.04) translateY(-5px);
+}
+
+.atelier-cake__layer {
+  background-image:
+    radial-gradient(circle at 13% 24%, rgba(255, 252, 242, 0.7) 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 37% 66%, rgba(255, 250, 239, 0.55) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 72% 32%, rgba(255, 252, 242, 0.62) 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 88% 68%, rgba(255, 249, 236, 0.5) 0 1.4px, transparent 2px);
+  background-size: 31px 28px, 43px 37px, 38px 31px, 49px 41px;
+}
+
+.atelier-cake__layer::before {
+  background:
+    radial-gradient(circle at 8% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 25% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 42% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 59% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 76% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 50%, rgba(255, 255, 250, 0.9) 0 3px, transparent 4px),
+    rgba(255, 252, 243, 0.76);
+  background-size: 100% 100%;
+}
+
+.atelier-cake__layer::after {
+  height: 4px;
+  border-top: 2px dotted rgba(255, 252, 242, 0.9);
+  border-bottom: 1px dotted rgba(187, 122, 99, 0.3);
+}
+
+.atelier-cake__plate {
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(255, 251, 241, 0.95), transparent 58%),
+    linear-gradient(180deg, #f5ddba, #d4a97b);
+  border-color: rgba(152, 101, 65, 0.5);
+}
+
+.atelier-candle {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 252, 242, 0.95) 0 3px, rgba(231, 177, 165, 0.85) 3px 6px);
+  border-radius: 3px;
+}
+
+.atelier-cake__topper {
+  color: #aa7038;
+  text-shadow:
+    0 1px 0 #fff2ce,
+    0 5px 13px rgba(144, 90, 55, 0.2);
+}
+
+.atelier-cake__rose {
+  position: absolute;
+  z-index: 6;
+  display: block;
+  width: 23px;
+  height: 17px;
+  border-radius: 50% 50% 43% 57% / 55% 52% 48% 45%;
+  background:
+    radial-gradient(circle at 38% 34%, #f7d4cd 0 18%, #d99796 38%, #a76069 72%);
+  box-shadow:
+    -8px 2px 0 -4px #e7b4ae,
+    8px 3px 0 -5px #c67e83,
+    0 5px 7px rgba(112, 66, 65, 0.2);
+  transform: rotate(-12deg);
+}
+
+.atelier-cake__rose--1 {
+  left: 26px;
+  bottom: 51px;
+}
+
+.atelier-cake__rose--2 {
+  right: 26px;
+  bottom: 48px;
+  transform: rotate(16deg) scale(0.9);
+}
+
+.atelier-cake__rose--3 {
+  left: 72px;
+  bottom: 95px;
+  transform: rotate(-5deg) scale(0.82);
+}
+
+.atelier-cake__rose--4 {
+  right: 61px;
+  bottom: 132px;
+  transform: rotate(11deg) scale(0.72);
+}
+
+@media (max-width: 620px) {
+  .atelier-orbit {
+    animation-duration: 16s;
+  }
+
+  .atelier-cake {
+    transform: scale(0.94) translateY(-4px);
+  }
+
+  .wish-scene__moon {
+    right: 7%;
+    top: 8%;
+  }
+
+  .wish-scene__fireworks i {
+    width: calc(clamp(70px, 20vw, 150px) * var(--s));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-scene__fireworks i,
+  .atelier-orbit {
+    animation: none !important;
+  }
+}
+
+/* Slower, more legible orbit; richer cake finish. */
+.cake-scene.is-atelier .atelier-orbit {
+  animation-duration: 18s !important;
+}
+
+.atelier-cake {
+  transform: scale(1.1) translateY(-5px);
+}
+
+.atelier-cake__layer--1 {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 246, 226, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 47% 62%, rgba(255, 247, 229, 0.8) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 76% 34%, rgba(255, 246, 227, 0.9) 0 2px, transparent 3px),
+    linear-gradient(180deg, #f6d4d4, #e7aeb3);
+  background-size: 27px 23px, 37px 31px, 43px 35px, 100% 100%;
+}
+
+.atelier-cake__layer--2 {
+  background-image:
+    radial-gradient(circle at 18% 44%, rgba(255, 249, 237, 0.9) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 58% 28%, rgba(255, 249, 237, 0.8) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 82% 64%, rgba(255, 249, 237, 0.85) 0 1.8px, transparent 2.8px),
+    linear-gradient(180deg, #f8e0d5, #eac5bd);
+  background-size: 29px 25px, 41px 34px, 37px 31px, 100% 100%;
+}
+
+.atelier-cake__layer--3 {
+  background-image:
+    radial-gradient(circle at 24% 35%, rgba(255, 251, 241, 0.92) 0 1.6px, transparent 2.5px),
+    radial-gradient(circle at 70% 58%, rgba(255, 251, 241, 0.78) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 53% 26%, rgba(255, 251, 241, 0.7) 0 1.2px, transparent 2.2px),
+    linear-gradient(180deg, #f9e8dc, #edcec5);
+  background-size: 31px 27px, 39px 33px, 47px 39px, 100% 100%;
+}
+
+.atelier-cake__rose {
+  border: 1px solid rgba(126, 65, 75, 0.18);
+  box-shadow:
+    inset 2px 2px 4px rgba(255, 235, 226, 0.55),
+    inset -3px -3px 5px rgba(131, 65, 78, 0.2),
+    0 5px 7px rgba(112, 66, 65, 0.16);
+}
+
+.atelier-cake__rose::before,
+.atelier-cake__rose::after {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #f9d9d2, #ce888d 72%);
+  content: "";
+}
+
+.atelier-cake__rose::before {
+  top: 2px;
+  left: 3px;
+  width: 13px;
+  height: 9px;
+  transform: rotate(-22deg);
+}
+
+.atelier-cake__rose::after {
+  right: 2px;
+  bottom: 1px;
+  width: 12px;
+  height: 8px;
+  transform: rotate(18deg);
+}
+
+.atelier-cake__rose--1 { left: 22px; bottom: 49px; }
+.atelier-cake__rose--2 { right: 21px; bottom: 45px; }
+.atelier-cake__rose--3 { left: 68px; bottom: 93px; }
+.atelier-cake__rose--4 { right: 56px; bottom: 132px; }
+
+.atelier-cake__layer::after {
+  top: auto;
+  right: 7%;
+  bottom: 2px;
+  left: 7%;
+  height: 7px;
+  border: 0;
+  background:
+    radial-gradient(circle at 7% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 21% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 35% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 49% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 63% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 77% 50%, #fffaf0 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 50%, #fffaf0 0 2px, transparent 3px);
+}
+
+/* Fireworks need a bright centre, not a hollow ring. */
+.wish-scene__fireworks i {
+  background:
+    radial-gradient(circle, #fffef6 0 3%, #ffe9b0 4% 8%, rgba(255, 236, 196, 0.32) 9%, transparent 20%),
+    repeating-conic-gradient(from 0deg, var(--c) 0 1.35deg, transparent 1.5deg 9deg);
+  -webkit-mask: radial-gradient(circle, #000 0 68%, transparent 78%);
+  mask: radial-gradient(circle, #000 0 68%, transparent 78%);
+  filter: drop-shadow(0 0 16px var(--c)) drop-shadow(0 0 36px rgba(255, 214, 160, 0.28));
+  animation-duration: 1.55s;
+}
+
+.wish-scene__fireworks i::before {
+  inset: 34%;
+  background: radial-gradient(circle, #fffef7, var(--c) 42%, transparent 74%);
+  box-shadow: 0 0 28px var(--c);
+}
+
+.wish-scene__fireworks i::after {
+  inset: -18%;
+  border-color: rgba(255, 235, 194, 0.16);
+}
+
+.wish-scene__moon {
+  width: clamp(58px, 8vw, 94px);
+  opacity: 0.74;
+}
+
+.wish-scene__garden {
+  height: 72%;
+  opacity: 1;
+  filter: saturate(1.12) brightness(1.18);
+}
+
+.wish-scene__city {
+  opacity: 0.5;
+}
+
+@media (max-width: 620px) {
+  .atelier-cake {
+    transform: scale(1) translateY(-4px);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16390,9 +16753,23 @@ body.is-cake-focus-open {
 
         <div class="wish-scene" id="wishScene" hidden aria-hidden="true">
           <div class="wish-scene__sky" aria-hidden="true"></div>
+          <div class="wish-scene__moon" aria-hidden="true"></div>
           <div class="wish-scene__bokeh" aria-hidden="true"></div>
+          <div class="wish-scene__fireworks" aria-hidden="true">
+            <i style="--x:8%;--y:21%;--d:-.2s;--c:#ffe1a6;--s:1.15"></i>
+            <i style="--x:24%;--y:9%;--d:-1.25s;--c:#ffc8bf;--s:.8"></i>
+            <i style="--x:39%;--y:17%;--d:-2.1s;--c:#fff1c9;--s:1.35"></i>
+            <i style="--x:57%;--y:11%;--d:-.85s;--c:#ffd4b5;--s:.9"></i>
+            <i style="--x:74%;--y:22%;--d:-2.5s;--c:#ffe8bb;--s:1.2"></i>
+            <i style="--x:90%;--y:10%;--d:-1.7s;--c:#ffc6c6;--s:.85"></i>
+            <i style="--x:14%;--y:39%;--d:-3.2s;--c:#ffd9a0;--s:.62"></i>
+            <i style="--x:46%;--y:32%;--d:-2.9s;--c:#fff0c6;--s:.7"></i>
+            <i style="--x:82%;--y:40%;--d:-.6s;--c:#ffcbb2;--s:.7"></i>
+            <i style="--x:66%;--y:37%;--d:-3.5s;--c:#ffe4b4;--s:.54"></i>
+          </div>
           <span class="wish-scene__firework wish-scene__firework--left" aria-hidden="true"></span>
           <span class="wish-scene__firework wish-scene__firework--right" aria-hidden="true"></span>
+          <div class="wish-scene__city" aria-hidden="true"></div>
           <div class="wish-scene__garden" aria-hidden="true">
             <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice">
               <defs>
@@ -16509,6 +16886,10 @@ body.is-cake-focus-open {
                   <i class="atelier-candle"><b></b></i>
                   <i class="atelier-candle"><b></b></i>
                 </span>
+                <span class="atelier-cake__rose atelier-cake__rose--1"></span>
+                <span class="atelier-cake__rose atelier-cake__rose--2"></span>
+                <span class="atelier-cake__rose atelier-cake__rose--3"></span>
+                <span class="atelier-cake__rose atelier-cake__rose--4"></span>
                 <span class="atelier-cake__topper">21</span>
                 <span class="atelier-cake__ribbon">HAPPY BIRTHDAY · XINYI</span>
               </div>
@@ -19643,7 +20024,10 @@ window.XINYI_PHOTOS = [
       color: Math.random() > 0.55 ? "#ffe1ad" : "#d4e2ff",
     }));
 
-    nextFireworkAt = 0.25;
+    // The grand fireworks are CSS-composited; don't draw a second slow
+    // canvas show on top of the particle text.
+    nextFireworkAt = Infinity;
+    fireworkIndex = 6;
     startedAt = performance.now();
     if (reduceMotion) particles.forEach((p) => { p.x = p.tx; p.y = p.ty; });
   };
