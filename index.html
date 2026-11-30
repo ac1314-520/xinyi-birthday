@@ -14809,6 +14809,44 @@ body.is-cake-focus-open {
   }
 }
 
+/* Give phones five cards again, with the outermost pair as framed peeks. */
+@media (max-width: 720px) {
+  .cake-focus__slide.is-outer {
+    display: none;
+  }
+
+  .cake-focus__slide.is-far {
+    display: block;
+    width: 7.5vw;
+  }
+
+  .cake-focus__slide.is-near {
+    width: 16vw;
+  }
+
+  .cake-focus__slide.is-center {
+    width: 44vw;
+  }
+
+  .cake-focus__stage {
+    gap: 4px;
+  }
+}
+
+/* Filter shadows on seven simultaneously composited cards are expensive. */
+.cake-focus__slide-front {
+  filter: none;
+}
+
+.cake-focus__slide {
+  box-shadow: 0 15px 28px rgba(0, 0, 0, 0.24);
+}
+@media (max-width: 720px) {
+  .cake-focus__slide.is-outer {
+    display: none !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -19721,7 +19759,7 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + rotationDt * (1.05 + state.disperse * 0.9);
+      + rotationDt * (1.6 + state.disperse * 0.8);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -21107,6 +21145,90 @@ window.XINYI_PHOTOS = [
     "每一天，都值得被记住。",
   ];
 
+  const PHOTO_NOTES = [
+    "手写的字，是那一年冬天最早的脚印。",
+    "黑猫卫衣，冷天也要可爱。",
+    "镜头里比了个耶，今天心情不错。",
+    "一张安静的自拍，留住了那天的光。",
+    "那年冬天，眼睛里有星星。",
+    "城墙亮起来的时候，像一场不散的灯会。",
+    "小朋友的生日帽，比蛋糕还抢镜。",
+    "粉色外套和粉色心情。",
+    "先喝一口热汤，再慢慢过冬。",
+    "好好吃饭，是最小单位的幸福。",
+    "花市里，春天提前到了。",
+    "甜点、聊天，和一下午的慢。",
+    "街边橱窗亮着，像一颗小星球。",
+    "猫在闻什么？反正很认真。",
+    "出门前，包和床都在挽留。",
+    "窝在床上的那天，什么也没发生，很好。",
+    "玩偶排排坐，今天也要开心。",
+    "猫猫探头：可以摸摸我吗？",
+    "锦鲤游过来，好运也跟过来。",
+    "一整片花，把春天举得很高。",
+    "蓝天、白墙，适合抬头发呆。",
+    "夜色里的花园，像另一个世界。",
+    "仙女棒亮的那几秒，舍不得眨眼。",
+    "把喜欢的图案，挂到墙上。",
+    "一桌热菜，和熟悉的人。",
+    "围在一起的时候，最像家。",
+    "橱窗里的衣服，写着夏天。",
+    "白猫在架子上，像一小团云。",
+    "城市的夜，灯牌替星星值班。",
+    "水乡的屋檐，把时间放慢了。",
+    "黄墙前站一会儿，像走进旧电影。",
+    "现代建筑也有温柔的光。",
+    "抬头看楼，脖子酸也值得。",
+    "竹林里，风把叶子翻成海浪。",
+    "小店灯光很暗，适合说悄悄话。",
+    "桌边的人，比菜单更值得记住。",
+    "教室的灯亮着，青春还在上课。",
+    "投影上写着的，是那天的快乐。",
+    "吃饭、聊天，普通的一天也闪光。",
+    "一碗面，能把坏心情捞起来。",
+    "小玩偶也来蹭饭啦。",
+    "树影落在水面上，慢慢走。",
+    "五颜六色的桌子，像打翻的调色盘。",
+    "在桌边忙碌的人，认真得好看。",
+    "一群人坐在教室里，像还没长大。",
+    "热闹的画面，挤满了朋友。",
+    "树缝里的天空，是被切开的一小块蓝。",
+    "合照里，每个人都笑得很用力。",
+    "猫猫仰起头，世界就软了。",
+    "戴墨镜的玩偶，今天走酷路线。",
+    "小玩偶有自己的穿搭哲学。",
+    "红围巾一戴，冬天也变可爱。",
+    "蓝裙子和小发夹，是今天的仪式感。",
+    "夜里的街，灯火比人还热闹。",
+    "电脑前的水果，是加班的小奖励。",
+    "暗场里等一束光。",
+    "绿色的舞台，像一整片发亮的森林。",
+    "热锅咕嘟咕嘟，烦恼先靠边。",
+    "店里坐一会儿，看陌生人经过。",
+    "霓虹写着 B-BLOCK，夜生活开场。",
+    "一桌小菜，认真生活的人最会点菜。",
+    "小小的房子模型，装着一个家。",
+    "娃娃屋的窗，朝着一场梦。",
+    "棕榈树和云，像夏天寄来的明信片。",
+    "把喜欢的味道，都点一遍。",
+    "山顶的风，把城市吹得很远。",
+    "一盘面，酱汁比话还浓。",
+    "摆满一桌的，是烟火气。",
+    "手机落在垫子上，偷来半分钟空白。",
+    "一碗热面，今天也算圆满。",
+    "墙上的字，是路过的人留下的心情。",
+    "暗处的一点粉，像偷偷亮起的星星。",
+    "空房间和一只小猫，安静得刚刚好。",
+    "面要趁热吃，日子要慢慢过。",
+    "三个锅一起沸腾，快乐也翻倍。",
+    "把桌面布置成喜欢的样子。",
+    "路边偶遇的猫，替今天加分。",
+    "认真吃饭，是对自己好的方式。",
+    "水果切得整整齐齐，心情也是。",
+    "二十六岁的生日拼贴，是故事开始的地方。",
+    "那年冬天的照片墙，装着一整年的热闹。",
+  ];
+
   const slides = [];
   for (let slot = -3; slot <= 3; slot += 1) {
     const slide = document.createElement("div");
@@ -21194,7 +21316,8 @@ window.XINYI_PHOTOS = [
       }
       if (foot) foot.textContent = `${photo.month} · ${String(photo.index).padStart(2, "0")}`;
       if (blessing) {
-        blessing.textContent = BLESSINGS[(photo.index * 7 + currentIndex * 3) % BLESSINGS.length];
+        const note = PHOTO_NOTES[photo.index - 1];
+        blessing.textContent = note || BLESSINGS[(photo.index * 7 + currentIndex * 3) % BLESSINGS.length];
       }
     });
 
@@ -21246,6 +21369,7 @@ window.XINYI_PHOTOS = [
     setTrack(0, false);
     overlay.hidden = false;
     isOpen = true;
+    window.XINYI_PARTICLE_CAKE?.pause?.();
     document.body.classList.add("is-cake-focus-open");
     requestAnimationFrame(() => overlay.classList.add("is-open"));
     restartAuto();
@@ -21259,6 +21383,7 @@ window.XINYI_PHOTOS = [
     autoTimer = 0;
     overlay.classList.remove("is-open");
     document.body.classList.remove("is-cake-focus-open");
+    window.XINYI_PARTICLE_CAKE?.resume?.();
     window.setTimeout(() => {
       if (!isOpen) overlay.hidden = true;
     }, 240);
