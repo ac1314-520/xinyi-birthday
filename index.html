@@ -14847,6 +14847,20 @@ body.is-cake-focus-open {
   }
 }
 
+/* While the photo carousel is open, remove the whole 3D scene behind it.
+   The overlay already has its own star field; this kills the double-render cost. */
+.cake-scene.is-photo-focus > :not(.cake-focus) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.cake-scene.is-photo-focus .cake-focus {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -19759,7 +19773,7 @@ window.XINYI_PHOTOS = [
     // Keep the cake and its photo wall turning even when the OS asks for
     // reduced motion: this rotation is the core interaction, not decoration.
     state.yaw += (state.targetYaw - state.yaw) * 0.06
-      + rotationDt * (1.6 + state.disperse * 0.8);
+      + rotationDt * (2.4 + state.disperse * 0.7);
     cakeGroup.rotation.y = state.yaw;
     cakeGroup.rotation.x = state.pitch;
 
@@ -19770,7 +19784,7 @@ window.XINYI_PHOTOS = [
     state.cameraZoom += (state.cameraZoomTarget - state.cameraZoom) * 0.07;
     if (camera) {
       const baseZ = camera.aspect < 0.8 ? 10.8 : camera.aspect < 1.15 ? 9.8 : 8.9;
-      state.cameraOrbit += rotationDt * 0.3;
+      state.cameraOrbit += rotationDt * 0.45;
       camera.position.x = Math.sin(state.cameraOrbit) * 0.62;
       camera.position.z = baseZ - state.cameraZoom + Math.cos(state.cameraOrbit) * 0.2;
       camera.lookAt(0, camera.aspect < 0.8 ? 1.95 : 1.8, 0);
@@ -21121,6 +21135,7 @@ window.XINYI_PHOTOS = [
   const prevButton = document.getElementById("cakeFocusPrev");
   const nextButton = document.getElementById("cakeFocusNext");
   const trigger = document.getElementById("cakeFocusButton");
+  const cakeScene = document.getElementById("cakeScene");
   const frame = overlay?.querySelector(".cake-focus__frame");
   if (!overlay || !stage || !title || !meta || !counter || !frame) return;
 
@@ -21369,6 +21384,7 @@ window.XINYI_PHOTOS = [
     setTrack(0, false);
     overlay.hidden = false;
     isOpen = true;
+    cakeScene?.classList.add("is-photo-focus");
     window.XINYI_PARTICLE_CAKE?.pause?.();
     document.body.classList.add("is-cake-focus-open");
     requestAnimationFrame(() => overlay.classList.add("is-open"));
@@ -21383,6 +21399,7 @@ window.XINYI_PHOTOS = [
     autoTimer = 0;
     overlay.classList.remove("is-open");
     document.body.classList.remove("is-cake-focus-open");
+    cakeScene?.classList.remove("is-photo-focus");
     window.XINYI_PARTICLE_CAKE?.resume?.();
     window.setTimeout(() => {
       if (!isOpen) overlay.hidden = true;
