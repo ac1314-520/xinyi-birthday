@@ -13868,6 +13868,152 @@ body.is-cake-focus-open {
   }
 }
 
+/* Drag the whole filmstrip, not just the center image. */
+.cake-focus__stage {
+  justify-content: center;
+  width: 100%;
+  will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.cake-focus__stage:active {
+  cursor: grabbing;
+}
+
+.cake-focus__slide {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+}
+
+.cake-focus__slide-card {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(.2,.8,.2,1);
+}
+
+.cake-focus__slide.is-flipped .cake-focus__slide-card {
+  transform: rotateY(180deg);
+}
+
+.cake-focus__slide-front,
+.cake-focus__slide-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cake-focus__slide-front {
+  position: relative;
+  width: 100%;
+  padding: 6px 6px 0;
+  border: 1px solid rgba(255, 239, 215, 0.48);
+  border-radius: 1px;
+  background: #f3eadb;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+}
+
+.cake-focus__slide-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 18px;
+  border: 1px solid rgba(239, 211, 162, 0.55);
+  border-radius: 1px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 246, 222, 0.8), transparent 52%),
+    #eee2cd;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+  text-align: center;
+  transform: rotateY(180deg);
+}
+
+.cake-focus__back-kicker {
+  color: #a4513e;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+}
+
+.cake-focus__blessing {
+  max-width: 86%;
+  margin: 0;
+  color: #3c2b22;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+}
+
+.cake-focus__back-sign {
+  color: rgba(75, 55, 34, 0.46);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  letter-spacing: 0.16em;
+}
+
+.cake-focus__slide.is-center .cake-focus__slide-front {
+  border-color: rgba(255, 239, 215, 0.7);
+}
+
+.cake-focus__slide.is-center .cake-focus__slide-back {
+  border-color: rgba(154, 109, 55, 0.58);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.44),
+    0 0 0 5px rgba(255, 241, 214, 0.04);
+}
+
+.cake-focus__slide.is-center .cake-focus__blessing {
+  font-size: clamp(22px, 2.35vw, 34px);
+}
+
+.cake-focus__slide.is-far .cake-focus__slide-front {
+  padding: 4px 4px 0;
+}
+
+.cake-focus__slide.is-far .cake-focus__slide-foot {
+  min-height: 17px;
+  font-size: 6px;
+}
+
+.cake-focus__slide.is-flipped {
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .cake-focus__slide-front {
+    padding: 4px 4px 0;
+  }
+
+  .cake-focus__slide-back {
+    gap: 7px;
+    padding: 13px 9px;
+  }
+
+  .cake-focus__back-kicker,
+  .cake-focus__back-sign {
+    font-size: 6px;
+  }
+
+  .cake-focus__blessing {
+    font-size: clamp(14px, 4.4vw, 19px);
+    line-height: 1.5;
+  }
+
+  .cake-focus__slide.is-center .cake-focus__blessing {
+    font-size: clamp(17px, 5.2vw, 23px);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -14776,7 +14922,7 @@ body.is-cake-focus-open {
               <video id="cakeCamVideo" muted playsinline></video>
               <canvas id="cakeCamOverlay" aria-hidden="true"></canvas>
               <span class="cake-cam-preview__tag">LOCAL · 手势</span>
-              <p class="cake-cam-preview__hint" id="cakeCamStatus">张开手掌看中间这张，左右挥手翻页</p>
+              <p class="cake-cam-preview__hint" id="cakeCamStatus">张开手掌召唤照片 · 左右挥手滑动 · 单指轻点翻面</p>
               <button class="cake-cam-preview__close" id="cakeCamClose" type="button" aria-label="关闭手势摄像头">×</button>
             </div>
             <button class="cake-focus-trigger" id="cakeFocusButton" type="button">看中间这张</button>
@@ -14806,13 +14952,7 @@ body.is-cake-focus-open {
             <figure class="cake-focus__frame">
               <button class="cake-focus__close" id="cakeFocusClose" type="button" aria-label="关闭照片">×</button>
               <button class="cake-focus__arrow cake-focus__arrow--prev" id="cakeFocusPrev" type="button" aria-label="上一张">‹</button>
-              <div class="cake-focus__stage" id="cakeFocusStage">
-                <div class="cake-focus__slide" data-slot="-2"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
-                <div class="cake-focus__slide" data-slot="-1"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
-                <div class="cake-focus__slide" data-slot="0"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
-                <div class="cake-focus__slide" data-slot="1"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
-                <div class="cake-focus__slide" data-slot="2"><span class="cake-focus__slide-photo"><img alt="" /></span><span class="cake-focus__slide-foot"></span></div>
-              </div>
+              <div class="cake-focus__stage" id="cakeFocusStage"></div>
               <figcaption class="cake-focus__caption">
                 <span class="cake-focus__counter" id="cakeFocusCounter">01 / 81</span>
                 <p class="cake-focus__title" id="cakeFocusTitle">那一年</p>
@@ -14821,7 +14961,7 @@ body.is-cake-focus-open {
               </figcaption>
               <button class="cake-focus__arrow cake-focus__arrow--next" id="cakeFocusNext" type="button" aria-label="下一张">›</button>
             </figure>
-            <p class="cake-focus__hint">左右挥手翻页 · 自动轮播 · 握拳收回</p>
+            <p class="cake-focus__hint">左右滑动/挥手翻页 · 单指轻点或点击中间翻面 · 握拳收回</p>
           </div>
         </div>
       </div>
@@ -19121,6 +19261,7 @@ window.XINYI_PHOTOS = [
   let dispersed = false;
   let spreadOpen = false;
   let focusSwipeX = null;
+  let focusHandActive = false;
   let lastFocusFlipAt = 0;
   let lastGesture = "";
   let gestureFrames = 0;
@@ -19152,6 +19293,7 @@ window.XINYI_PHOTOS = [
     lastGesture = "";
     gestureFrames = 0;
     focusSwipeX = null;
+    focusHandActive = false;
   };
 
   const loadScript = (url, timeoutMs = 9000) => new Promise((resolve, reject) => {
@@ -19235,7 +19377,7 @@ window.XINYI_PHOTOS = [
       resetTracking();
       if (status && performance.now() - lastStatusAt > 1200) {
         lastStatusAt = performance.now();
-        setStatus("张开手掌召唤中间照片 · 左右挥手翻页 · 握拳收回");
+        setStatus("张开手掌召唤照片 · 左右挥手滑动 · 单指轻点翻面");
       }
       return;
     }
@@ -19259,6 +19401,8 @@ window.XINYI_PHOTOS = [
 
     if (focusOpen) {
       if (gesture === "fist" && gestureFrames >= 2) {
+        focus.handEnd?.();
+        focusHandActive = false;
         focus.close();
         focusSwipeX = null;
         lastX = null;
@@ -19267,22 +19411,30 @@ window.XINYI_PHOTOS = [
         return;
       }
       if (gesture === "open") {
-        if (focusSwipeX !== null) {
-          const dx = palmX - focusSwipeX;
-          if (Math.abs(dx) > 0.045 && performance.now() - lastFocusFlipAt > 550) {
-            lastFocusFlipAt = performance.now();
-            focus.next(dx > 0 ? 1 : -1);
-            setStatus(dx > 0 ? "👋 向右翻页" : "👋 向左翻页");
-          }
+        if (!focusHandActive || !focus.isHandActive?.()) {
+          focus.handStart?.(palmX);
+          focusHandActive = true;
         }
-        focusSwipeX = palmX;
-      } else {
-        focusSwipeX = null;
+        focus.handMove?.(palmX);
+        return;
       }
+      if (gesture === "point") {
+        if (gestureFrames === 1) {
+          focus.flipCenter?.();
+          setStatus("☝ 单指轻点 · 照片翻面 · 再点一次翻回");
+        }
+        focus.handEnd?.();
+        focusHandActive = false;
+        return;
+      }
+      focus.handEnd?.();
+      focusHandActive = false;
+      focusSwipeX = null;
       return;
     }
 
     focusSwipeX = null;
+    focusHandActive = false;
 
     if (gesture === "open" && gestureFrames >= 3) {
       if (focus?.summonCenter) {
@@ -19373,6 +19525,8 @@ window.XINYI_PHOTOS = [
     dispersed = false;
     spreadOpen = false;
     focusSwipeX = null;
+    focusHandActive = false;
+    window.XINYI_PHOTO_FOCUS?.handEnd?.();
     resetTracking();
     window.XINYI_PARTICLE_CAKE?.setGestureActive?.(false);
     window.XINYI_PARTICLE_CAKE?.setPhotoSpread?.(false);
@@ -20092,71 +20246,152 @@ window.XINYI_PHOTOS = [
     return;
   }
 
-  const slides = [...stage.querySelectorAll(".cake-focus__slide")];
+  const BLESSINGS = [
+    "天天开心，烦恼绕道。",
+    "新的一岁，继续做被爱的小孩。",
+    "吃好睡好，万事胜意。",
+    "想去的地方，都能抵达。",
+    "不必完美，只要自在。",
+    "猫肥家润，火锅常有。",
+    "夜路有灯，雨天有伞。",
+    "二十一岁，慢慢来。",
+    "喜欢的人，刚好也喜欢你。",
+    "所有期待，都有回音。",
+    "心里有光，日子有糖。",
+    "每一天，都值得被记住。",
+  ];
+
+  const slides = [];
+  for (let slot = -3; slot <= 3; slot += 1) {
+    const slide = document.createElement("div");
+    slide.className = "cake-focus__slide";
+    slide.dataset.slot = String(slot);
+    slide.innerHTML = `
+      <div class="cake-focus__slide-card">
+        <div class="cake-focus__slide-front">
+          <span class="cake-focus__slide-photo"><img alt="" /></span>
+          <span class="cake-focus__slide-foot"></span>
+        </div>
+        <div class="cake-focus__slide-back">
+          <span class="cake-focus__back-kicker">A NOTE FOR YOU</span>
+          <p class="cake-focus__blessing"></p>
+          <span class="cake-focus__back-sign">HBD · XINYI · 21</span>
+        </div>
+      </div>
+    `;
+    stage.append(slide);
+    slides.push(slide);
+  }
+
   let currentIndex = 0;
   let isOpen = false;
   let returnFocus = null;
   let autoTimer = 0;
-  let pointerStartX = null;
-  let pointerStartY = null;
+  let committing = false;
+  let flipped = false;
+  let dragStartX = 0;
+  let dragCurrentX = 0;
+  let dragging = false;
+  let moved = false;
+  let suppressClick = false;
+  let handStartX = null;
+  let handCurrentX = 0;
+  let handEndTimer = 0;
 
   const pad = (value) => String(value).padStart(2, "0");
+  const currentSlide = () => slides.find((slide) => Number(slide.dataset.slot) === 0);
+  const stepWidth = () => {
+    const center = currentSlide();
+    const near = slides.find((slide) => Number(slide.dataset.slot) === 1);
+    return ((center?.offsetWidth || 300) + (near?.offsetWidth || 140)) / 2 + 14;
+  };
+
+  const setTrack = (x, animated = false) => {
+    stage.style.transition = animated
+      ? "transform 420ms cubic-bezier(.2,.8,.2,1)"
+      : "none";
+    stage.style.transform = `translateX(${x}px)`;
+  };
 
   const restartAuto = () => {
     window.clearInterval(autoTimer);
-    autoTimer = window.setInterval(() => {
-      if (isOpen) change(1, true);
-    }, 3000);
+    autoTimer = 0;
+    if (!isOpen || flipped || dragging || committing) return;
+    autoTimer = window.setInterval(() => commit(1, true), 3000);
   };
 
-  const render = (direction = 0) => {
+  const render = () => {
     const total = photos.length;
     const center = photos[((currentIndex % total) + total) % total];
     title.textContent = center.label;
     meta.textContent = `${center.month} · ${center.shortLabel || "这一年"}`;
     counter.textContent = `${pad(currentIndex + 1)} / ${pad(total)}`;
+    flipped = false;
 
     slides.forEach((slide) => {
       const slot = Number(slide.dataset.slot);
       const photo = photos[((currentIndex + slot) % total + total) % total];
-      const image = slide.querySelector("img");
-      const foot = slide.querySelector(".cake-focus__slide-foot");
-      if (!image || !photo) return;
-      const nextSrc = photo.large || photo.card;
-      if (image.getAttribute("src") !== nextSrc) {
-        image.src = nextSrc;
-      }
-      image.alt = photo.alt || photo.label;
-      if (foot) foot.textContent = `${photo.month} · ${String(photo.index).padStart(2, "0")}`;
+      if (!photo) return;
+      slide.classList.remove("is-flipped");
       slide.classList.toggle("is-center", slot === 0);
       slide.classList.toggle("is-near", Math.abs(slot) === 1);
-      slide.classList.toggle("is-far", Math.abs(slot) === 2);
-    });
+      slide.classList.toggle("is-far", Math.abs(slot) >= 2);
+      slide.classList.toggle("is-outer", Math.abs(slot) === 3);
 
-    const centerSlide = slides.find((slide) => Number(slide.dataset.slot) === 0);
-    const centerImage = centerSlide?.querySelector("img");
-    if (direction && centerImage?.animate) {
-      centerImage.animate(
-        [
-          { opacity: 0.25, transform: `translateX(${direction * 20}px) scale(0.97)` },
-          { opacity: 1, transform: "translateX(0) scale(1)" },
-        ],
-        { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }
-      );
-    }
+      const image = slide.querySelector("img");
+      const foot = slide.querySelector(".cake-focus__slide-foot");
+      const blessing = slide.querySelector(".cake-focus__blessing");
+      if (image) {
+        const src = photo.large || photo.card;
+        if (image.getAttribute("src") !== src) image.src = src;
+        image.alt = photo.alt || photo.label;
+      }
+      if (foot) foot.textContent = `${photo.month} · ${String(photo.index).padStart(2, "0")}`;
+      if (blessing) {
+        blessing.textContent = BLESSINGS[(photo.index * 7 + currentIndex * 3) % BLESSINGS.length];
+      }
+    });
   };
 
-  const change = (direction, fromAuto = false) => {
+  const commit = (direction, fromAuto = false) => {
+    if (!isOpen || committing || direction === 0) return;
+    committing = true;
+    window.clearInterval(autoTimer);
+    autoTimer = 0;
+    const distance = stepWidth() * (direction > 0 ? 1 : -1);
+    setTrack(-distance, true);
+    window.setTimeout(() => {
+      currentIndex = (currentIndex + direction + photos.length) % photos.length;
+      render();
+      setTrack(0, false);
+      // Reflow before re-enabling the smooth spring.
+      void stage.offsetWidth;
+      stage.style.transition = "transform 420ms cubic-bezier(.2,.8,.2,1)";
+      committing = false;
+      if (!fromAuto) restartAuto();
+      else restartAuto();
+    }, 430);
+  };
+
+  const flipCenter = () => {
     if (!isOpen) return;
-    currentIndex = (currentIndex + direction + photos.length) % photos.length;
-    render(direction);
-    if (!fromAuto) restartAuto();
+    const center = currentSlide();
+    if (!center) return;
+    flipped = !center.classList.contains("is-flipped");
+    center.classList.toggle("is-flipped", flipped);
+    if (flipped) {
+      window.clearInterval(autoTimer);
+      autoTimer = 0;
+    } else {
+      restartAuto();
+    }
   };
 
   const openAt = (index) => {
     returnFocus = document.activeElement;
     currentIndex = Number.isFinite(index) ? ((index % photos.length) + photos.length) % photos.length : currentIndex;
     render();
+    setTrack(0, false);
     overlay.hidden = false;
     isOpen = true;
     document.body.classList.add("is-cake-focus-open");
@@ -20180,7 +20415,7 @@ window.XINYI_PHOTOS = [
     }
   };
 
-  const next = (direction = 1) => change(direction, false);
+  const next = (direction = 1) => commit(direction, false);
   const summonCenter = () => {
     const centerIndex = window.XINYI_PARTICLE_CAKE?.getCenterPhotoIndex?.();
     openAt(Number.isFinite(centerIndex) ? centerIndex : currentIndex);
@@ -20197,29 +20432,82 @@ window.XINYI_PHOTOS = [
 
   slides.forEach((slide) => {
     slide.addEventListener("click", () => {
+      if (suppressClick) return;
       const slot = Number(slide.dataset.slot);
-      if (slot === 0) next(1);
-      else currentIndex = (currentIndex + slot + photos.length) % photos.length;
-      render(slot > 0 ? 1 : -1);
-      restartAuto();
+      if (slot === 0) flipCenter();
+      else if (Math.abs(slot) <= 2) next(slot > 0 ? 1 : -1);
     });
   });
 
   frame.addEventListener("pointerdown", (event) => {
-    pointerStartX = event.clientX;
-    pointerStartY = event.clientY;
+    if (event.target.closest("button")) return;
+    dragStartX = event.clientX;
+    dragCurrentX = 0;
+    dragging = true;
+    moved = false;
+    window.clearInterval(autoTimer);
+    autoTimer = 0;
+    setTrack(0, false);
+    frame.setPointerCapture?.(event.pointerId);
   });
 
-  frame.addEventListener("pointerup", (event) => {
-    if (pointerStartX === null) return;
-    const dx = event.clientX - pointerStartX;
-    const dy = event.clientY - pointerStartY;
-    pointerStartX = null;
-    pointerStartY = null;
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      next(dx < 0 ? 1 : -1);
-    }
+  frame.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    const limit = stepWidth() * 1.25;
+    dragCurrentX = Math.max(-limit, Math.min(limit, event.clientX - dragStartX));
+    if (Math.abs(dragCurrentX) > 6) moved = true;
+    setTrack(dragCurrentX, false);
   });
+
+  const endPointer = () => {
+    if (!dragging) return;
+    dragging = false;
+    const threshold = stepWidth() * 0.18;
+    if (Math.abs(dragCurrentX) > threshold) {
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 100);
+      commit(dragCurrentX < 0 ? 1 : -1, false);
+    } else {
+      setTrack(0, true);
+      restartAuto();
+    }
+    dragCurrentX = 0;
+  };
+  frame.addEventListener("pointerup", endPointer);
+  frame.addEventListener("pointercancel", endPointer);
+
+  const handStart = (normalizedX) => {
+    if (!isOpen || dragging) return;
+    handStartX = normalizedX;
+    handCurrentX = 0;
+    window.clearInterval(autoTimer);
+    autoTimer = 0;
+    setTrack(0, false);
+  };
+
+  const handMove = (normalizedX) => {
+    if (handStartX === null || !isOpen) return;
+    const limit = stepWidth() * 1.25;
+    handCurrentX = Math.max(-limit, Math.min(limit, (normalizedX - handStartX) * window.innerWidth * 1.35));
+    setTrack(handCurrentX, false);
+    window.clearTimeout(handEndTimer);
+    handEndTimer = window.setTimeout(handEnd, 320);
+  };
+
+  const handEnd = () => {
+    if (handStartX === null) return;
+    window.clearTimeout(handEndTimer);
+    const threshold = stepWidth() * 0.18;
+    const distance = handCurrentX;
+    handStartX = null;
+    handCurrentX = 0;
+    if (Math.abs(distance) > threshold) {
+      commit(distance < 0 ? 1 : -1, false);
+    } else {
+      setTrack(0, true);
+      restartAuto();
+    }
+  };
 
   window.addEventListener("keydown", (event) => {
     if (!isOpen) return;
@@ -20232,6 +20520,9 @@ window.XINYI_PHOTOS = [
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       next(-1);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      flipCenter();
     }
   });
 
@@ -20243,6 +20534,11 @@ window.XINYI_PHOTOS = [
     summonCenter,
     isOpen: () => isOpen,
     current: () => currentIndex,
+    flipCenter,
+    handStart,
+    handMove,
+    handEnd,
+    isHandActive: () => handStartX !== null,
   };
 })();
 
