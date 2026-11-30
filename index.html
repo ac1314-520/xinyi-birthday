@@ -16316,6 +16316,24 @@ body.is-cake-focus-open {
   }
 }
 
+/* The reference cake renders with its base facing up in the embedded frame. */
+.main-cake__sparkle {
+  transform: scaleY(-1);
+  transform-origin: center center;
+}
+/* Cake is rendered upright in the original scene. Keep the frame unflipped. */
+.main-cake__sparkle {
+  transform: none;
+}
+
+/* iOS Safari can present an embedded WebGL scene with the vertical axis
+   opposite to Chromium. Only correct that rendering surface. */
+@supports (-webkit-touch-callout: none) {
+  .main-cake__sparkle {
+    transform: scaleY(-1);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21371,6 +21389,134 @@ window.XINYI_PHOTO_NOTES = [
 
   sync();
 })();
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  const wishScene = document.getElementById("wishScene");
+  if (!wishScene) return;
+
+  let ctx = null;
+  let master = null;
+  let noise = null;
+  let running = false;
+  let timer = 0;
+  let burstCount = 0;
+
+  const buildNoise = () => {
+    const length = ctx.sampleRate * 1.2;
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  };
+
+  const ensureAudio = () => {
+    if (ctx) return ctx;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    ctx = new AudioCtx();
+    master = ctx.createGain();
+    master.gain.value = 0.2;
+    master.connect(ctx.destination);
+    noise = buildNoise();
+    return ctx;
+  };
+
+  const burst = () => {
+    if (!ctx || !master) return;
+    const soundToggle = document.getElementById("packSound");
+    if (soundToggle && soundToggle.getAttribute("aria-pressed") === "false") return;
+    if (ctx.state === "suspended") ctx.resume();
+    const now = ctx.currentTime + 0.015;
+    burstCount += 1;
+
+    const body = ctx.createOscillator();
+    const bodyGain = ctx.createGain();
+    body.type = "sine";
+    body.frequency.setValueAtTime(96 + Math.random() * 26, now);
+    body.frequency.exponentialRampToValueAtTime(34, now + 0.38);
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.42, now + 0.012);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+    body.connect(bodyGain).connect(master);
+    body.start(now);
+    body.stop(now + 0.8);
+
+    const thump = ctx.createBufferSource();
+    const thumpFilter = ctx.createBiquadFilter();
+    const thumpGain = ctx.createGain();
+    thump.buffer = noise;
+    thumpFilter.type = "lowpass";
+    thumpFilter.frequency.value = 520;
+    thumpGain.gain.setValueAtTime(0.0001, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.55, now + 0.01);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    thump.connect(thumpFilter).connect(thumpGain).connect(master);
+    thump.start(now);
+    thump.stop(now + 0.65);
+
+    const crackleCount = 7 + Math.floor(Math.random() * 7);
+    for (let i = 0; i < crackleCount; i += 1) {
+      const at = now + 0.18 + Math.random() * 0.65;
+      const pop = ctx.createBufferSource();
+      const popFilter = ctx.createBiquadFilter();
+      const popGain = ctx.createGain();
+      pop.buffer = noise;
+      popFilter.type = "highpass";
+      popFilter.frequency.value = 1200 + Math.random() * 1400;
+      popGain.gain.setValueAtTime(0.0001, at);
+      popGain.gain.exponentialRampToValueAtTime(0.035 + Math.random() * 0.045, at + 0.005);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05 + Math.random() * 0.06);
+      pop.connect(popFilter).connect(popGain).connect(master);
+      pop.start(at);
+      pop.stop(at + 0.16);
+    }
+
+    if (burstCount % 3 === 0) {
+      const whistle = ctx.createOscillator();
+      const whistleGain = ctx.createGain();
+      whistle.type = "sine";
+      whistle.frequency.setValueAtTime(760 + Math.random() * 300, now + 0.03);
+      whistle.frequency.exponentialRampToValueAtTime(240, now + 0.55);
+      whistleGain.gain.setValueAtTime(0.0001, now + 0.03);
+      whistleGain.gain.exponentialRampToValueAtTime(0.025, now + 0.08);
+      whistleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+      whistle.connect(whistleGain).connect(master);
+      whistle.start(now + 0.03);
+      whistle.stop(now + 0.65);
+    }
+  };
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    if (!running) return;
+    burst();
+    timer = window.setTimeout(schedule, 620 + Math.random() * 620);
+  };
+
+  const start = () => {
+    if (running) return;
+    if (!ensureAudio()) return;
+    running = true;
+    ctx.resume?.();
+    window.setTimeout(schedule, 220);
+  };
+
+  const stop = () => {
+    running = false;
+    window.clearTimeout(timer);
+    timer = 0;
+    if (ctx && ctx.state === "running") ctx.suspend?.();
+  };
+
+  const isLive = () => !wishScene.hidden && wishScene.classList.contains("is-live") && !wishScene.classList.contains("is-leaving");
+  new MutationObserver(() => { if (isLive()) start(); else stop(); }).observe(wishScene, { attributes: true, attributeFilter: ["hidden", "class"] });
+  if (isLive()) start();
+})();
+
 
 </script>
   <script>
