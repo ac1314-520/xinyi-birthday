@@ -16344,6 +16344,19 @@ body.is-cake-focus-open {
   }
 }
 
+/* On mobile the embedded scene arrives rotated a quarter turn. Rotate the
+   whole render surface back to landscape so the cake reads upright. */
+@media (pointer: coarse), (max-width: 760px) {
+  .main-cake__sparkle {
+    top: 50% !important;
+    left: 50% !important;
+    width: 690px !important;
+    height: 344px !important;
+    transform: translate(-50%, -50%) rotate(90deg) scale(0.82) !important;
+    transform-origin: center center !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21401,11 +21414,13 @@ window.XINYI_PHOTO_NOTES = [
 })();
 
 </script>
+  <audio id="fireworkBoom" src="assets/firework-boom.wav" preload="auto" playsinline aria-hidden="true"></audio>
   <script>
 (() => {
   "use strict";
 
   const wishScene = document.getElementById("wishScene");
+  const boomAudio = document.getElementById("fireworkBoom");
   if (!wishScene) return;
 
   let ctx = null;
@@ -21436,9 +21451,18 @@ window.XINYI_PHOTO_NOTES = [
   };
 
   const burst = () => {
-    if (!ctx || !master) return;
     const soundToggle = document.getElementById("packSound");
     if (soundToggle && soundToggle.getAttribute("aria-pressed") === "false") return;
+    if (boomAudio) {
+      try {
+        boomAudio.pause();
+        boomAudio.currentTime = 0;
+        boomAudio.volume = 0.62;
+        boomAudio.play().catch(() => {});
+      } catch (error) {}
+      return;
+    }
+    if (!ctx || !master) return;
     if (ctx.state === "suspended") ctx.resume();
     const now = ctx.currentTime + 0.015;
     burstCount += 1;
@@ -21522,7 +21546,23 @@ window.XINYI_PHOTO_NOTES = [
     if (ctx && ctx.state === "running") ctx.suspend?.();
   };
 
+  let unlocked = false;
   const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    if (boomAudio) {
+      try {
+        boomAudio.volume = 0.001;
+        const played = boomAudio.play();
+        if (played?.then) {
+          played.then(() => {
+            boomAudio.pause();
+            boomAudio.currentTime = 0;
+            boomAudio.volume = 0.62;
+          }).catch(() => {});
+        }
+      } catch (error) {}
+    }
     if (!ensureAudio()) return;
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     try {
