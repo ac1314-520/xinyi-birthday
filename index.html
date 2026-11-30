@@ -15961,6 +15961,256 @@ body.is-cake-focus-open {
   }
 }
 
+/* =========================================================
+   Main-page cake showcase (replaces the old card deck teaser)
+   ========================================================= */
+.cake-visual .cake-picker,
+.cake-visual .cake-stage,
+.cake-visual .cake-hint,
+.cake-visual .cake-controls,
+.cake-visual .cake-teaser {
+  display: none !important;
+}
+
+.cake-visual {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.main-cake-showcase {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(330px, 44vw, 470px);
+  min-height: 330px;
+  isolation: isolate;
+  perspective: 1000px;
+}
+
+.main-cake-showcase::before {
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  left: 50%;
+  width: min(560px, 90%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 242, 219, 0.17) 0, rgba(213, 139, 135, 0.1) 35%, transparent 68%);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.main-cake__halo {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 270px;
+  height: 270px;
+  border: 1px solid rgba(247, 220, 174, 0.18);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgba(243, 204, 170, 0.025),
+    0 0 70px rgba(232, 171, 156, 0.12);
+  transform: translateX(-50%);
+}
+
+.main-cake__orbit {
+  position: absolute !important;
+  z-index: 1;
+  animation-duration: 18s !important;
+}
+
+.main-cake__orbit .atelier-orbit__card {
+  border-color: rgba(255, 246, 228, 0.82);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(216, 169, 116, 0.24);
+}
+
+.main-cake__slot {
+  position: relative;
+  z-index: 3;
+  width: 218px;
+  height: 236px;
+  transform: scale(1.12);
+}
+
+.main-cake__slot .atelier-cake {
+  transform: none;
+}
+
+.main-cake__slot .atelier-cake__ribbon {
+  color: #f6dfbd;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+.main-cake__slot .atelier-cake__topper {
+  color: #e8bc7d;
+  text-shadow:
+    0 1px 0 rgba(255, 247, 222, 0.22),
+    0 5px 16px rgba(0, 0, 0, 0.35);
+}
+
+.main-cake__slot .atelier-cake__rose {
+  box-shadow:
+    inset 2px 2px 4px rgba(255, 235, 226, 0.55),
+    inset -3px -3px 5px rgba(131, 65, 78, 0.22),
+    0 5px 10px rgba(0, 0, 0, 0.22);
+}
+
+.main-cake__caption {
+  position: absolute;
+  z-index: 5;
+  bottom: 50px;
+  margin: 0;
+  color: rgba(239, 210, 177, 0.48);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+
+.main-cake__themes {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+
+.main-cake-theme {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(242, 212, 173, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 246, 230, 0.04);
+  color: rgba(242, 220, 191, 0.58);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.main-cake-theme.is-active {
+  border-color: rgba(248, 220, 176, 0.62);
+  background: rgba(255, 242, 220, 0.12);
+  color: #ffe7c5;
+}
+
+.main-cake__sparkles {
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  left: 8%;
+  color: rgba(245, 211, 168, 0.4);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.35em;
+  pointer-events: none;
+}
+
+.main-cake__sparkles::after {
+  position: absolute;
+  top: 230px;
+  left: 300px;
+  color: rgba(245, 211, 168, 0.32);
+  font-size: 11px;
+  content: "· ✦ ·";
+}
+
+.main-cake-showcase[data-main-cake-theme="rose"] .atelier-cake__layer--1 {
+  background: linear-gradient(180deg, #f6d4d4, #dfa2a9);
+}
+
+.main-cake-showcase[data-main-cake-theme="rose"] .atelier-cake__layer--2 {
+  background: linear-gradient(180deg, #f8e0d5, #e8bdb7);
+}
+
+.main-cake-showcase[data-main-cake-theme="rose"] .atelier-cake__layer--3 {
+  background: linear-gradient(180deg, #f9e8dc, #edcbc3);
+}
+
+.main-cake-showcase[data-main-cake-theme="aurora"] .atelier-cake__layer--1 {
+  background: linear-gradient(180deg, #cfe7f0, #9bc9dc);
+}
+
+.main-cake-showcase[data-main-cake-theme="aurora"] .atelier-cake__layer--2 {
+  background: linear-gradient(180deg, #eaf8fc, #c2e0ec);
+}
+
+.main-cake-showcase[data-main-cake-theme="aurora"] .atelier-cake__layer--3 {
+  background: linear-gradient(180deg, #f4fdff, #d4eaf2);
+}
+
+.main-cake-showcase[data-main-cake-theme="emerald"] .atelier-cake__layer--1 {
+  background: linear-gradient(180deg, #d3e1ba, #a9c491);
+}
+
+.main-cake-showcase[data-main-cake-theme="emerald"] .atelier-cake__layer--2 {
+  background: linear-gradient(180deg, #e9f0d3, #cfdec0);
+}
+
+.main-cake-showcase[data-main-cake-theme="emerald"] .atelier-cake__layer--3 {
+  background: linear-gradient(180deg, #f5f3db, #dee7c9);
+}
+
+.main-cake-showcase[data-main-cake-theme="cyber"] .atelier-cake__layer--1 {
+  background: linear-gradient(180deg, #e4c6e9, #bea0d6);
+}
+
+.main-cake-showcase[data-main-cake-theme="cyber"] .atelier-cake__layer--2 {
+  background: linear-gradient(180deg, #f0e1f4, #d8c0e8);
+}
+
+.main-cake-showcase[data-main-cake-theme="cyber"] .atelier-cake__layer--3 {
+  background: linear-gradient(180deg, #f8eefb, #e5d4ef);
+}
+
+.cake-visual .cake-album {
+  margin-top: 2px;
+}
+
+@media (max-width: 760px) {
+  .main-cake-showcase {
+    height: 350px;
+    min-height: 350px;
+  }
+
+  .main-cake__slot {
+    transform: scale(0.92);
+  }
+
+  .main-cake__orbit .atelier-orbit__card {
+    width: 45px;
+    height: 56px;
+  }
+
+  .main-cake__caption {
+    bottom: 55px;
+  }
+
+  .main-cake-theme {
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-cake__orbit {
+    animation: none !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16488,18 +16738,18 @@ body.is-cake-focus-open {
               </button>
             </div>
 
-            <div class="cake-teaser" aria-hidden="true">
-              <span class="cake-teaser__halo"></span>
-              <div class="cake-teaser__deck">
-                <span class="cake-teaser__card cake-teaser__card--one"></span>
-                <span class="cake-teaser__card cake-teaser__card--two"></span>
-                <span class="cake-teaser__card cake-teaser__card--three">
-                  <i>21</i>
-                  <b>THE LAST CARD</b>
-                  <em>✦</em>
-                </span>
+            <div class="main-cake-showcase" id="mainCakeShowcase" data-main-cake-theme="rose">
+              <span class="main-cake__halo" aria-hidden="true"></span>
+              <span class="main-cake__sparkles" aria-hidden="true">✦ · ✧ · ✦</span>
+              <div class="atelier-orbit main-cake__orbit" id="mainCakeOrbit" aria-hidden="true"></div>
+              <div class="main-cake__slot" id="mainCakeSlot" aria-hidden="true"></div>
+              <p class="main-cake__caption">THE LAST CARD · 四款蛋糕，自动旋转</p>
+              <div class="main-cake__themes" role="group" aria-label="选择蛋糕款式">
+                <button class="main-cake-theme is-active" type="button" data-main-cake-theme="rose" aria-pressed="true">香槟玫瑰</button>
+                <button class="main-cake-theme" type="button" data-main-cake-theme="aurora" aria-pressed="false">极光雪夜</button>
+                <button class="main-cake-theme" type="button" data-main-cake-theme="emerald" aria-pressed="false">翡翠圣诞</button>
+                <button class="main-cake-theme" type="button" data-main-cake-theme="cyber" aria-pressed="false">赛博霓虹</button>
               </div>
-              <span class="cake-teaser__caption">BIRTHDAY · LIMITED EDITION</span>
             </div>
 
             <button class="cake-album" id="openPhotoCake" type="button" aria-haspopup="dialog" aria-controls="packWorld">
@@ -20905,6 +21155,59 @@ window.XINYI_PHOTO_NOTES = [
     relight,
     isBlown: () => blown,
   };
+})();
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  const showcase = document.getElementById("mainCakeShowcase");
+  const orbit = document.getElementById("mainCakeOrbit");
+  const slot = document.getElementById("mainCakeSlot");
+  if (!showcase || !orbit || !slot) return;
+
+  const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
+  const N = photos.length;
+
+  const buildOrbit = () => {
+    if (!N) return;
+    for (let i = 0; i < 12; i += 1) {
+      const photo = photos[(i * 7) % N];
+      const card = document.createElement("span");
+      card.className = "atelier-orbit__card";
+      card.style.setProperty("--a", `${(i / 12) * 360}deg`);
+      card.style.backgroundImage = `url("${photo.card || photo.large}")`;
+      orbit.append(card);
+    }
+  };
+
+  const buildCake = () => {
+    const source = document.querySelector(".atelier .atelier-cake");
+    if (!source) return;
+    const cake = source.cloneNode(true);
+    cake.removeAttribute("id");
+    cake.setAttribute("aria-hidden", "true");
+    slot.append(cake);
+  };
+
+  const setTheme = (key, button) => {
+    showcase.dataset.mainCakeTheme = key;
+    showcase.querySelectorAll(".main-cake-theme").forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    const status = document.getElementById("cakeThemeStatus");
+    if (status) status.textContent = `已切换为${button?.textContent || "新"}蛋糕。`;
+  };
+
+  showcase.querySelectorAll(".main-cake-theme").forEach((button) => {
+    button.addEventListener("click", () => setTheme(button.dataset.mainCakeTheme, button));
+  });
+
+  buildOrbit();
+  buildCake();
 })();
 
 </script>
