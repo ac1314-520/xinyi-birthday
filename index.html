@@ -16697,6 +16697,224 @@ body.is-cake-focus-open {
   }
 }
 
+/* Cleaner month album cards: no grey arrow, paper border, caption below. */
+.frames-viewbar {
+  align-items: center;
+  gap: 8px;
+}
+
+.frames-viewbar .frames-actions {
+  width: auto !important;
+  margin-left: auto;
+  gap: 6px;
+}
+
+.frames-viewbar .frames-button {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 8px;
+  letter-spacing: 0.03em;
+}
+
+.frames-month {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  padding: 7px 7px 0;
+  border: 1px solid rgba(120, 82, 66, 0.15);
+  border-radius: 2px;
+  background: #fffaf0;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 10px 20px rgba(96, 63, 51, 0.09);
+}
+
+.frames-month::before {
+  position: absolute;
+  z-index: 3;
+  top: -6px;
+  left: 50%;
+  width: 42px;
+  height: 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(211, 191, 166, 0.58);
+  box-shadow: 0 2px 4px rgba(86, 58, 44, 0.08);
+  content: "";
+  transform: translateX(-50%) rotate(-2.5deg);
+}
+
+.frames-month__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #f0e4d2;
+}
+
+.frames-month__crop {
+  position: absolute;
+  inset: 0;
+}
+
+.frames-month__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 251, 240, 0.05) 45%, rgba(58, 33, 30, 0.16) 75%, rgba(43, 25, 25, 0.28) 100%);
+  pointer-events: none;
+}
+
+.frames-month__no {
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid rgba(255, 248, 232, 0.56);
+  border-radius: 50%;
+  background: rgba(57, 34, 30, 0.2);
+  color: #fff9eb;
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.frames-month__copy {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 4px 12px;
+  color: #5e3a33;
+}
+
+.frames-month__copy strong {
+  color: #59362f;
+  font-size: clamp(15px, 1.7vw, 20px);
+  letter-spacing: 0.03em;
+}
+
+.frames-month__copy small {
+  color: rgba(105, 70, 59, 0.5);
+  font-family: var(--font-sans);
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.frames-month:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px rgba(96, 63, 51, 0.14);
+}
+
+.frames-month__arrow {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .frames-viewbar .frames-actions {
+    order: 2;
+    width: auto;
+    margin-left: 0;
+  }
+
+  .frames-viewbar .frames-button {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 7px;
+  }
+
+  .frames-month {
+    aspect-ratio: auto;
+  }
+
+  .frames-month__photo {
+    aspect-ratio: 4 / 5;
+  }
+
+  .frames-month__copy {
+    padding: 8px 3px 10px;
+  }
+
+  .frames-month__copy strong {
+    font-size: 14px;
+  }
+
+  .frames-month:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .frames-month:last-child .frames-month__photo {
+    width: 62%;
+    flex: 0 0 62%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .frames-month:last-child .frames-month__copy {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12px 14px;
+    gap: 5px;
+  }
+
+  .frames-month:last-child .frames-month__copy strong {
+    font-size: 22px;
+  }
+}
+
+/* Treat the final, 20-photo month as a full-width feature cover. */
+@media (max-width: 720px) {
+  .frames-month:last-child {
+    display: block;
+    grid-column: 1 / -1;
+    aspect-ratio: 2.3 / 1;
+    padding: 7px;
+  }
+
+  .frames-month:last-child .frames-month__photo {
+    position: absolute;
+    inset: 7px;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .frames-month:last-child .frames-month__copy {
+    position: absolute;
+    z-index: 2;
+    right: 19px;
+    bottom: 16px;
+    left: 19px;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0;
+    color: #fff8e9;
+  }
+
+  .frames-month:last-child .frames-month__copy strong {
+    color: #fff8e9;
+    font-size: 26px;
+    text-shadow: 0 2px 12px rgba(28, 15, 15, 0.55);
+  }
+
+  .frames-month:last-child .frames-month__copy small {
+    color: rgba(255, 246, 226, 0.78);
+  }
+
+  .frames-month:last-child .frames-month__shade {
+    background:
+      linear-gradient(180deg, transparent 30%, rgba(38, 21, 20, 0.1) 58%, rgba(35, 19, 19, 0.72) 100%);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21292,11 +21510,19 @@ window.XINYI_PHOTOS = [
     card.dataset.month = month;
     card.setAttribute("aria-label", `打开 ${month} 的照片，共 ${monthPhotos.length} 帧`);
 
+    const photoWrap = document.createElement("span");
+    photoWrap.className = "frames-month__photo";
+
     const crop = makeCrop(cover.photo);
     crop.classList.add("frames-month__crop");
 
     const shade = document.createElement("span");
     shade.className = "frames-month__shade";
+
+    const no = document.createElement("span");
+    no.className = "frames-month__no";
+    no.textContent = String(index + 1).padStart(2, "0");
+    photoWrap.append(crop, shade, no);
 
     const copy = document.createElement("span");
     copy.className = "frames-month__copy";
@@ -21306,15 +21532,7 @@ window.XINYI_PHOTOS = [
     count.textContent = `${String(monthPhotos.length).padStart(2, "0")} 帧`;
     copy.append(name, count);
 
-    const no = document.createElement("span");
-    no.className = "frames-month__no";
-    no.textContent = String(index + 1).padStart(2, "0");
-
-    const arrow = document.createElement("span");
-    arrow.className = "frames-month__arrow";
-    arrow.textContent = "↗";
-
-    card.append(crop, shade, copy, no, arrow);
+    card.append(photoWrap, copy);
     card.addEventListener("click", () => {
       setView("month", month);
       wallHead?.scrollIntoView({ behavior: "smooth", block: "start" });
