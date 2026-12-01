@@ -17117,6 +17117,122 @@ body.is-cake-focus-open {
   mask-image: none !important;
 }
 
+/* Full-bleed fireworks show: canvas behind, cake composited on top with
+   screen blending so the black scene background disappears. */
+.main-cake__sparkle {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  mix-blend-mode: screen !important;
+}
+
+.main-cake-showcase::after {
+  display: none !important;
+}
+
+.main-cake__native {
+  opacity: 0 !important;
+}
+
+.main-cake__fx {
+  z-index: 1;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Full-bleed cake, with code fireworks only in the surrounding sky. */
+.main-cake__sparkle {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  mix-blend-mode: normal !important;
+}
+
+.main-cake-showcase::after {
+  display: none !important;
+}
+
+.main-cake__fx {
+  z-index: 4;
+  -webkit-mask-image: radial-gradient(ellipse 46% 54% at 50% 53%, transparent 0 58%, rgba(0, 0, 0, 0.18) 69%, #000 86%) !important;
+  mask-image: radial-gradient(ellipse 46% 54% at 50% 53%, transparent 0 58%, rgba(0, 0, 0, 0.18) 69%, #000 86%) !important;
+}
+
+/* Floating cake in the sky, no frame, no porthole, no region border.
+   The canvas itself clips out the cake silhouette. */
+.main-cake__sparkle {
+  top: 50% !important;
+  left: 50% !important;
+  width: 80% !important;
+  height: 80% !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  transform: translate(-50%, -50%) !important;
+  box-shadow: none !important;
+  mix-blend-mode: normal !important;
+  -webkit-mask-image: radial-gradient(ellipse 82% 82% at 50% 50%, #000 62%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 82% 82% at 50% 50%, #000 62%, transparent 100%) !important;
+}
+
+.main-cake-showcase::after {
+  display: none !important;
+}
+
+.main-cake__fx {
+  z-index: 4;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Static sparkle-cake cutout, screened over a full fireworks sky. */
+.main-cake__cutout {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: screen;
+  opacity: 0.98;
+  pointer-events: none;
+  filter: saturate(1.03) brightness(1.03);
+  animation: cake-float 7s ease-in-out infinite alternate;
+}
+
+.main-cake__sparkle {
+  display: none !important;
+}
+
+.main-cake__fx {
+  z-index: 1 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+.main-cake-showcase::after {
+  display: none !important;
+}
+
+@keyframes cake-float {
+  from { transform: translateY(1px) scale(0.995); }
+  to { transform: translateY(-4px) scale(1.008); }
+}
+.main-cake__cutout {
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -17661,7 +17777,7 @@ body.is-cake-focus-open {
               <span class="main-cake__sparkles" aria-hidden="true">✦ · ✧ · ✦</span>
               <div class="atelier-orbit main-cake__orbit" id="mainCakeOrbit" aria-hidden="true"></div>
               <div class="main-cake__slot" id="mainCakeSlot" aria-hidden="true"></div>
-              <iframe class="main-cake__sparkle" id="mainCakeSparkle" src="assets/birthday-sparkle.html?qa&scene=cake" title="生日星尘蛋糕" loading="eager"></iframe>
+              <img class="main-cake__cutout" id="mainCakeCutout" src="assets/cake-cutout.png" alt="星尘蛋糕" />
               <video class="main-cake__native" id="mainCakeFireworks" src="assets/fireworks-native.mp4" autoplay muted playsinline loop preload="auto" aria-label="生日烟花原生音轨"></video>
               <canvas class="main-cake__fx" id="mainCakeFx" aria-hidden="true"></canvas>
               <button class="main-cake__sound" id="mainCakeSound" type="button" aria-pressed="false">♪ 开启原声</button>
@@ -22232,7 +22348,7 @@ window.XINYI_PHOTO_NOTES = [
 
 </script>
   <script>
-﻿(() => {
+(() => {
   "use strict";
 
   const video = document.getElementById("mainCakeFireworks");
@@ -22241,10 +22357,17 @@ window.XINYI_PHOTO_NOTES = [
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
-  const colors = ["#8fd4ff", "#b8e8ff", "#3f8fda", "#f6cc82", "#fff2c9"];
   const stars = [];
+  const rockets = [];
   const particles = [];
   const flashes = [];
+  const rings = [];
+  const palettes = [
+    ["#9ddcff", "#d7f3ff", "#4e9fe8", "#b8e8ff"],
+    ["#ffd38a", "#fff0c8", "#e9a64d", "#ffe7ad"],
+    ["#ffb7c8", "#ffe4ec", "#d67a98", "#ffd2dd"],
+  ];
+
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -22252,6 +22375,7 @@ window.XINYI_PHOTO_NOTES = [
   let running = false;
   let last = 0;
   let nextLaunch = 0;
+  let nextBurst = 0;
   let soundOn = false;
   let attempted = false;
 
@@ -22267,65 +22391,97 @@ window.XINYI_PHOTO_NOTES = [
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     stars.length = 0;
-    for (let i = 0; i < 70; i += 1) {
+    for (let i = 0; i < 82; i += 1) {
       stars.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: rand(0.3, 1.2),
-        a: rand(0.2, 0.65),
+        r: rand(0.3, 1.1),
+        a: rand(0.18, 0.56),
         phase: Math.random() * Math.PI * 2,
       });
     }
   };
 
-  const spawn = (x, y, count, palette, energy = 1) => {
-    const core = ctx.createRadialGradient(x, y, 0, x, y, 34 * energy);
-    core.addColorStop(0, "rgba(255, 252, 232, 0.9)");
-    core.addColorStop(0.16, "rgba(190, 232, 255, 0.5)");
-    core.addColorStop(1, "rgba(70, 140, 220, 0)");
-    flashes.push({ x, y, r: 42 * energy, life: 1, color: core });
+  const explode = (x, y, palette) => {
+    const type = Math.random();
+    const count = type < 0.18 ? 78 : type < 0.38 ? 120 : 96;
+    const base = type < 0.18 ? 26 : rand(48, 92);
+    const gold = pick(palettes[1]);
+    const colors = palette || palettes[Math.random() < 0.45 ? 0 : 1];
+
+    const core = ctx.createRadialGradient(x, y, 0, x, y, 44);
+    core.addColorStop(0, "rgba(255, 254, 238, 0.98)");
+    core.addColorStop(0.18, "rgba(255, 231, 176, 0.64)");
+    core.addColorStop(0.58, "rgba(126, 191, 246, 0.18)");
+    core.addColorStop(1, "rgba(30, 85, 145, 0)");
+    flashes.push({ x, y, r: 46, life: 1, color: core });
+
+    rings.push({ x, y, radius: 3, max: rand(46, 78), life: 1, color: pick(colors), width: rand(1.1, 2.4) });
 
     for (let i = 0; i < count; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = rand(105, 250) * energy;
-      const willow = Math.random() < 0.18;
-      const color = pick(palette);
+      const angle = (i / count) * Math.PI * 2 + rand(-0.035, 0.035);
+      const speed = base * rand(0.56, 1.18);
+      const willow = type < 0.18 || Math.random() < 0.12;
+      const color = willow ? gold : pick(colors);
       particles.push({
         x,
         y,
         px: x,
         py: y,
-        vx: Math.cos(angle) * speed * rand(0.7, 1.15),
-        vy: Math.sin(angle) * speed * rand(0.5, 0.9) + (willow ? rand(38, 72) : rand(-8, 5)),
-        life: rand(1.6, 3.0),
-        max: 3.0,
-        size: rand(1.8, 4.0),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + (willow ? rand(14, 30) : 0),
+        gravity: willow ? 54 : 28,
+        drag: willow ? 0.986 : 0.974,
+        life: rand(1.3, 2.5),
+        size: rand(0.7, 1.9),
         color,
-        gravity: willow ? 34 : 20,
-        drag: willow ? 0.985 : 0.976,
-        spark: Math.random() < 0.28,
+        spark: Math.random() < 0.25,
       });
+    }
+
+    if (type >= 0.18) {
+      for (let i = 0; i < 18; i += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = rand(12, 40);
+        particles.push({
+          x,
+          y,
+          px: x,
+          py: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: 16,
+          drag: 0.985,
+          life: rand(0.7, 1.4),
+          size: rand(0.5, 1.1),
+          color: "#fff4d0",
+          spark: true,
+        });
+      }
     }
   };
 
-  const launch = () => {
+  const launchRocket = () => {
     const x = rand(width * 0.12, width * 0.88);
-    const y = rand(height * 0.12, height * 0.48);
-    const blue = ["#8fd4ff", "#b8e8ff", "#4d9ce4", "#d7efff"];
-    spawn(x, y, 60, blue, rand(0.85, 1.25));
-    if (Math.random() < 0.56) {
-      spawn(rand(width * 0.14, width * 0.86), rand(height * 0.08, height * 0.3), 38, blue, rand(0.6, 0.95));
-    }
-    if (Math.random() < 0.42) {
-      spawn(rand(width * 0.2, width * 0.8), rand(height * 0.18, height * 0.45), 30, ["#f6cc82", "#ffdda0", "#ffefc2"], 0.78);
-    }
+    const targetY = rand(height * 0.12, height * 0.46);
+    rockets.push({
+      x,
+      y: height + 8,
+      px: x,
+      py: height + 8,
+      vx: rand(-9, 9),
+      vy: -rand(94, 132),
+      targetY,
+      palette: pick(palettes),
+      wobble: rand(0, Math.PI * 2),
+      age: 0,
+    });
   };
 
   const drawStars = (time) => {
     for (const star of stars) {
-      const alpha = star.a * (0.72 + 0.28 * Math.sin(time * 0.0014 + star.phase));
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = "#d9ecff";
+      ctx.globalAlpha = star.a * (0.7 + 0.3 * Math.sin(time * 0.0015 + star.phase));
+      ctx.fillStyle = "#d8ecff";
       ctx.beginPath();
       ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
       ctx.fill();
@@ -22335,21 +22491,42 @@ window.XINYI_PHOTO_NOTES = [
 
   const draw = (now) => {
     ctx.clearRect(0, 0, width, height);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, height);
-    ctx.ellipse(width / 2, height / 2, width * 0.39, height * 0.39, 0, 0, Math.PI * 2);
-    ctx.clip("evenodd");
 
-    const haze = ctx.createRadialGradient(width * 0.5, height * 0.43, 0, width * 0.5, height * 0.43, width * 0.6);
-    haze.addColorStop(0, "rgba(22, 49, 88, 0.08)");
-    haze.addColorStop(0.55, "rgba(11, 25, 49, 0.04)");
+    const haze = ctx.createRadialGradient(width * 0.5, height * 0.55, 0, width * 0.5, height * 0.55, width * 0.65);
+    haze.addColorStop(0, "rgba(18, 42, 76, 0.08)");
+    haze.addColorStop(0.62, "rgba(10, 22, 42, 0.035)");
     haze.addColorStop(1, "rgba(5, 4, 10, 0)");
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, width, height);
     drawStars(now);
 
     ctx.globalCompositeOperation = "lighter";
+
+    for (let i = rockets.length - 1; i >= 0; i -= 1) {
+      const rocket = rockets[i];
+      rocket.px = rocket.x;
+      rocket.py = rocket.y;
+      rocket.age += 0.016;
+      rocket.vy += 24 * 0.016;
+      rocket.x += rocket.vx * 0.016;
+      rocket.y += rocket.vy * 0.016;
+      if (rocket.y <= rocket.targetY || rocket.vy >= 0) {
+        explode(rocket.x, rocket.y, rocket.palette);
+        rockets.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = "rgba(255, 239, 194, 0.9)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(rocket.x, rocket.y + 10);
+      ctx.lineTo(rocket.x, rocket.y);
+      ctx.stroke();
+      ctx.fillStyle = "#fff5d6";
+      ctx.beginPath();
+      ctx.arc(rocket.x, rocket.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     for (let i = flashes.length - 1; i >= 0; i -= 1) {
       const flash = flashes[i];
@@ -22358,60 +22535,78 @@ window.XINYI_PHOTO_NOTES = [
         flashes.splice(i, 1);
         continue;
       }
-      ctx.globalAlpha = flash.life * 0.8;
+      ctx.globalAlpha = flash.life * 0.9;
       ctx.fillStyle = flash.color;
       ctx.beginPath();
-      ctx.arc(flash.x, flash.y, flash.r * (1.2 - flash.life * 0.2), 0, Math.PI * 2);
+      ctx.arc(flash.x, flash.y, flash.r * (1.1 - flash.life * 0.14), 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    for (let i = rings.length - 1; i >= 0; i -= 1) {
+      const ring = rings[i];
+      ring.life -= 0.018;
+      if (ring.life <= 0) {
+        rings.splice(i, 1);
+        continue;
+      }
+      ring.radius += (ring.max - ring.radius) * 0.035;
+      ctx.globalAlpha = Math.max(0, ring.life) * 0.42;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = ring.width;
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     ctx.lineCap = "round";
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const p = particles[i];
       p.life -= 0.016;
-      if (p.life <= 0 || p.y > height + 24) {
+      if (p.life <= 0 || p.y > height + 20) {
         particles.splice(i, 1);
         continue;
       }
-      p.px = p.x - p.vx * 0.24;
-      p.py = p.y - p.vy * 0.24;
+      p.px = p.x - p.vx * 0.2;
+      p.py = p.y - p.vy * 0.2;
       p.vx *= p.drag;
       p.vy = p.vy * p.drag + p.gravity * 0.016;
       p.x += p.vx * 0.016;
       p.y += p.vy * 0.016;
 
-      const alpha = Math.max(0, Math.min(1, p.life / 0.9));
-      ctx.globalAlpha = alpha;
+      const alpha = Math.max(0, Math.min(1, p.life / 0.8));
+      ctx.globalAlpha = alpha * 0.9;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = p.size;
-      ctx.shadowBlur = 5;
-      ctx.shadowColor = p.color;
       ctx.beginPath();
       ctx.moveTo(p.px, p.py);
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
 
       if (p.spark) {
-        ctx.globalAlpha = alpha * 0.75;
-        ctx.fillStyle = "#fff5d4";
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#fff8df";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-    ctx.shadowBlur = 0;
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
-    ctx.restore();
   };
 
   const frame = (now) => {
     if (!running) return;
-    const dt = Math.min(50, now - last || 16);
     last = now;
     if (now > nextLaunch) {
-      launch();
-      nextLaunch = now + rand(240, 520);
+      launchRocket();
+      if (Math.random() < 0.62) launchRocket();
+      nextLaunch = now + rand(360, 700);
+    }
+    if (now > nextBurst) {
+      explode(width * 0.18, height * 0.26, palettes[0]);
+      explode(width * 0.82, height * 0.3, palettes[1]);
+      if (Math.random() < 0.5) explode(width * 0.58, height * 0.16, palettes[2]);
+      nextBurst = now + rand(520, 780);
     }
     draw(now);
     raf = window.requestAnimationFrame(frame);
@@ -22485,7 +22680,6 @@ window.XINYI_PHOTO_NOTES = [
   if (observer) observer.observe(canvas);
   else start();
 })();
-
 
 
 
