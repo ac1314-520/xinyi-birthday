@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -19101,6 +19101,561 @@ body.is-cake-focus-open {
   filter: contrast(1.04) saturate(1.05) brightness(1.02) !important;
 }
 
+/* =========================================================
+   New login: a dark doorway and a paperless invitation
+   ========================================================= */
+.login-gate {
+  background:
+    radial-gradient(ellipse at 26% 44%, rgba(230, 172, 133, 0.18), transparent 44%),
+    radial-gradient(ellipse at 84% 80%, rgba(86, 100, 160, 0.16), transparent 55%),
+    linear-gradient(135deg, #07080e 0%, #11111b 48%, #171019 100%) !important;
+}
+
+.login-gate__photo,
+.login-gate__wash,
+.login-gate__brand,
+.login-gate__sparkles,
+.login-aside {
+  display: none !important;
+}
+
+.login-gate::before {
+  position: absolute;
+  top: 9%;
+  bottom: 9%;
+  left: 7%;
+  width: min(38vw, 470px);
+  border: 1px solid rgba(244, 211, 174, 0.16);
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgba(245, 204, 160, 0.13), transparent 58%),
+    linear-gradient(180deg, rgba(255, 240, 220, 0.025), transparent);
+  box-shadow: 0 0 90px rgba(213, 154, 118, 0.08);
+  content: "";
+  pointer-events: none;
+}
+
+.login-gate::after {
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(200px, 36vw, 520px);
+  font-style: italic;
+  line-height: 0.7;
+  content: "21";
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-text-stroke: 1px rgba(226, 180, 150, 0.12);
+}
+
+.login-portal {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 9vw;
+  transform: translateY(-50%);
+  color: rgba(255, 238, 214, 0.45);
+}
+
+.login-portal__number {
+  display: block;
+  color: #f0d3ad;
+  font-family: var(--font-display);
+  font-size: clamp(90px, 12vw, 180px);
+  font-style: italic;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.login-portal__line {
+  display: block;
+  width: 68px;
+  height: 1px;
+  margin: 24px 0 18px;
+  background: linear-gradient(90deg, rgba(240, 211, 173, 0.7), transparent);
+}
+
+.login-portal p {
+  margin: 0;
+  color: rgba(255, 238, 214, 0.42);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.9;
+}
+
+.login-layout {
+  position: relative;
+  z-index: 3;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 440px) !important;
+  align-items: center !important;
+  width: min(1120px, 90vw) !important;
+  min-height: 100svh;
+  margin: 0 auto;
+  gap: 4vw;
+}
+
+.login-card {
+  width: auto !important;
+  max-width: 440px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff1dc !important;
+  backdrop-filter: none !important;
+}
+
+.login-card__meta {
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(244, 218, 190, 0.18);
+  color: rgba(255, 235, 210, 0.4) !important;
+  font-size: 6px !important;
+  letter-spacing: 0.18em !important;
+}
+
+.login-card__kicker {
+  margin-top: clamp(30px, 5vh, 52px) !important;
+  color: rgba(234, 177, 147, 0.7) !important;
+  font-size: 7px !important;
+  letter-spacing: 0.2em !important;
+}
+
+.login-card h2 {
+  margin: 16px 0 0 !important;
+  color: #fff2dd !important;
+  font-size: clamp(34px, 4.2vw, 54px) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.18 !important;
+}
+
+.login-card h2 em {
+  color: #e5aa92 !important;
+  font-style: italic !important;
+}
+
+.login-card__lede {
+  margin: 18px 0 0 !important;
+  color: rgba(255, 238, 218, 0.56) !important;
+  font-size: 10px !important;
+  line-height: 1.9 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.login-form {
+  margin-top: clamp(28px, 5vh, 44px) !important;
+}
+
+.login-field {
+  display: block;
+  margin-top: 18px !important;
+}
+
+.login-field__label {
+  color: rgba(255, 237, 216, 0.48) !important;
+  font-size: 8px !important;
+  letter-spacing: 0.1em !important;
+}
+
+.login-field__label small {
+  color: rgba(255, 235, 210, 0.26) !important;
+  font-size: 5px !important;
+}
+
+.login-field input {
+  width: 100% !important;
+  min-height: 44px !important;
+  margin-top: 8px !important;
+  padding: 0 13px !important;
+  border: 1px solid rgba(244, 218, 190, 0.2) !important;
+  border-radius: 3px !important;
+  background: rgba(255, 247, 235, 0.035) !important;
+  color: #fff1dc !important;
+  font-family: var(--font-cn) !important;
+  font-size: 11px !important;
+  outline: none;
+}
+
+.login-field input::placeholder {
+  color: rgba(255, 238, 217, 0.26) !important;
+}
+
+.login-field input:focus {
+  border-color: rgba(239, 192, 159, 0.65) !important;
+  background: rgba(255, 247, 235, 0.06) !important;
+}
+
+.login-field__control {
+  position: relative;
+  display: block;
+}
+
+.password-toggle {
+  color: rgba(255, 237, 216, 0.5) !important;
+  font-size: 8px !important;
+}
+
+.login-error {
+  min-height: 16px;
+  margin: 8px 0 0 !important;
+  color: #f0b19b !important;
+  font-size: 9px !important;
+}
+
+.login-submit {
+  width: 100% !important;
+  min-height: 46px !important;
+  margin-top: 8px !important;
+  border: 1px solid #f2dabe !important;
+  border-radius: 3px !important;
+  background: #f2e1c8 !important;
+  color: #452a2c !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+}
+
+.login-submit svg {
+  display: none !important;
+}
+
+.login-form__hint {
+  margin-top: 13px !important;
+  color: rgba(255, 236, 211, 0.32) !important;
+  font-size: 8px !important;
+  line-height: 1.7 !important;
+}
+
+.login-card__foot {
+  margin-top: 28px !important;
+  padding-top: 14px;
+  border-top: 1px solid rgba(244, 218, 190, 0.12);
+  color: rgba(255, 236, 211, 0.28) !important;
+  font-size: 5px !important;
+  letter-spacing: 0.18em !important;
+}
+
+.login-gate__foot {
+  z-index: 4;
+  color: rgba(255, 238, 214, 0.25) !important;
+  font-size: 5px !important;
+}
+
+@media (max-width: 860px) {
+  .login-portal,
+  .login-gate::after {
+    display: none;
+  }
+
+  .login-layout {
+    display: flex !important;
+    width: min(86vw, 430px) !important;
+    min-height: 100svh;
+    align-items: center !important;
+  }
+
+  .login-card {
+    width: 100% !important;
+    padding: 32px 0 80px !important;
+  }
+
+  .login-card h2 {
+    font-size: clamp(32px, 9.6vw, 44px) !important;
+  }
+
+  .login-gate::before {
+    top: 12%;
+    right: 5%;
+    bottom: 12%;
+    left: 5%;
+    width: auto;
+    opacity: 0.5;
+  }
+}
+
+/* =========================================================
+   New gift gate: one warm door, no gift box
+   ========================================================= */
+.gift-gate {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(209, 147, 121, 0.18), transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(63, 76, 127, 0.17), transparent 58%),
+    linear-gradient(160deg, #0a0a12, #17111a 58%, #080911) !important;
+  color: #fff1dc;
+}
+
+.gift-gate__veil {
+  background:
+    linear-gradient(180deg, rgba(7, 8, 15, 0.55), transparent 28%, transparent 70%, rgba(7, 8, 15, 0.78)),
+    radial-gradient(ellipse at 50% 48%, transparent 20%, rgba(4, 5, 10, 0.4) 76%) !important;
+}
+
+.gift-gate__content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(88vw, 480px) !important;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 48px 0 56px !important;
+  text-align: center;
+}
+
+.gift-gate__kicker {
+  color: rgba(255, 226, 189, 0.48) !important;
+  font-size: 7px !important;
+  letter-spacing: 0.2em !important;
+}
+
+.gift-gate__kicker span {
+  color: #e2ad8b !important;
+}
+
+.gift-door {
+  position: relative;
+  width: clamp(108px, 15vw, 148px);
+  height: clamp(158px, 22vw, 214px);
+  margin: clamp(26px, 5vh, 44px) auto clamp(24px, 4vh, 38px);
+}
+
+.gift-door__glow {
+  position: absolute;
+  inset: -24px -30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 54%, rgba(255, 210, 160, 0.3), transparent 68%);
+  filter: blur(14px);
+}
+
+.gift-door__frame {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid rgba(245, 214, 177, 0.32);
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: #0a0910;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.32);
+}
+
+.gift-door__panel {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  bottom: 1px;
+  width: calc(50% - 5px);
+  border: 1px solid rgba(244, 213, 176, 0.24);
+  background:
+    linear-gradient(90deg, rgba(244, 213, 176, 0.1), rgba(255, 241, 217, 0.24) 52%, rgba(244, 213, 176, 0.08));
+  transform-origin: left center;
+  transition: transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gift-door__panel--left {
+  left: 5px;
+  border-radius: 50% 0 0 0 / 32% 0 0 0;
+}
+
+.gift-door__panel--right {
+  right: 5px;
+  border-radius: 0 50% 0 0 / 0 32% 0 0;
+  transform-origin: right center;
+}
+
+.gift-door__seal {
+  position: absolute;
+  z-index: 4;
+  top: 46%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 226, 190, 0.34);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ca8177, #8c4a4b 64%, #69353a);
+  color: #ffe8ce;
+  font-family: var(--font-display);
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.4s ease;
+}
+
+.gift-box.is-open .gift-door__panel--left {
+  transform: rotateY(-92deg);
+}
+
+.gift-box.is-open .gift-door__panel--right {
+  transform: rotateY(92deg);
+}
+
+.gift-box.is-open .gift-door__seal {
+  opacity: 0;
+}
+
+.gift-gate h2 {
+  margin: 0 !important;
+  color: #fff2dd !important;
+  font-size: clamp(30px, 4.4vw, 48px) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.3 !important;
+}
+
+.gift-gate h2 em {
+  color: #e3a58b !important;
+  font-style: italic !important;
+}
+
+.gift-gate__note {
+  margin: 17px 0 0 !important;
+  color: rgba(255, 238, 218, 0.55) !important;
+  font-size: 9px !important;
+  line-height: 1.9 !important;
+}
+
+.gift-open {
+  margin-top: 28px !important;
+  min-height: 44px !important;
+  padding: 0 25px !important;
+  border: 1px solid #eed4b5 !important;
+  border-radius: 999px !important;
+  background: #f4e3ca !important;
+  color: #482c2d !important;
+  font-size: 10px !important;
+}
+
+.gift-open svg {
+  display: none !important;
+}
+
+.gift-countdown {
+  margin-top: 22px !important;
+}
+
+.gift-countdown__ring {
+  border-color: rgba(246, 218, 178, 0.38) !important;
+}
+
+.gift-countdown strong {
+  color: #ffe9c8 !important;
+  font-family: var(--font-display) !important;
+  font-size: 44px !important;
+}
+
+.gift-countdown small {
+  color: rgba(255, 235, 211, 0.44) !important;
+  font-size: 7px !important;
+  letter-spacing: 0.14em !important;
+}
+
+.gift-cheer {
+  color: #fff1db !important;
+  font-size: 21px !important;
+  line-height: 1.5 !important;
+}
+
+.gift-balloons {
+  display: none !important;
+}
+
+.gift-fx {
+  opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+  .gift-gate__content {
+    width: 86vw !important;
+    padding-top: 68px !important;
+  }
+
+  .gift-door {
+    width: 108px;
+    height: 158px;
+  }
+
+  .gift-gate h2 {
+    font-size: 30px !important;
+  }
+}
+
+/* Keep the new invitation form inside one phone screen. */
+.login-gate {
+  overflow-y: auto !important;
+}
+
+.login-layout {
+  min-height: 100svh;
+  padding: 24px 0 56px;
+}
+
+.login-card__kicker {
+  margin-top: 22px !important;
+}
+
+.login-card h2 {
+  margin-top: 10px !important;
+}
+
+.login-card__lede {
+  margin-top: 12px !important;
+}
+
+.login-form {
+  margin-top: 22px !important;
+}
+
+.login-field {
+  margin-top: 12px !important;
+}
+
+.login-field input {
+  min-height: 40px !important;
+}
+
+.login-submit {
+  min-height: 42px !important;
+  margin-top: 4px !important;
+}
+
+.login-form__hint {
+  margin-top: 8px !important;
+}
+
+.login-card__foot {
+  margin-top: 18px !important;
+  padding-top: 10px !important;
+}
+
+@media (max-width: 860px) {
+  .login-layout {
+    width: min(86vw, 430px) !important;
+    padding: 18px 0 64px !important;
+  }
+
+  .login-card {
+    padding: 14px 0 28px !important;
+  }
+
+  .login-card h2 {
+    font-size: clamp(30px, 9vw, 40px) !important;
+    line-height: 1.16 !important;
+  }
+
+  .login-card__lede {
+    font-size: 9px !important;
+    line-height: 1.7 !important;
+  }
+
+  .login-gate__foot {
+    display: none !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -19116,21 +19671,21 @@ body.is-cake-focus-open {
       <span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span>
     </div>
 
-    <div class="login-gate__brand" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 1.8c.5 6.1 4.1 9.7 10.2 10.2-6.1.5-9.7 4.1-10.2 10.2C11.5 16.1 7.9 12.5 1.8 12 7.9 11.5 11.5 7.9 12 1.8Z"/></svg>
-      <span>FOR XINYI</span>
-      <em>PRIVATE ACCESS</em>
+    <div class="login-portal" aria-hidden="true">
+      <span class="login-portal__number">21</span>
+      <span class="login-portal__line"></span>
+      <p>ONE NIGHT<br />ONE YEAR</p>
     </div>
 
     <div class="login-layout">
       <section class="login-card" aria-labelledby="loginTitle">
         <div class="login-card__meta">
-          <span>AN INVITATION FOR XINYI</span>
+          <span>AN INVITATION · KEPT FOR YOU</span>
           <span>NO. 21</span>
         </div>
-        <p class="login-card__kicker">THE NIGHT IS YOURS</p>
-        <h2 id="loginTitle">今晚，<br /><em>只为你开门。</em></h2>
-        <p class="login-card__lede">账号是你的全名，<br />密码是你来到这个世界的日子。</p>
+        <p class="login-card__kicker">THE DOOR IS ALREADY OPEN</p>
+        <h2 id="loginTitle">门开着。<br /><em>只等你写下名字。</em></h2>
+        <p class="login-card__lede">名字照实写。<br />密码，是你来到这个世界的日子。</p>
 
         <form class="login-form" id="loginForm" novalidate>
           <label class="login-field" for="loginName">
@@ -19149,16 +19704,15 @@ body.is-cake-focus-open {
           <p class="login-error" id="loginError" role="alert"></p>
 
           <button class="button button--dark login-submit" id="loginSubmit" type="submit" disabled aria-busy="true">
-            <span>点亮今晚的蜡烛</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"/></svg>
+            <span>推门进去</span>
           </button>
-          <p class="login-form__hint">登录后，为你放一首《很高兴认识你》</p>
+          <p class="login-form__hint">门后有一支蜡烛，和这一年的八十一帧。</p>
         </form>
 
         <div class="login-card__foot">
-          <span>2020.01.04</span>
+          <span>2005 — 2026</span>
           <span aria-hidden="true">✦</span>
-          <span>2026.12.09</span>
+          <span>ONE PRIVATE NIGHT</span>
         </div>
       </section>
 
@@ -19189,34 +19743,30 @@ body.is-cake-focus-open {
       <div class="gift-balloons" id="giftBalloons" aria-hidden="true"></div>
 
       <div class="gift-gate__content">
-        <p class="gift-gate__kicker"><span aria-hidden="true">✦</span> A PRESENT FOR XINYI <span aria-hidden="true">✦</span></p>
+        <p class="gift-gate__kicker"><span aria-hidden="true">✦</span> BEFORE THE CANDLE <span aria-hidden="true">✦</span></p>
 
-        <div class="gift-box" id="giftBox" aria-hidden="true">
-          <span class="gift-box__glow"></span>
-          <span class="gift-box__shadow"></span>
-          <span class="gift-box__body">
-            <i class="gift-box__ribbon"></i>
-            <b>21</b>
-            <em>FOR XINYI</em>
-          </span>
-          <span class="gift-box__lid"><i></i></span>
+        <div class="gift-door" id="giftBox" aria-hidden="true">
+          <span class="gift-door__glow"></span>
+          <span class="gift-door__frame"></span>
+          <span class="gift-door__panel gift-door__panel--left"></span>
+          <span class="gift-door__panel gift-door__panel--right"></span>
+          <span class="gift-door__seal">21</span>
         </div>
 
-        <h2 id="giftTitle">还有一份礼物，<br /><em>等你亲手打开。</em></h2>
-        <p class="gift-gate__note">打开之后，倒数五秒。<br />烟花、气球和今晚的歌，会一起出现。</p>
+        <h2 id="giftTitle">门后，<br /><em>有一支蜡烛在等你。</em></h2>
+        <p class="gift-gate__note">别急着看照片。<br />先把今晚的第一束光点起来。</p>
 
         <button class="button button--cream gift-open" id="giftOpen" type="button">
-          <span>开启礼物</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"/></svg>
+          <span>推门进去</span>
         </button>
 
         <div class="gift-countdown" id="giftCountdown" aria-live="polite" aria-atomic="true">
           <span class="gift-countdown__ring" aria-hidden="true"></span>
           <strong id="giftNumber">5</strong>
-          <small>礼物正在倒数</small>
+          <small>门正在打开</small>
         </div>
 
-        <p class="gift-cheer" id="giftCheer" aria-live="polite">欢迎来到，<br />你的二十一岁。</p>
+        <p class="gift-cheer" id="giftCheer" aria-live="polite">进来吧。<br />今晚是你的。</p>
       </div>
     </section>
   </div>
