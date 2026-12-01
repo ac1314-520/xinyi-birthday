@@ -19095,6 +19095,12 @@ body.is-cake-focus-open {
     linear-gradient(180deg, rgba(3, 4, 9, 0.22), transparent 30%, transparent 70%, rgba(3, 4, 9, 0.72)) !important;
 }
 
+/* New 4K-sourced 1600x900 file is sharp enough on its own. */
+.firework-room__video {
+  opacity: 0.96 !important;
+  filter: contrast(1.04) saturate(1.05) brightness(1.02) !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -19682,7 +19688,7 @@ body.is-cake-focus-open {
               <div class="atelier-orbit main-cake__orbit" id="mainCakeOrbit" aria-hidden="true"></div>
               <div class="main-cake__slot" id="mainCakeSlot" aria-hidden="true"></div>
               <img class="main-cake__cutout" id="mainCakeCutout" src="assets/cake-cutout.png" alt="星尘蛋糕" />
-              <video class="main-cake__native" id="mainCakeFireworks" src="assets/fireworks-native.mp4" autoplay muted playsinline loop preload="auto" aria-label="生日烟花原生音轨"></video>
+              <video class="main-cake__native" id="mainCakeFireworks" src="assets/fireworks-native.mp4?v=4k20261201b" autoplay muted playsinline loop preload="auto" aria-label="生日烟花原生音轨"></video>
               <canvas class="main-cake__fx" id="mainCakeFx" aria-hidden="true"></canvas>
               <button class="main-cake__sound" id="mainCakeSound" type="button" aria-pressed="false">♪ 开启原声</button>
               <p class="main-cake__caption">THE LAST CARD · 星尘蛋糕，慢慢旋转</p>
@@ -19854,7 +19860,7 @@ body.is-cake-focus-open {
         <feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preserveAlpha="true"></feConvolveMatrix>
       </filter>
     </svg>
-    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-native.mp4" playsinline muted loop preload="auto"></video>
+    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-native.mp4?v=4k20261201b" playsinline muted loop preload="metadata"></video>
     <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
@@ -19869,7 +19875,7 @@ body.is-cake-focus-open {
   </section>
 
   <section class="starlight" id="starlight" hidden aria-label="胡欣仪的二十一岁生日">
-    <video class="starlight__video" id="starlightVideo" src="assets/fireworks-native.mp4" playsinline muted loop preload="auto"></video>
+    <video class="starlight__video" id="starlightVideo" src="assets/fireworks-native.mp4?v=4k20261201b" playsinline muted loop preload="metadata"></video>
     <div class="starlight__veil" aria-hidden="true"></div>
     <div class="starlight__grain" aria-hidden="true"></div>
 
@@ -26998,6 +27004,9 @@ window.XINYI_PHOTO_NOTES = [
   </script>
 </body>
 </html>
+
+
+
 
 
 
