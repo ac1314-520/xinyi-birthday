@@ -16920,6 +16920,34 @@ body.is-cake-focus-open {
   }
 }
 
+/* Keep the native fireworks to the edges so the cake stays readable. */
+.main-cake__native {
+  opacity: 0.82;
+  -webkit-mask-image: radial-gradient(ellipse 47% 58% at 50% 57%, transparent 0 48%, rgba(0, 0, 0, 0.18) 58%, #000 76%);
+  mask-image: radial-gradient(ellipse 47% 58% at 50% 57%, transparent 0 48%, rgba(0, 0, 0, 0.18) 58%, #000 76%);
+}
+
+.main-cake-showcase::after {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 232, 198, 0.105), transparent 68%);
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* Stronger clear centre: fireworks stay as an outer halo. */
+.main-cake__native {
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 54% 64% at 50% 56%, transparent 0 60%, rgba(0, 0, 0, 0.14) 69%, #000 87%);
+  mask-image: radial-gradient(ellipse 54% 64% at 50% 56%, transparent 0 60%, rgba(0, 0, 0, 0.14) 69%, #000 87%);
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
