@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -20177,6 +20177,139 @@ body.is-cake-focus-open {
   transition: opacity 1.35s ease !important;
 }
 
+/* =========================================================
+   Taper candle in brass, with a soft bloom transition
+   ========================================================= */
+.stage-ceremony__candle {
+  width: 146px !important;
+  height: 240px !important;
+  margin: 0 auto 18px !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.stage-ceremony__candle::before,
+.stage-ceremony__candle::after {
+  display: none !important;
+}
+
+.candle-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.35));
+}
+
+.candle-flame {
+  opacity: 0;
+  transform: scale(0.55);
+  transform-origin: 70px 60px;
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stage-ceremony.is-lit .candle-flame {
+  opacity: 1;
+  transform: scale(1);
+  animation: candle-flame-live 2.4s ease-in-out infinite alternate;
+}
+
+.stage-ceremony.is-blown .candle-flame {
+  opacity: 0;
+  transform: scale(0.35);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.stage-ceremony__smoke {
+  top: 44px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  width: 14px !important;
+  height: 54px !important;
+  filter: blur(4px);
+}
+
+@keyframes candle-flame-live {
+  from { transform: translateX(-0.8px) scale(0.94, 0.98); }
+  to { transform: translateX(1px) scale(1.04, 1.02); }
+}
+
+/* Bloom from the flame, then dissolve into the firework room. */
+.stage-transition {
+  position: fixed !important;
+  z-index: 300 !important;
+  inset: 0 !important;
+  background:
+    radial-gradient(circle at 50% 40%, #fffaf0 0%, #ffe9c7 13%, #f3c08e 30%, #8b5138 52%, #03040a 78%) !important;
+  clip-path: circle(0% at 50% 40%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.stage-transition.is-bloom {
+  opacity: 1;
+  clip-path: circle(155% at 50% 40%);
+  transition:
+    clip-path 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+
+.stage-transition.is-fading {
+  opacity: 0;
+  clip-path: circle(160% at 50% 40%);
+  transition: opacity 1.35s ease;
+}
+
+.stage-transition.is-flash,
+.stage-transition.is-dark,
+.stage-transition.is-clearing,
+.stage-transition.is-active {
+  clip-path: circle(155% at 50% 40%);
+}
+
+.birthday-stage.is-transitioning .stage-ceremony__inner {
+  transform: scale(1.08);
+  filter: blur(1px);
+  opacity: 0.35;
+  transition: transform 1.2s ease, filter 1.2s ease, opacity 1s ease;
+}
+
+.firework-room__video {
+  transform: scale(1.055);
+  transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+
+.firework-room.is-open .firework-room__video {
+  transform: scale(1);
+}
+
+/* Warmer, softer candle atmosphere and ivory bloom. */
+.stage-ceremony {
+  background:
+    radial-gradient(circle at 50% 43%, rgba(255, 195, 139, 0.22), transparent 27%),
+    radial-gradient(circle at 50% 58%, rgba(8, 8, 16, 0.22), rgba(4, 5, 10, 0.93) 67%),
+    linear-gradient(180deg, rgba(4, 5, 10, 0.6), transparent 24%, transparent 68%, rgba(4, 5, 10, 0.9)) !important;
+}
+
+.stage-transition {
+  background:
+    radial-gradient(circle at 50% 40%, #fffdf7 0%, #fff3dc 17%, #f8dcb8 34%, #d8a183 54%, #3a201f 76%, #04050b 100%) !important;
+}
+
+.stage-ceremony__inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(78vw, 360px);
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 188, 130, 0.16), transparent 68%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20317,8 +20450,70 @@ body.is-cake-focus-open {
         <div class="stage-ceremony__inner">
           <p class="stage-ceremony__date">2026.12.09 · 冬月初一</p>
           <div class="stage-ceremony__candle" aria-hidden="true">
-            <span class="stage-ceremony__wax"></span>
-            <span class="stage-ceremony__flame"></span>
+            <svg class="candle-art" viewBox="0 0 140 300" role="presentation">
+              <defs>
+                <linearGradient id="candleWax" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#cfa981" />
+                  <stop offset="0.18" stop-color="#f4dfbd" />
+                  <stop offset="0.52" stop-color="#fff6e2" />
+                  <stop offset="0.82" stop-color="#ecd0a9" />
+                  <stop offset="1" stop-color="#c69a73" />
+                </linearGradient>
+                <linearGradient id="candleBrass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#5d3b24" />
+                  <stop offset="0.28" stop-color="#c99a5d" />
+                  <stop offset="0.52" stop-color="#f2d49d" />
+                  <stop offset="0.74" stop-color="#a97742" />
+                  <stop offset="1" stop-color="#4e321f" />
+                </linearGradient>
+                <radialGradient id="candleFlameOuter" cx="0.5" cy="0.74" r="0.62">
+                  <stop offset="0" stop-color="#fffdf1" />
+                  <stop offset="0.3" stop-color="#ffedaa" />
+                  <stop offset="0.62" stop-color="#ffb45f" />
+                  <stop offset="0.86" stop-color="#ec7440" />
+                  <stop offset="1" stop-color="#ec7440" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="candleFlameInner" cx="0.5" cy="0.78" r="0.55">
+                  <stop offset="0" stop-color="#ffffff" />
+                  <stop offset="0.5" stop-color="#fff8cf" />
+                  <stop offset="1" stop-color="#ffe29a" stop-opacity="0.2" />
+                </radialGradient>
+                <filter id="candleGlow" x="-120%" y="-120%" width="340%" height="340%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <ellipse cx="70" cy="286" rx="46" ry="8" fill="#05040a" opacity="0.55" />
+
+              <g>
+                <ellipse cx="70" cy="273" rx="45" ry="11" fill="#5b3b25" />
+                <ellipse cx="70" cy="269" rx="42" ry="9" fill="url(#candleBrass)" />
+                <ellipse cx="70" cy="267" rx="31" ry="6" fill="#e5c48c" opacity="0.28" />
+                <rect x="64" y="228" width="12" height="42" rx="4" fill="url(#candleBrass)" />
+                <ellipse cx="70" cy="231" rx="20" ry="6" fill="#8a5c33" />
+                <ellipse cx="70" cy="229" rx="19" ry="5" fill="url(#candleBrass)" />
+                <ellipse cx="70" cy="216" rx="30" ry="8" fill="#6a452a" />
+                <ellipse cx="70" cy="213" rx="28" ry="7" fill="url(#candleBrass)" />
+                <ellipse cx="70" cy="212" rx="20" ry="4.5" fill="#f6dca7" opacity="0.3" />
+              </g>
+
+              <path d="M57 76 C55 70 85 70 83 76 L86 201 C86 208 54 208 54 201 Z" fill="url(#candleWax)" />
+              <path d="M57 92 C52 98 53 114 57 116 C60 117 60 103 60 96 Z" fill="#f8e7c6" opacity="0.9" />
+              <path d="M82 124 C87 130 86 145 83 147 C80 148 79 137 79 130 Z" fill="#f8e7c6" opacity="0.82" />
+              <path d="M56 160 C52 166 53 178 57 180 C60 181 60 171 60 165 Z" fill="#f2ddb7" opacity="0.7" />
+              <ellipse cx="70" cy="76" rx="13" ry="4.5" fill="#fff9eb" />
+              <ellipse cx="70" cy="77" rx="8" ry="2.4" fill="#e7cba4" />
+              <line x1="70" y1="59" x2="70" y2="73" stroke="#3a271c" stroke-width="1.7" stroke-linecap="round" />
+
+              <g class="candle-flame" filter="url(#candleGlow)">
+                <path d="M70 16 C83 34 86 45 81 55 C77 63 63 63 59 55 C54 45 57 34 70 16 Z" fill="url(#candleFlameOuter)" />
+                <path d="M70 31 C77 41 78 48 75 53 C72 57 68 57 65 53 C62 48 63 41 70 31 Z" fill="url(#candleFlameInner)" />
+              </g>
+            </svg>
             <span class="stage-ceremony__smoke"></span>
           </div>
           <h2 class="stage-ceremony__title" id="ceremonyTitle">先点亮今晚的蜡烛</h2>
@@ -26132,20 +26327,18 @@ window.XINYI_PHOTO_NOTES = [
     rememberCeremony();
     revealStage();
     if (surprise) {
-      stageTransition?.classList.remove("is-clearing", "is-dark");
-      stageTransition?.classList.add("is-flash");
+      stage.classList.add("is-transitioning");
+      stageTransition?.classList.remove("is-fading", "is-dark", "is-flash", "is-clearing", "is-active");
+      stageTransition?.classList.add("is-bloom");
+      window.setTimeout(() => openRoom(), 420);
       window.setTimeout(() => {
-        stageTransition?.classList.remove("is-flash");
-        stageTransition?.classList.add("is-dark");
-        openRoom();
-      }, 380);
-      window.setTimeout(() => {
-        stageTransition?.classList.remove("is-dark");
-        stageTransition?.classList.add("is-clearing");
+        stageTransition?.classList.remove("is-bloom");
+        stageTransition?.classList.add("is-fading");
       }, 900);
       window.setTimeout(() => {
-        stageTransition?.classList.remove("is-clearing");
-      }, 2350);
+        stageTransition?.classList.remove("is-fading");
+        stage.classList.remove("is-transitioning");
+      }, 2450);
     }
   };
 
@@ -26190,6 +26383,7 @@ window.XINYI_PHOTO_NOTES = [
     document.getElementById("openLetter")?.click();
   });
 })();
+
 
 
 
