@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -17248,6 +17248,317 @@ body.is-cake-focus-open {
   mask-image: radial-gradient(ellipse 42% 50% at 50% 54%, transparent 0 58%, rgba(0, 0, 0, 0.14) 69%, #000 84%) !important;
 }
 
+/* =========================================================
+   Pack page: light paper atelier, no dark curtains / PULL tag
+   ========================================================= */
+.pack-world {
+  color: #4b2d32;
+}
+
+.pack-world::backdrop {
+  background: rgba(238, 224, 208, 0.72) !important;
+  backdrop-filter: blur(7px) !important;
+  -webkit-backdrop-filter: blur(7px) !important;
+}
+
+.pack-world__inner {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 8%, rgba(255, 252, 242, 0.92), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 80%, rgba(217, 153, 151, 0.18), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 0% 30%, rgba(229, 186, 164, 0.2), transparent 68%),
+    linear-gradient(168deg, #faf1e4, #f1ddcf 55%, #e7cbc5) !important;
+}
+
+.pack-world__curtain,
+.pack-world__beam,
+.pack-world__inner::before,
+.pack-world__inner::after,
+.pack-aura {
+  display: none !important;
+}
+
+.pack-world__intro {
+  padding-top: clamp(22px, 4vh, 42px) !important;
+}
+
+.pack-world__kicker {
+  color: rgba(127, 76, 67, 0.55) !important;
+}
+
+.pack-world__kicker span {
+  color: #a65d4b !important;
+}
+
+.pack-world__title {
+  margin-top: 7px !important;
+  color: #5d3039 !important;
+  font-size: clamp(27px, 4.2vw, 46px) !important;
+  letter-spacing: 0.06em !important;
+}
+
+.pack-world__subtitle {
+  color: rgba(99, 61, 54, 0.58) !important;
+}
+
+.pack-world__subtitle b {
+  color: #a55b4a !important;
+}
+
+.pack-world__close,
+.pack-world__sound {
+  border-color: rgba(126, 76, 65, 0.22) !important;
+  background: rgba(255, 249, 239, 0.55) !important;
+  color: #815045 !important;
+}
+
+.pack-world__close:hover,
+.pack-world__close:focus-visible,
+.pack-world__sound:hover {
+  border-color: rgba(147, 84, 70, 0.5) !important;
+  background: rgba(255, 250, 241, 0.88) !important;
+  color: #6c3c37 !important;
+}
+
+.pack-stage {
+  min-height: 0;
+}
+
+.birthday-pack {
+  top: 50% !important;
+  width: clamp(232px, 64vmin, 294px) !important;
+  aspect-ratio: 0.72 !important;
+  cursor: pointer;
+}
+
+.birthday-pack__body {
+  border: 1px solid rgba(169, 113, 84, 0.42) !important;
+  border-radius: 4px !important;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 253, 246, 0.94), transparent 30%),
+    radial-gradient(ellipse at 12% 86%, rgba(212, 139, 135, 0.2), transparent 44%),
+    linear-gradient(155deg, #fff8ec 0%, #f8e7d8 56%, #efd5c8 100%) !important;
+  box-shadow:
+    0 24px 54px rgba(101, 64, 52, 0.24),
+    0 0 0 5px rgba(255, 250, 240, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+.birthday-pack__body::before {
+  inset: 8px !important;
+  border: 1px solid rgba(165, 108, 80, 0.22) !important;
+}
+
+.birthday-pack__body::after {
+  background:
+    radial-gradient(ellipse at 50% 44%, transparent 42%, rgba(120, 71, 56, 0.08) 100%) !important;
+}
+
+.birthday-pack__portrait,
+.birthday-pack__petals,
+.birthday-pack__sparkles,
+.birthday-pack__heart,
+.birthday-pack__stamp,
+.birthday-pack__ribbon-band,
+.birthday-pack__filigree,
+.birthday-pack__foil,
+.birthday-pack__glare,
+.birthday-pack__crimp,
+.birthday-pack__edition,
+.birthday-pack__window-caption,
+.birthday-pack__pull,
+.birthday-pack__tear,
+.birthday-pack__leak,
+.birthday-pack__torn-edge,
+.birthday-pack__cap-mark {
+  display: none !important;
+}
+
+.birthday-pack__cap {
+  height: 4% !important;
+  border: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(174, 116, 85, 0.28), transparent) !important;
+  opacity: 0.6;
+}
+
+.birthday-pack__window {
+  top: 22% !important;
+  right: 21% !important;
+  left: 21% !important;
+  height: 38% !important;
+  border: 1px solid rgba(178, 123, 93, 0.5) !important;
+  border-radius: 42% 42% 3px 3px / 24% 24% 3px 3px !important;
+  background: #f1dfd1 !important;
+  box-shadow:
+    0 0 0 4px rgba(255, 251, 241, 0.38),
+    0 10px 24px rgba(111, 70, 54, 0.17) !important;
+}
+
+.birthday-pack__window::before {
+  inset: 5px !important;
+  border-color: rgba(159, 103, 79, 0.24) !important;
+  border-radius: 42% 42% 2px 2px / 24% 24% 2px 2px !important;
+}
+
+.birthday-pack__window-image {
+  filter: saturate(0.92) contrast(0.98) brightness(1.02) !important;
+  opacity: 0.96 !important;
+  transform: scale(1.02) !important;
+}
+
+.birthday-pack__window-veil {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 237, 0.08), transparent 38%, rgba(255, 245, 232, 0.18) 100%) !important;
+}
+
+.birthday-pack__art {
+  padding: 8% 11% 0 !important;
+  color: #673b38 !important;
+}
+
+.birthday-pack__en {
+  color: rgba(117, 72, 60, 0.52) !important;
+  font-size: 5px !important;
+}
+
+.birthday-pack__zh {
+  margin-top: 4px !important;
+  color: #6a3938 !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: 20px !important;
+  letter-spacing: 0.1em !important;
+}
+
+.birthday-pack__seal {
+  display: none !important;
+}
+
+.birthday-pack__name {
+  margin-top: auto !important;
+  color: rgba(102, 59, 53, 0.64) !important;
+  font-size: 11px !important;
+}
+
+.birthday-pack__foot {
+  margin-bottom: 10% !important;
+  color: rgba(117, 74, 62, 0.42) !important;
+}
+
+/* Bottom controls */
+.pack-world__actions {
+  gap: 8px !important;
+}
+
+.pack-world__hint {
+  color: rgba(100, 62, 54, 0.58) !important;
+  font-size: 9px !important;
+}
+
+.pack-world__open {
+  min-height: 40px !important;
+  padding: 0 19px !important;
+  border: 1px solid #9c5b4d !important;
+  border-radius: 999px !important;
+  background: #9c5b4d !important;
+  color: #fff8ea !important;
+  font-size: 10px !important;
+  letter-spacing: 0.04em !important;
+}
+
+.pack-world__open:hover,
+.pack-world__open:focus-visible {
+  background: #824335 !important;
+  color: #fffaf0 !important;
+}
+
+/* =========================================================
+   Remove the grey arrows and top navigation
+   ========================================================= */
+.site-nav,
+.music-player__external,
+.cake-album__arrow,
+.frames-back::first-letter,
+.photo-lightbox__nav,
+.atelier-carousel__arrow,
+.cake-focus__arrow,
+.cake-hint__icon,
+.pack-world__open span,
+.pack-world__hint span,
+.wish-scene__continue span,
+.photo-world__hint span {
+  display: none !important;
+}
+
+.frames-back {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+/* Restore only a slim ribbon and wax seal for craft, not the old clutter. */
+.birthday-pack__ribbon-band {
+  display: block !important;
+  top: 63.5% !important;
+  right: 9% !important;
+  left: 9% !important;
+  height: 2px !important;
+  border: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(157, 88, 78, 0.5) 12%, rgba(206, 152, 113, 0.7) 50%, rgba(157, 88, 78, 0.5) 88%, transparent) !important;
+  box-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+  opacity: 0.9 !important;
+}
+
+.birthday-pack__ribbon-band i {
+  display: none !important;
+}
+
+.birthday-pack__seal {
+  display: grid !important;
+  top: auto !important;
+  bottom: 15% !important;
+  left: 50% !important;
+  width: 34px !important;
+  height: 34px !important;
+  border: 1px solid rgba(154, 91, 73, 0.5) !important;
+  background:
+    radial-gradient(circle at 35% 28%, #cf8d86, #9d5a54 58%, #7d403f) !important;
+  box-shadow:
+    0 3px 8px rgba(92, 49, 42, 0.25),
+    inset 0 1px 0 rgba(255, 228, 210, 0.28) !important;
+  transform: translateX(-50%) rotate(-4deg) !important;
+}
+
+.birthday-pack__seal b {
+  color: #fff1de !important;
+  font-size: 15px !important;
+  line-height: 1;
+}
+
+.birthday-pack__seal::before {
+  border-color: rgba(255, 228, 200, 0.35) !important;
+}
+
+.birthday-pack__seal::after {
+  display: none !important;
+}
+
+/* Keep the pack-page close/sound controls quiet and small. */
+.pack-world__close,
+.pack-world__sound {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+
+.pack-world__close svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.pack-world__close::after {
+  display: none !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -17669,7 +17980,7 @@ body.is-cake-focus-open {
 
         <div class="frames-months" id="framesMonths" aria-live="polite"></div>
         <div class="frames-wall-head" id="framesWallHead" hidden>
-          <button class="frames-back" id="framesBack" type="button">← 所有月份</button>
+          <button class="frames-back" id="framesBack" type="button">所有月份</button>
           <span class="frames-wall-label" id="framesWallLabel"></span>
         </div>
         <div class="frames-wall" id="framesWall" aria-live="polite" hidden></div>
@@ -18277,8 +18588,8 @@ body.is-cake-focus-open {
       </div>
 
       <div class="pack-world__actions" id="packActions">
-        <p class="pack-world__hint" id="packHint"><span aria-hidden="true">↔</span> 按住封口，向右拖开</p>
-        <button class="pack-world__open" id="packOpen" type="button">不方便拖动？直接撕开 <span aria-hidden="true">↗</span></button>
+        <p class="pack-world__hint" id="packHint">拖动封口，向右撕开</p>
+        <button class="pack-world__open" id="packOpen" type="button">直接打开</button>
       </div>
 
       <div class="pack-sequence" id="packSequence" hidden>
@@ -24508,3 +24819,4 @@ window.XINYI_PHOTO_NOTES = [
   </script>
 </body>
 </html>
+
