@@ -17233,6 +17233,11 @@ body.is-cake-focus-open {
   opacity: 1 !important;
 }
 
+/* Remove the old circular halo / disk boundary entirely. */
+.main-cake__halo {
+  display: none !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -22348,7 +22353,7 @@ window.XINYI_PHOTO_NOTES = [
 
 </script>
   <script>
-(() => {
+﻿(() => {
   "use strict";
 
   const video = document.getElementById("mainCakeFireworks");
@@ -22361,7 +22366,7 @@ window.XINYI_PHOTO_NOTES = [
   const rockets = [];
   const particles = [];
   const flashes = [];
-  const rings = [];
+
   const palettes = [
     ["#9ddcff", "#d7f3ff", "#4e9fe8", "#b8e8ff"],
     ["#ffd38a", "#fff0c8", "#e9a64d", "#ffe7ad"],
@@ -22416,7 +22421,7 @@ window.XINYI_PHOTO_NOTES = [
     core.addColorStop(1, "rgba(30, 85, 145, 0)");
     flashes.push({ x, y, r: 46, life: 1, color: core });
 
-    rings.push({ x, y, radius: 3, max: rand(46, 78), life: 1, color: pick(colors), width: rand(1.1, 2.4) });
+
 
     for (let i = 0; i < count; i += 1) {
       const angle = (i / count) * Math.PI * 2 + rand(-0.035, 0.035);
@@ -22680,6 +22685,7 @@ window.XINYI_PHOTO_NOTES = [
   if (observer) observer.observe(canvas);
   else start();
 })();
+
 
 
 
