@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -18453,6 +18453,256 @@ body.is-cake-focus-open {
   }
 }
 
+/* Full-bleed 3D cake room. The iframe is the room, not a card. */
+.birthday-stage {
+  display: block !important;
+  padding: 0 !important;
+  min-height: 100svh;
+}
+
+.birthday-stage__center {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  justify-self: stretch !important;
+}
+
+.birthday-stage__cake {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  filter: none !important;
+  pointer-events: none;
+  animation: none !important;
+  background: #05040a;
+}
+
+.birthday-stage__glow,
+.birthday-stage__cake-caption {
+  display: none !important;
+}
+
+.birthday-stage__head {
+  position: absolute !important;
+  z-index: 3 !important;
+  top: clamp(22px, 5vh, 54px) !important;
+  left: clamp(22px, 5vw, 76px) !important;
+  max-width: 420px !important;
+}
+
+.birthday-stage__head h1 {
+  color: #fff2dd;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.5);
+}
+
+.birthday-stage__lede {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+
+.birthday-stage__photos {
+  z-index: 4 !important;
+}
+
+.birthday-stage__actions {
+  left: clamp(22px, 5vw, 76px) !important;
+  bottom: clamp(30px, 6vh, 70px) !important;
+}
+
+.birthday-stage__sound {
+  display: none !important;
+}
+
+.birthday-stage__foot {
+  right: clamp(22px, 5vw, 76px) !important;
+  bottom: clamp(32px, 6vh, 70px) !important;
+}
+
+/* Firework room */
+.firework-room {
+  position: fixed;
+  z-index: 130;
+  inset: 0;
+  overflow: hidden;
+  background: #04050a;
+  color: #fff3dd;
+}
+
+.firework-room[hidden] {
+  display: none !important;
+}
+
+.firework-room__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.86;
+}
+
+.firework-room__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 4, 9, 0.78), transparent 55%),
+    linear-gradient(180deg, rgba(3, 4, 9, 0.45), transparent 25%, transparent 68%, rgba(3, 4, 9, 0.82));
+}
+
+.firework-room__bar {
+  position: absolute;
+  z-index: 3;
+  top: 24px;
+  right: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(255, 236, 205, 0.5);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.firework-room__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 233, 198, 0.28);
+  border-radius: 50%;
+  background: rgba(10, 8, 14, 0.28);
+  color: rgba(255, 244, 224, 0.82);
+  font-family: var(--font-display);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.firework-room__copy {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(58px, 12vh, 130px);
+  left: clamp(22px, 6vw, 90px);
+}
+
+.firework-room__copy p {
+  margin: 0 0 16px;
+  color: rgba(255, 226, 184, 0.58);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+}
+
+.firework-room__copy h2 {
+  margin: 0;
+  color: #fff3df;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 7vw, 96px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.firework-room__copy em {
+  color: #e8b49e;
+  font-style: italic;
+}
+
+.firework-room__sound {
+  position: absolute;
+  z-index: 3;
+  right: clamp(22px, 6vw, 90px);
+  bottom: clamp(24px, 4vh, 44px);
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(248, 222, 184, 0.3);
+  border-radius: 999px;
+  background: rgba(10, 8, 14, 0.3);
+  color: rgba(255, 243, 223, 0.74);
+  font-family: var(--font-cn);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.firework-room__sound.is-on {
+  border-color: rgba(255, 225, 181, 0.7);
+  color: #fff1d4;
+}
+
+@media (max-width: 760px) {
+  .birthday-stage__head {
+    top: 22px !important;
+    left: 20px !important;
+  }
+
+  .birthday-stage__head h1 {
+    font-size: clamp(44px, 13vw, 56px) !important;
+  }
+
+  .birthday-stage__actions {
+    left: 20px !important;
+    right: 20px;
+    bottom: 24px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .birthday-stage__actions .birthday-stage__primary {
+    grid-column: 1 / -1;
+  }
+
+  .birthday-stage__actions button {
+    min-height: 40px;
+  }
+
+  .birthday-stage__foot {
+    display: none !important;
+  }
+
+  .birthday-stage__photo {
+    z-index: 4;
+  }
+
+  .firework-room__copy {
+    bottom: 110px;
+  }
+}
+
+/* Keep 二十一 on one clear line, then 岁 as the second line. */
+.birthday-stage__head h1 {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  line-height: 1.02 !important;
+  white-space: normal !important;
+}
+
+.birthday-stage__age {
+  display: block !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+
+.birthday-stage__head h1 em {
+  display: block !important;
+  margin-left: 0.32em !important;
+  line-height: 1 !important;
+}
+
+@media (max-width: 760px) {
+  .birthday-stage__head h1 {
+    font-size: 44px !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -18595,19 +18845,18 @@ body.is-cake-focus-open {
 
   <main inert>
     <section class="birthday-stage" id="birthdayStage">
-      <video class="birthday-stage__video" id="stageVideo" src="assets/fireworks-native.mp4" playsinline muted loop preload="auto"></video>
       <div class="birthday-stage__veil" aria-hidden="true"></div>
       <div class="birthday-stage__grain" aria-hidden="true"></div>
 
       <header class="birthday-stage__head">
         <p class="birthday-stage__kicker">FOR XINYI · 2026.12.09</p>
-        <h1><span class="birthday-stage__age">二十一</span><br /><em>岁</em></h1>
+        <h1><span class="birthday-stage__age">二十一</span><em>岁</em></h1>
         <p class="birthday-stage__lede">八十一张照片，十个月，<br />和一只会发光的生日蛋糕。</p>
       </header>
 
       <div class="birthday-stage__center">
         <div class="birthday-stage__glow" aria-hidden="true"></div>
-        <img class="birthday-stage__cake" src="assets/cake-cutout.png" alt="星尘蛋糕" />
+        <iframe class="birthday-stage__cake" id="stageCake" src="assets/birthday-sparkle.html?qa&scene=cake" title="星尘蛋糕" loading="eager"></iframe>
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
@@ -18616,9 +18865,8 @@ body.is-cake-focus-open {
       <div class="birthday-stage__actions">
         <button class="birthday-stage__primary" id="stageFrames" type="button">看这一年的 81 帧</button>
         <button class="birthday-stage__secondary" id="stageLetter" type="button">读一封信</button>
+        <button class="birthday-stage__secondary" id="stageFireworks" type="button">去看烟花</button>
       </div>
-
-      <button class="birthday-stage__sound" id="stageSound" type="button" aria-pressed="false">♪ 开启原声</button>
       <p class="birthday-stage__foot">A YEAR IN LIGHT · MADE JUST FOR YOU</p>
     </section>
 
@@ -19189,6 +19437,20 @@ body.is-cake-focus-open {
       <p class="sr-only" id="photoWorldStatus" role="status" aria-live="polite">正在打开蛋糕。</p>
     </div>
   </dialog>
+
+  <section class="firework-room" id="fireworkRoom" hidden aria-label="烟花房间">
+    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-native.mp4" playsinline muted loop preload="auto"></video>
+    <div class="firework-room__veil" aria-hidden="true"></div>
+    <header class="firework-room__bar">
+      <span>THE FIREWORK ROOM · FOR XINYI</span>
+      <button class="firework-room__close" id="fireworkRoomClose" type="button" aria-label="关闭">×</button>
+    </header>
+    <div class="firework-room__copy">
+      <p>THE SKY, JUST FOR YOU</p>
+      <h2>今晚的烟花<br /><em>只为你一个人放</em></h2>
+    </div>
+    <button class="firework-room__sound" id="fireworkRoomSound" type="button" aria-pressed="false">♪ 开启原声</button>
+  </section>
 
   <section class="starlight" id="starlight" hidden aria-label="胡欣仪的二十一岁生日">
     <video class="starlight__video" id="starlightVideo" src="assets/fireworks-native.mp4" playsinline muted loop preload="auto"></video>
@@ -23960,23 +24222,30 @@ window.XINYI_PHOTO_NOTES = [
 
 </script>
   <script>
-﻿(() => {
+(() => {
   "use strict";
 
   const stage = document.getElementById("birthdayStage");
   if (!stage) return;
 
-  const video = document.getElementById("stageVideo");
   const photoWrap = document.getElementById("stagePhotos");
-  const soundButton = document.getElementById("stageSound");
   const framesButton = document.getElementById("stageFrames");
   const letterButton = document.getElementById("stageLetter");
+  const fireworksButton = document.getElementById("stageFireworks");
+
+  const room = document.getElementById("fireworkRoom");
+  const roomVideo = document.getElementById("fireworkRoomVideo");
+  const roomClose = document.getElementById("fireworkRoomClose");
+  const roomSound = document.getElementById("fireworkRoomSound");
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
-  const count = photos.length;
-  const picks = count
-    ? [0, 18, 36, 54, Math.max(0, count - 1)]
-        .map((index) => Math.min(count - 1, index))
+  const portrait = photos
+    .map((photo, index) => ({ photo, index }))
+    .filter(({ photo }) => Number(photo.height || 0) > Number(photo.width || 0));
+  const pool = portrait.length >= 5 ? portrait.map(({ index }) => index) : photos.map((_, index) => index);
+  const picks = pool.length
+    ? [0.04, 0.26, 0.46, 0.66, 0.92]
+        .map((ratio) => pool[Math.min(pool.length - 1, Math.round((pool.length - 1) * ratio))])
         .filter((index, position, list) => list.indexOf(index) === position)
     : [];
 
@@ -24000,37 +24269,65 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   let soundOn = false;
-  const setSound = (on) => {
+  const setRoomSound = (on) => {
     soundOn = on;
-    if (!soundButton) return;
-    soundButton.classList.toggle("is-on", on);
-    soundButton.setAttribute("aria-pressed", String(on));
-    soundButton.textContent = on ? "♪ 原声中" : "♪ 开启原声";
+    if (!roomSound) return;
+    roomSound.classList.toggle("is-on", on);
+    roomSound.setAttribute("aria-pressed", String(on));
+    roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
   };
 
-  const startSound = () => {
-    if (!video) return;
-    video.muted = false;
-    video.volume = 0.66;
-    const attempt = video.play();
+  const playRoomSound = () => {
+    if (!roomVideo) return;
+    roomVideo.muted = false;
+    roomVideo.volume = 0.68;
+    const attempt = roomVideo.play();
     if (attempt?.then) {
-      attempt.then(() => setSound(true)).catch(() => {
-        video.muted = true;
-        video.play().catch(() => {});
-        setSound(false);
+      attempt.then(() => setRoomSound(true)).catch(() => {
+        roomVideo.muted = true;
+        roomVideo.play().catch(() => {});
+        setRoomSound(false);
       });
     } else {
-      setSound(!video.muted);
+      setRoomSound(!roomVideo.muted);
     }
   };
 
-  soundButton?.addEventListener("click", () => {
-    if (soundOn) {
-      if (video) video.muted = true;
-      setSound(false);
-    } else {
-      startSound();
+  const openRoom = () => {
+    if (!room) return;
+    room.hidden = false;
+    document.body.classList.add("is-locked");
+    if (roomVideo) {
+      roomVideo.muted = true;
+      roomVideo.play().catch(() => {});
     }
+    requestAnimationFrame(() => {
+      room.classList.add("is-open");
+      roomClose?.focus({ preventScroll: true });
+      playRoomSound();
+    });
+  };
+
+  const closeRoom = () => {
+    if (!room) return;
+    room.classList.remove("is-open");
+    document.body.classList.remove("is-locked");
+    if (roomVideo) roomVideo.pause();
+    room.hidden = true;
+  };
+
+  roomClose?.addEventListener("click", closeRoom);
+  roomSound?.addEventListener("click", () => {
+    if (soundOn) {
+      if (roomVideo) roomVideo.muted = true;
+      setRoomSound(false);
+    } else {
+      playRoomSound();
+    }
+  });
+  fireworksButton?.addEventListener("click", openRoom);
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && room && !room.hidden) closeRoom();
   });
 
   framesButton?.addEventListener("click", () => {
@@ -24040,15 +24337,7 @@ window.XINYI_PHOTO_NOTES = [
   letterButton?.addEventListener("click", () => {
     document.getElementById("openLetter")?.click();
   });
-
-  // Keep the native video visually muted until the visitor asks for sound.
-  if (video) {
-    video.muted = true;
-    const attempt = video.play();
-    if (attempt?.catch) attempt.catch(() => {});
-  }
 })();
-
 
 </script>
   <script>
@@ -25961,5 +26250,6 @@ window.XINYI_PHOTO_NOTES = [
   </script>
 </body>
 </html>
+
 
 
