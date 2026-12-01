@@ -16948,6 +16948,115 @@ body.is-cake-focus-open {
   mask-image: radial-gradient(ellipse 54% 64% at 50% 56%, transparent 0 60%, rgba(0, 0, 0, 0.14) 69%, #000 87%);
 }
 
+/* Put the native fireworks BEHIND the cake. The cake iframe's black
+   background is removed with screen blending, so neither layer occludes
+   the other. */
+.main-cake__native {
+  z-index: 1;
+  opacity: 0.82;
+  mix-blend-mode: normal;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+.main-cake__sparkle {
+  z-index: 2;
+  mix-blend-mode: screen;
+}
+
+.main-cake-showcase::after {
+  display: none;
+}
+
+/* Clear cake window over a clear fireworks backdrop. The video never
+   covers the cake because the cake sits in its own opaque inset frame. */
+.main-cake__native {
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  mix-blend-mode: normal;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  object-fit: cover;
+}
+
+.main-cake__sparkle {
+  z-index: 2;
+  top: 50% !important;
+  left: 50% !important;
+  width: 88% !important;
+  height: 82% !important;
+  transform: translate(-50%, -50%) !important;
+  mix-blend-mode: normal !important;
+  border-radius: 7px;
+  background: #05040a;
+  box-shadow:
+    0 0 0 1px rgba(247, 218, 174, 0.24),
+    0 0 0 6px rgba(5, 4, 10, 0.22),
+    0 20px 42px rgba(0, 0, 0, 0.5),
+    0 0 34px rgba(220, 160, 143, 0.14);
+  clip-path: inset(0 round 7px);
+}
+
+.main-cake__caption {
+  z-index: 6;
+  bottom: 5px;
+}
+
+@media (max-width: 760px) {
+  .main-cake__sparkle {
+    width: 88% !important;
+    height: 82% !important;
+  }
+
+  .main-cake__caption {
+    bottom: 2px;
+  }
+}
+
+/* Circular star-dust porthole: cake stays clear inside, fireworks clear outside. */
+.main-cake__sparkle {
+  width: 86% !important;
+  height: 86% !important;
+  border-radius: 50% !important;
+  clip-path: circle(50%) !important;
+  box-shadow:
+    0 0 0 1px rgba(247, 218, 174, 0.36),
+    0 0 0 7px rgba(5, 4, 10, 0.38),
+    0 18px 42px rgba(0, 0, 0, 0.5),
+    0 0 38px rgba(225, 170, 145, 0.15);
+}
+
+.main-cake__caption {
+  bottom: 1px;
+}
+
+/* Make the circular cake window feel intentionally framed, not clipped. */
+.main-cake__native {
+  opacity: 0.8;
+}
+
+.main-cake-showcase::after {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 86%;
+  height: 86%;
+  border: 1px solid rgba(247, 219, 174, 0.46);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px rgba(7, 5, 12, 0.36),
+    0 0 0 8px rgba(247, 219, 174, 0.1),
+    0 0 32px rgba(232, 173, 144, 0.12);
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
