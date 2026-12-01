@@ -22260,7 +22260,9 @@ window.XINYI_PHOTOS = [
       )
     : [];
 
-  const albumButton = document.getElementById("openPhotoCake");
+  const albumButton =
+    document.getElementById("openPhotoCake") ||
+    document.getElementById("openPhotoCakeRetired");
   const dialog = document.getElementById("photoWorld");
   const stageHost = document.getElementById("photoWorldStage");
   const closeButton = document.getElementById("closePhotoWorld");
@@ -22711,6 +22713,7 @@ window.XINYI_PHOTOS = [
   };
 
 })();
+
 
 </script>
   <script>
