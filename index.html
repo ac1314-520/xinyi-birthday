@@ -22022,6 +22022,35 @@ body.is-cake-focus-open {
     playMusic();
   });
 
+  // The fireworks room owns the audio session while it is open. Fade the
+  // music out, pause it explicitly, then resume it when the room closes.
+  let fireworksWasPlaying = false;
+  let fireworksPauseTimer = 0;
+
+  window.addEventListener("xinyi:fireworks-open", () => {
+    if (unavailable) return;
+    window.clearTimeout(fireworksPauseTimer);
+    fireworksWasPlaying = !audio.paused;
+    if (!fireworksWasPlaying) return;
+    fadeTo(0.02, 420);
+    fireworksPauseTimer = window.setTimeout(() => {
+      if (fireworksWasPlaying) audio.pause();
+    }, 440);
+  });
+
+  window.addEventListener("xinyi:fireworks-close", () => {
+    window.clearTimeout(fireworksPauseTimer);
+    if (!fireworksWasPlaying || unavailable) return;
+    fireworksWasPlaying = false;
+    audio.muted = false;
+    audio.play().then(() => {
+      setStatus("playing");
+      fadeTo(0.32, 1300);
+    }).catch(() => {
+      setStatus("paused");
+    });
+  });
+
   // If a visitor returns from bfcache, keep the player state accurate.
   window.addEventListener("pageshow", () => {
     if (!audio.paused) setStatus("playing");
@@ -26331,6 +26360,7 @@ window.XINYI_PHOTO_NOTES = [
     if (!room) return;
     room.hidden = false;
     document.body.classList.add("is-locked");
+    window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_FIREWORK_ROOM?.start();
     playRoomSound();
     void room.offsetWidth;
@@ -26347,6 +26377,7 @@ window.XINYI_PHOTO_NOTES = [
     if (roomVideo) roomVideo.pause();
     window.XINYI_FIREWORK_ROOM?.stop();
     room.hidden = true;
+    window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
   };
 
   const completeCeremony = ({ surprise = false } = {}) => {
