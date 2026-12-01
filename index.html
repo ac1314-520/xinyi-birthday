@@ -17559,6 +17559,195 @@ body.is-cake-focus-open {
   display: none !important;
 }
 
+/* =========================================================
+   Art-direct the pack page as a warm paper still life
+   ========================================================= */
+.pack-world__intro {
+  text-align: left !important;
+  padding-left: max(22px, 7vw) !important;
+  padding-right: max(22px, 7vw) !important;
+}
+
+.pack-world__kicker {
+  letter-spacing: 0.2em !important;
+}
+
+.pack-world__title {
+  font-size: clamp(29px, 4.5vw, 48px) !important;
+}
+
+.pack-world__title::after {
+  display: block;
+  width: 46px;
+  height: 1px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, #a96652, transparent);
+  content: "";
+}
+
+.pack-world__subtitle {
+  max-width: 340px;
+  line-height: 1.7 !important;
+}
+
+/* Large ghost numeral and paper grain. */
+.pack-world__inner::before {
+  position: absolute;
+  z-index: 0;
+  top: 3%;
+  right: -4%;
+  display: block !important;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(220px, 42vw, 430px);
+  font-style: italic;
+  line-height: 0.8;
+  content: "21";
+  opacity: 0.32;
+  pointer-events: none;
+  -webkit-text-stroke: 1px rgba(157, 93, 76, 0.2);
+}
+
+.pack-world__inner::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block !important;
+  background:
+    radial-gradient(circle at 17% 18%, rgba(203, 128, 120, 0.12) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 70%, rgba(174, 111, 95, 0.09) 0 1px, transparent 2px);
+  background-size: 29px 31px, 37px 41px;
+  content: "";
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.pack-stage::before,
+.pack-stage::after {
+  position: absolute;
+  z-index: 1;
+  top: 46%;
+  color: rgba(111, 66, 58, 0.32);
+  font-family: var(--font-sans);
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.7;
+  pointer-events: none;
+  writing-mode: vertical-rl;
+}
+
+.pack-stage::before {
+  left: max(12px, 3vw);
+  content: "THE LAST CARD · PRIVATE ARCHIVE";
+}
+
+.pack-stage::after {
+  right: max(12px, 3vw);
+  content: "81 PAGES · 2026 · XINYI";
+}
+
+/* Fanned paper sheets under the pack. */
+.birthday-pack::before,
+.birthday-pack::after {
+  position: absolute;
+  inset: 5px;
+  z-index: -2;
+  border: 1px solid rgba(143, 91, 73, 0.2);
+  border-radius: 4px;
+  background: #eed8c8;
+  box-shadow: 0 12px 28px rgba(95, 58, 45, 0.12);
+  content: "";
+  pointer-events: none;
+}
+
+.birthday-pack::before {
+  transform: rotate(4.2deg) translate(8px, 5px);
+}
+
+.birthday-pack::after {
+  z-index: -1;
+  background: #f6e6d7;
+  transform: rotate(-3.2deg) translate(-6px, 2px);
+}
+
+.birthday-pack {
+  transform: translate(-50%, -50%) rotate(-1.4deg) !important;
+}
+
+.birthday-pack.is-grabbed {
+  transform: translate(-50%, -50%) scale(0.992) rotate(0.35deg) !important;
+}
+
+.birthday-pack__petals,
+.birthday-pack__filigree {
+  display: block !important;
+}
+
+.birthday-pack__petals {
+  opacity: 0.38 !important;
+  mix-blend-mode: multiply !important;
+}
+
+.birthday-pack__filigree {
+  opacity: 0.32 !important;
+}
+
+.birthday-pack__body::after {
+  background:
+    radial-gradient(ellipse at 50% 44%, transparent 48%, rgba(118, 65, 52, 0.08) 100%) !important;
+}
+
+.birthday-pack__window {
+  box-shadow:
+    0 0 0 4px rgba(255, 251, 241, 0.42),
+    0 12px 26px rgba(111, 70, 54, 0.18) !important;
+}
+
+.birthday-pack__window-image {
+  filter: saturate(0.86) sepia(0.08) contrast(1.02) brightness(1.01) !important;
+}
+
+.birthday-pack__zh {
+  letter-spacing: 0.14em !important;
+}
+
+.birthday-pack__name {
+  letter-spacing: 0.12em;
+}
+
+/* Bottom action becomes part of the still life. */
+.pack-world__actions::before {
+  display: block;
+  width: 54px;
+  height: 1px;
+  margin: 0 auto 2px;
+  background: linear-gradient(90deg, transparent, rgba(158, 96, 78, 0.42), transparent);
+  content: "";
+}
+
+.pack-world__open {
+  min-width: 176px;
+  box-shadow: 0 8px 18px rgba(128, 70, 55, 0.18) !important;
+}
+
+@media (max-width: 720px) {
+  .pack-world__inner::before {
+    top: 7%;
+    right: -16%;
+    font-size: 260px;
+  }
+
+  .pack-stage::before,
+  .pack-stage::after {
+    display: none;
+  }
+
+  .birthday-pack {
+    transform: translate(-50%, -50%) rotate(-0.8deg) !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
