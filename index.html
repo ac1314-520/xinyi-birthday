@@ -17237,6 +17237,16 @@ body.is-cake-focus-open {
 .main-cake__halo {
   display: none !important;
 }
+.main-cake__cutout {
+  mix-blend-mode: screen !important;
+}
+
+/* A soft hole only around the cake cluster keeps fireworks off the cake
+   without drawing any visible circular boundary. */
+.main-cake__fx {
+  -webkit-mask-image: radial-gradient(ellipse 42% 50% at 50% 54%, transparent 0 58%, rgba(0, 0, 0, 0.14) 69%, #000 84%) !important;
+  mask-image: radial-gradient(ellipse 42% 50% at 50% 54%, transparent 0 58%, rgba(0, 0, 0, 0.14) 69%, #000 84%) !important;
+}
 
 </style>
 </head>
@@ -22409,8 +22419,8 @@ window.XINYI_PHOTO_NOTES = [
 
   const explode = (x, y, palette) => {
     const type = Math.random();
-    const count = type < 0.18 ? 78 : type < 0.38 ? 120 : 96;
-    const base = type < 0.18 ? 26 : rand(48, 92);
+    const count = type < 0.18 ? 82 : type < 0.38 ? 122 : 100;
+    const base = type < 0.18 ? 58 : rand(100, 165);
     const gold = pick(palettes[1]);
     const colors = palette || palettes[Math.random() < 0.45 ? 0 : 1];
 
@@ -22419,7 +22429,7 @@ window.XINYI_PHOTO_NOTES = [
     core.addColorStop(0.18, "rgba(255, 231, 176, 0.64)");
     core.addColorStop(0.58, "rgba(126, 191, 246, 0.18)");
     core.addColorStop(1, "rgba(30, 85, 145, 0)");
-    flashes.push({ x, y, r: 46, life: 1, color: core });
+    flashes.push({ x, y, r: 18, life: 1, color: core });
 
 
 
@@ -22437,15 +22447,15 @@ window.XINYI_PHOTO_NOTES = [
         vy: Math.sin(angle) * speed + (willow ? rand(14, 30) : 0),
         gravity: willow ? 54 : 28,
         drag: willow ? 0.986 : 0.974,
-        life: rand(1.3, 2.5),
-        size: rand(0.7, 1.9),
+        life: rand(1.8, 3.2),
+        size: rand(1.3, 2.9),
         color,
         spark: Math.random() < 0.25,
       });
     }
 
     if (type >= 0.18) {
-      for (let i = 0; i < 18; i += 1) {
+      for (let i = 0; i < 35; i += 1) {
         const angle = Math.random() * Math.PI * 2;
         const speed = rand(12, 40);
         particles.push({
@@ -22457,8 +22467,8 @@ window.XINYI_PHOTO_NOTES = [
           vy: Math.sin(angle) * speed,
           gravity: 16,
           drag: 0.985,
-          life: rand(0.7, 1.4),
-          size: rand(0.5, 1.1),
+          life: rand(0.9, 1.8),
+          size: rand(1.2, 2.6),
           color: "#fff4d0",
           spark: true,
         });
@@ -22547,22 +22557,6 @@ window.XINYI_PHOTO_NOTES = [
       ctx.fill();
     }
 
-    for (let i = rings.length - 1; i >= 0; i -= 1) {
-      const ring = rings[i];
-      ring.life -= 0.018;
-      if (ring.life <= 0) {
-        rings.splice(i, 1);
-        continue;
-      }
-      ring.radius += (ring.max - ring.radius) * 0.035;
-      ctx.globalAlpha = Math.max(0, ring.life) * 0.42;
-      ctx.strokeStyle = ring.color;
-      ctx.lineWidth = ring.width;
-      ctx.beginPath();
-      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
     ctx.lineCap = "round";
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const p = particles[i];
@@ -22579,7 +22573,7 @@ window.XINYI_PHOTO_NOTES = [
       p.y += p.vy * 0.016;
 
       const alpha = Math.max(0, Math.min(1, p.life / 0.8));
-      ctx.globalAlpha = alpha * 0.9;
+      ctx.globalAlpha = alpha;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = p.size;
       ctx.beginPath();
@@ -22587,11 +22581,16 @@ window.XINYI_PHOTO_NOTES = [
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
 
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
       if (p.spark) {
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * 0.9;
         ctx.fillStyle = "#fff8df";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -22611,7 +22610,7 @@ window.XINYI_PHOTO_NOTES = [
       explode(width * 0.18, height * 0.26, palettes[0]);
       explode(width * 0.82, height * 0.3, palettes[1]);
       if (Math.random() < 0.5) explode(width * 0.58, height * 0.16, palettes[2]);
-      nextBurst = now + rand(520, 780);
+      nextBurst = now + rand(900, 1300);
     }
     draw(now);
     raf = window.requestAnimationFrame(frame);
@@ -22685,6 +22684,8 @@ window.XINYI_PHOTO_NOTES = [
   if (observer) observer.observe(canvas);
   else start();
 })();
+
+
 
 
 
