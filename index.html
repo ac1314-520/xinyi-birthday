@@ -16463,6 +16463,240 @@ body.is-cake-focus-open {
   letter-spacing: 0.06em;
 }
 
+/* =========================================================
+   Compact month-cover view for the 81-frame wall
+   ========================================================= */
+.frames-viewbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 14px;
+}
+
+.frames-view-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(123, 82, 67, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 250, 241, 0.52);
+}
+
+.frames-view-button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(108, 70, 62, 0.62);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.frames-view-button.is-active {
+  background: #5e3b36;
+  color: #fff8ea;
+}
+
+.frames-months {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 24px;
+}
+
+.frames-month {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(123, 82, 67, 0.16);
+  border-radius: 3px;
+  background: #fbf2e4;
+  box-shadow: 0 12px 24px rgba(96, 63, 51, 0.11);
+  cursor: pointer;
+  text-align: left;
+}
+
+.frames-month__crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.frames-month__crop img {
+  display: block;
+}
+
+.frames-month__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 34%, rgba(50, 26, 27, 0.08) 58%, rgba(40, 20, 22, 0.8) 100%),
+    linear-gradient(90deg, rgba(37, 19, 20, 0.22), transparent 45%);
+}
+
+.frames-month__copy {
+  position: absolute;
+  right: 13px;
+  bottom: 12px;
+  left: 13px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  color: #fff8e9;
+}
+
+.frames-month__copy strong {
+  font-family: var(--font-cn);
+  font-size: clamp(15px, 1.8vw, 22px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.frames-month__copy small {
+  color: rgba(255, 246, 226, 0.7);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.frames-month__no {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  color: rgba(255, 248, 231, 0.74);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.frames-month__arrow {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(255, 247, 231, 0.32);
+  border-radius: 50%;
+  color: rgba(255, 249, 234, 0.84);
+  font-size: 11px;
+}
+
+.frames-month:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(96, 63, 51, 0.16);
+}
+
+.frames-wall-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 12px;
+}
+
+.frames-back {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(123, 82, 67, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 250, 241, 0.55);
+  color: #75483f;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.frames-wall-label {
+  margin-left: auto;
+  color: rgba(108, 70, 62, 0.56);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.frames-toolbar[hidden],
+.frames-months[hidden],
+.frames-wall-head[hidden],
+.frames-wall[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 1020px) {
+  .frames-months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .frames-viewbar {
+    align-items: stretch;
+  }
+
+  .frames-view-switch {
+    order: 0;
+  }
+
+  .frames-viewbar .frames-actions {
+    order: 1;
+    width: 100%;
+  }
+
+  .frames-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .frames-month {
+    aspect-ratio: 3 / 4;
+  }
+
+  .frames-month__copy {
+    right: 9px;
+    bottom: 9px;
+    left: 9px;
+  }
+
+  .frames-month__copy strong {
+    font-size: 14px;
+  }
+
+  .frames-month__copy small {
+    font-size: 6px;
+  }
+
+  .frames-month__no {
+    top: 8px;
+    left: 8px;
+  }
+
+  .frames-month__arrow {
+    top: 7px;
+    right: 7px;
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frames-month {
+    transition: none;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -16867,16 +17101,28 @@ body.is-cake-focus-open {
           </div>
         </div>
 
-        <div class="frames-toolbar">
-          <div class="frames-filter" id="framesFilter" role="group" aria-label="按月份筛选照片"></div>
+        <div class="frames-viewbar">
+          <div class="frames-view-switch" id="framesViewSwitch" role="group" aria-label="照片展示方式">
+            <button class="frames-view-button is-active" type="button" data-frames-view="months" aria-pressed="true">月份封面</button>
+            <button class="frames-view-button" type="button" data-frames-view="all" aria-pressed="false">全部 81 张</button>
+          </div>
           <div class="frames-actions">
             <button class="frames-button frames-button--dark" id="framesRandom" type="button">随便翻一页</button>
             <button class="frames-button" id="framesArchive" type="button">打开全部 81 页</button>
           </div>
         </div>
 
-        <div class="frames-wall" id="framesWall" aria-live="polite"></div>
-        <p class="frames-caption" id="framesCaption">点击任意一帧，放大这一天。</p>
+        <div class="frames-toolbar" id="framesToolbar" hidden>
+          <div class="frames-filter" id="framesFilter" role="group" aria-label="按月份筛选照片"></div>
+        </div>
+
+        <div class="frames-months" id="framesMonths" aria-live="polite"></div>
+        <div class="frames-wall-head" id="framesWallHead" hidden>
+          <button class="frames-back" id="framesBack" type="button">← 所有月份</button>
+          <span class="frames-wall-label" id="framesWallLabel"></span>
+        </div>
+        <div class="frames-wall" id="framesWall" aria-live="polite" hidden></div>
+        <p class="frames-caption" id="framesCaption">挑一个月份，打开那一叠照片。</p>
       </div>
     </section>
 
@@ -20883,27 +21129,69 @@ window.XINYI_PHOTOS = [
   "use strict";
 
   const wall = document.getElementById("framesWall");
+  const monthsWrap = document.getElementById("framesMonths");
+  const toolbar = document.getElementById("framesToolbar");
   const filterBar = document.getElementById("framesFilter");
+  const viewSwitch = document.getElementById("framesViewSwitch");
+  const wallHead = document.getElementById("framesWallHead");
+  const wallLabel = document.getElementById("framesWallLabel");
+  const backButton = document.getElementById("framesBack");
   const caption = document.getElementById("framesCaption");
   const randomButton = document.getElementById("framesRandom");
   const archiveButton = document.getElementById("framesArchive");
-  if (!wall || !filterBar) return;
+  if (!wall || !monthsWrap || !filterBar) return;
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
   const atlasUrl = "assets/photos/card-atlas.webp?v=81-20261209";
   if (!photos.length) {
+    monthsWrap.hidden = true;
     wall.hidden = true;
     if (caption) caption.textContent = "照片正在路上。";
     return;
   }
 
   const monthCounts = new Map();
+  const monthOrder = [];
   photos.forEach((photo) => {
+    if (!monthCounts.has(photo.month)) monthOrder.push(photo.month);
     monthCounts.set(photo.month, (monthCounts.get(photo.month) || 0) + 1);
   });
 
   let activeMonth = "all";
+  let activeView = "months";
   const filterButtons = [];
+  const viewButtons = [...document.querySelectorAll("[data-frames-view]")];
+
+  const makeCrop = (photo, alt = "") => {
+    const crop = document.createElement("span");
+    crop.className = "frame__crop";
+    const image = document.createElement("img");
+    image.src = atlasUrl;
+    image.alt = alt;
+    image.decoding = "async";
+    image.draggable = false;
+
+    const [u0, v0, u1, v1] = photo.atlas;
+    const tileWidth = u1 - u0;
+    const tileHeight = v1 - v0;
+    image.style.width = `${100 / tileWidth}%`;
+    image.style.height = `${100 / tileHeight}%`;
+    image.style.left = `${-(u0 * 100) / tileWidth}%`;
+    image.style.top = `${-(1 - v1) * 100 / tileHeight}%`;
+    crop.append(image);
+    return crop;
+  };
+
+  const updateCaption = (visible = 0) => {
+    if (!caption) return;
+    if (activeView === "months") {
+      caption.textContent = "挑一个月份，打开那一叠照片。";
+    } else if (activeMonth === "all") {
+      caption.textContent = `全部 ${photos.length} 帧 · 点击任意一帧，放大这一天。`;
+    } else {
+      caption.textContent = `${activeMonth} · ${visible} 帧 · 点击任意一帧，放大这一天。`;
+    }
+  };
 
   const setFilter = (month) => {
     activeMonth = month;
@@ -20918,11 +21206,37 @@ window.XINYI_PHOTOS = [
       tile.hidden = !show;
       if (show) visible += 1;
     });
-    if (caption) {
-      caption.textContent = month === "all"
-        ? `全部 ${photos.length} 帧 · 点击任意一帧，放大这一天。`
-        : `${month} · ${visible} 帧 · 点击任意一帧，放大这一天。`;
+    if (wallLabel) {
+      wallLabel.textContent = month === "all"
+        ? `全部照片 · ${photos.length} 帧`
+        : `${month} · ${visible} 帧`;
     }
+    updateCaption(visible);
+  };
+
+  const setView = (view, month = "all") => {
+    activeView = view;
+    viewButtons.forEach((button) => {
+      const isActive = button.dataset.framesView === view;
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    if (view === "months") {
+      monthsWrap.hidden = false;
+      wall.hidden = true;
+      toolbar.hidden = true;
+      wallHead.hidden = true;
+      activeMonth = "all";
+      updateCaption();
+      return;
+    }
+
+    monthsWrap.hidden = true;
+    wall.hidden = false;
+    toolbar.hidden = false;
+    wallHead.hidden = view !== "month";
+    setFilter(view === "all" ? "all" : month);
   };
 
   const makeFilterButton = (label, month, count) => {
@@ -20931,16 +21245,12 @@ window.XINYI_PHOTOS = [
     button.className = "frames-filter__button";
     button.dataset.month = month;
     button.innerHTML = `<span>${label}</span><b>${String(count).padStart(2, "0")}</b>`;
-    button.addEventListener("click", () => setFilter(month));
+    button.addEventListener("click", () => setView(month === "all" ? "all" : "month", month));
     filterBar.append(button);
     filterButtons.push(button);
   };
 
   makeFilterButton("全部", "all", photos.length);
-  const monthOrder = [];
-  photos.forEach((photo) => {
-    if (!monthOrder.includes(photo.month)) monthOrder.push(photo.month);
-  });
   monthOrder.forEach((month) => {
     makeFilterButton(month, month, monthCounts.get(month));
   });
@@ -20952,22 +21262,7 @@ window.XINYI_PHOTOS = [
     tile.dataset.month = photo.month;
     tile.setAttribute("aria-label", `放大 ${photo.label}`);
 
-    const crop = document.createElement("span");
-    crop.className = "frame__crop";
-    const image = document.createElement("img");
-    image.src = atlasUrl;
-    image.alt = "";
-    image.decoding = "async";
-    image.draggable = false;
-
-    const [u0, v0, u1, v1] = photo.atlas;
-    const tileWidth = u1 - u0;
-    const tileHeight = v1 - v0;
-    image.style.width = `${100 / tileWidth}%`;
-    image.style.height = `${100 / tileHeight}%`;
-    image.style.left = `${-(u0 * 100) / tileWidth}%`;
-    image.style.top = `${-(1 - v1) * 100 / tileHeight}%`;
-    crop.append(image);
+    const crop = makeCrop(photo);
 
     const foot = document.createElement("span");
     foot.className = "frame__foot";
@@ -20984,8 +21279,59 @@ window.XINYI_PHOTOS = [
     wall.append(tile);
   };
 
+  const makeMonthCard = (month, index) => {
+    const monthPhotos = photos
+      .map((photo, photoIndex) => ({ photo, photoIndex }))
+      .filter(({ photo }) => photo.month === month);
+    if (!monthPhotos.length) return;
+    const cover = monthPhotos[0];
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "frames-month";
+    card.dataset.month = month;
+    card.setAttribute("aria-label", `打开 ${month} 的照片，共 ${monthPhotos.length} 帧`);
+
+    const crop = makeCrop(cover.photo);
+    crop.classList.add("frames-month__crop");
+
+    const shade = document.createElement("span");
+    shade.className = "frames-month__shade";
+
+    const copy = document.createElement("span");
+    copy.className = "frames-month__copy";
+    const name = document.createElement("strong");
+    name.textContent = month;
+    const count = document.createElement("small");
+    count.textContent = `${String(monthPhotos.length).padStart(2, "0")} 帧`;
+    copy.append(name, count);
+
+    const no = document.createElement("span");
+    no.className = "frames-month__no";
+    no.textContent = String(index + 1).padStart(2, "0");
+
+    const arrow = document.createElement("span");
+    arrow.className = "frames-month__arrow";
+    arrow.textContent = "↗";
+
+    card.append(crop, shade, copy, no, arrow);
+    card.addEventListener("click", () => {
+      setView("month", month);
+      wallHead?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    monthsWrap.append(card);
+  };
+
   photos.forEach(makeFrame);
-  setFilter("all");
+  monthOrder.forEach(makeMonthCard);
+
+  viewButtons.forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.framesView));
+  });
+  backButton?.addEventListener("click", () => {
+    setView("months");
+    monthsWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   randomButton?.addEventListener("click", () => {
     const pool = photos
@@ -21000,6 +21346,8 @@ window.XINYI_PHOTOS = [
     const trigger = document.getElementById("openPhotoArchive");
     if (trigger) trigger.click();
   });
+
+  setView("months");
 })();
 
 </script>
