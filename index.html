@@ -20337,6 +20337,37 @@ body.is-cake-focus-open {
   opacity: 0.25 !important;
 }
 
+/* Real fireworks breathe around the cake stage, with no sound of their own. */
+.birthday-stage__fireworks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0.78;
+  mix-blend-mode: screen;
+  filter: contrast(1.04) saturate(1.08) brightness(1.02);
+  -webkit-mask-image: radial-gradient(ellipse 58% 56% at 50% 52%, transparent 0 34%, rgba(0, 0, 0, 0.08) 53%, #000 88%);
+  mask-image: radial-gradient(ellipse 58% 56% at 50% 52%, transparent 0 34%, rgba(0, 0, 0, 0.08) 53%, #000 88%);
+}
+
+.birthday-stage__head,
+.birthday-stage__photos,
+.birthday-stage__actions,
+.birthday-stage__foot {
+  z-index: 3;
+}
+
+@media (max-width: 760px) {
+  .birthday-stage__fireworks {
+    opacity: 0.7;
+    -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 56%, transparent 0 32%, rgba(0, 0, 0, 0.06) 52%, #000 88%);
+    mask-image: radial-gradient(ellipse 62% 52% at 50% 56%, transparent 0 32%, rgba(0, 0, 0, 0.06) 52%, #000 88%);
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20564,6 +20595,8 @@ body.is-cake-focus-open {
         <iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake" title="星尘蛋糕" loading="eager"></iframe>
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
+
+      <video class="birthday-stage__fireworks" id="stageFireworksVideo" src="assets/stage-fireworks.mp4?v=stage20261202" poster="assets/stage-fireworks.jpg?v=stage20261202" muted loop playsinline preload="none" aria-hidden="true"></video>
 
       <div class="birthday-stage__photos" id="stagePhotos" aria-hidden="true"></div>
 
@@ -26244,6 +26277,7 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const cakeFrame = document.getElementById("stageCake");
+  const stageFireworksVideo = document.getElementById("stageFireworksVideo");
   const photoWrap = document.getElementById("stagePhotos");
   const framesButton = document.getElementById("stageFrames");
   const letterButton = document.getElementById("stageLetter");
@@ -26321,6 +26355,7 @@ window.XINYI_PHOTO_NOTES = [
     stage.classList.add("is-lit", "is-celebrated");
     ceremony?.classList.add("is-blown");
     loadCake();
+    stageFireworksVideo?.play().catch(() => {});
   };
 
   const setRoomSound = (on) => {
@@ -26361,6 +26396,7 @@ window.XINYI_PHOTO_NOTES = [
     room.hidden = false;
     document.body.classList.add("is-locked");
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
+    stageFireworksVideo?.pause();
     window.XINYI_FIREWORK_ROOM?.start();
     playRoomSound();
     void room.offsetWidth;
@@ -26378,6 +26414,7 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_FIREWORK_ROOM?.stop();
     room.hidden = true;
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
+    stageFireworksVideo?.play().catch(() => {});
   };
 
   const completeCeremony = ({ surprise = false } = {}) => {
@@ -26441,6 +26478,7 @@ window.XINYI_PHOTO_NOTES = [
     document.getElementById("openLetter")?.click();
   });
 })();
+
 
 
 
