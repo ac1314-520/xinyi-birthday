@@ -20368,6 +20368,27 @@ body.is-cake-focus-open {
   }
 }
 
+/* Code-drawn, muted fireworks confined to the black sky around the cake. */
+.birthday-stage__fireworks {
+  display: none !important;
+}
+
+.birthday-stage__fireworks-canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Keep the code fireworks above the cake iframe but below the photos/text. */
+.birthday-stage__fireworks-canvas {
+  z-index: 2 !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20596,7 +20617,7 @@ body.is-cake-focus-open {
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
-      <video class="birthday-stage__fireworks" id="stageFireworksVideo" src="assets/stage-fireworks.mp4?v=stage20261202" poster="assets/stage-fireworks.jpg?v=stage20261202" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <canvas class="birthday-stage__fireworks-canvas" id="stageFireworksCanvas" aria-hidden="true"></canvas>
 
       <div class="birthday-stage__photos" id="stagePhotos" aria-hidden="true"></div>
 
@@ -26004,6 +26025,195 @@ window.XINYI_PHOTO_NOTES = [
 (() => {
   "use strict";
 
+  const canvas = document.getElementById("stageFireworksCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const particles = [];
+  const flashes = [];
+  const zones = [
+    { x: [0.28, 0.44], y: [0.08, 0.17] },
+    { x: [0.58, 0.74], y: [0.07, 0.16] },
+    { x: [0.02, 0.16], y: [0.3, 0.46] },
+    { x: [0.84, 0.98], y: [0.26, 0.43] },
+    { x: [0.05, 0.18], y: [0.62, 0.74] },
+    { x: [0.82, 0.95], y: [0.56, 0.7] },
+  ];
+  const palettes = [
+    ["#ffe1b4", "#ffc27d", "#fff3d8"],
+    ["#bfd7ff", "#e8efff", "#ffe6b8"],
+    ["#f3c2b4", "#ffe3c5", "#d9c2ef"],
+  ];
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let raf = 0;
+  let running = false;
+  let nextBurst = 0;
+
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const pick = (list) => list[(Math.random() * list.length) | 0];
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const explode = (cx, cy, colors) => {
+    const count = 76 + ((Math.random() * 30) | 0);
+    flashes.push({ x: cx, y: cy, life: 1 });
+    const power = rand(96, 150);
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2 + rand(-0.08, 0.08);
+      const speed = power * rand(0.4, 1.05);
+      particles.push({
+        x: cx,
+        y: cy,
+        px: cx,
+        py: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: rand(2.2, 3.4),
+        maxLife: 2.7,
+        size: rand(1.1, 1.9),
+        gravity: rand(5, 12),
+        drag: rand(0.975, 0.988),
+        color: pick(colors),
+        twinkle: rand(0, Math.PI * 2),
+      });
+    }
+  };
+
+  const burstInZone = () => {
+    const zone = pick(zones);
+    const x = rand(zone.x[0], zone.x[1]) * width;
+    const y = rand(zone.y[0], zone.y[1]) * height;
+    explode(x, y, pick(palettes));
+  };
+
+  const draw = (now) => {
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+
+    for (let i = flashes.length - 1; i >= 0; i -= 1) {
+      const flash = flashes[i];
+      flash.life -= 0.028;
+      if (flash.life <= 0) {
+        flashes.splice(i, 1);
+        continue;
+      }
+      const radius = 12 + (1 - flash.life) * 26;
+      const glow = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
+      glow.addColorStop(0, "rgba(255, 245, 220, 0.42)");
+      glow.addColorStop(0.35, "rgba(255, 216, 160, 0.16)");
+      glow.addColorStop(1, "rgba(255, 200, 140, 0)");
+      ctx.globalAlpha = flash.life * 0.62;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      p.life -= 0.016;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.px = p.x - p.vx * 0.08;
+      p.py = p.y - p.vy * 0.08;
+      p.vx *= p.drag;
+      p.vy = p.vy * p.drag + p.gravity * 0.016;
+      p.x += p.vx * 0.016;
+      p.y += p.vy * 0.016;
+
+      const life = p.life / p.maxLife;
+      const alpha = Math.pow(Math.max(0, life), 1.05) * (0.9 + 0.1 * Math.sin(now * 0.012 + p.twinkle));
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.size;
+      ctx.shadowBlur = 5;
+      ctx.shadowColor = p.color;
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      if (Math.random() < 0.22) {
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.35, p.size * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  };
+
+  const frame = (now) => {
+    if (!running) return;
+    if (now > nextBurst) {
+      burstInZone();
+      nextBurst = now + rand(1900, 3000);
+    }
+    draw(now);
+    raf = window.requestAnimationFrame(frame);
+  };
+
+  const start = () => {
+    if (running) return;
+    resize();
+    running = true;
+    nextBurst = performance.now() + 260;
+    particles.length = 0;
+    flashes.length = 0;
+    if (reduced) {
+      explode(width * 0.34, height * 0.12, palettes[0]);
+      explode(width * 0.74, height * 0.12, palettes[1]);
+      draw(performance.now());
+      return;
+    }
+    raf = window.requestAnimationFrame(frame);
+  };
+
+  const pause = () => {
+    running = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+
+  window.addEventListener("resize", () => {
+    if (running) {
+      resize();
+      if (reduced) draw(performance.now());
+    }
+  });
+
+  window.XINYI_STAGE_FIREWORKS = { start, pause };
+})();
+
+
+
+
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
   const canvas = document.getElementById("fireworkRoomCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d", { alpha: true });
@@ -26277,7 +26487,6 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const cakeFrame = document.getElementById("stageCake");
-  const stageFireworksVideo = document.getElementById("stageFireworksVideo");
   const photoWrap = document.getElementById("stagePhotos");
   const framesButton = document.getElementById("stageFrames");
   const letterButton = document.getElementById("stageLetter");
@@ -26355,7 +26564,7 @@ window.XINYI_PHOTO_NOTES = [
     stage.classList.add("is-lit", "is-celebrated");
     ceremony?.classList.add("is-blown");
     loadCake();
-    stageFireworksVideo?.play().catch(() => {});
+    window.XINYI_STAGE_FIREWORKS?.start();
   };
 
   const setRoomSound = (on) => {
@@ -26396,7 +26605,7 @@ window.XINYI_PHOTO_NOTES = [
     room.hidden = false;
     document.body.classList.add("is-locked");
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
-    stageFireworksVideo?.pause();
+    window.XINYI_STAGE_FIREWORKS?.pause();
     window.XINYI_FIREWORK_ROOM?.start();
     playRoomSound();
     void room.offsetWidth;
@@ -26414,7 +26623,7 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_FIREWORK_ROOM?.stop();
     room.hidden = true;
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
-    stageFireworksVideo?.play().catch(() => {});
+    window.XINYI_STAGE_FIREWORKS?.start();
   };
 
   const completeCeremony = ({ surprise = false } = {}) => {
@@ -28398,6 +28607,7 @@ window.XINYI_PHOTO_NOTES = [
   </script>
 </body>
 </html>
+
 
 
 
