@@ -20389,6 +20389,111 @@ body.is-cake-focus-open {
   z-index: 2 !important;
 }
 
+/* =========================================================
+   A quiet paper bridge between the night stage and the album
+   ========================================================= */
+.stage-to-paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(132px, 18vh, 210px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(230, 211, 183, 0.42), transparent 56%),
+    linear-gradient(180deg, #070710 0%, #0d0c14 18%, #1b171a 38%, #3a2e29 58%, #8b7764 76%, #c7b49c 90%, #dfd2bd 100%);
+  color: rgba(255, 240, 220, 0.64);
+}
+
+.stage-to-paper::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(255, 246, 230, 0.24) 0.5px, transparent 0.7px),
+    radial-gradient(rgba(50, 38, 28, 0.22) 0.5px, transparent 0.7px);
+  background-position: 0 0, 9px 11px;
+  background-size: 13px 17px, 19px 23px;
+  content: "";
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.stage-to-paper span,
+.stage-to-paper small {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.stage-to-paper span {
+  font-size: 7px;
+}
+
+.stage-to-paper i {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 1px;
+  height: clamp(28px, 4vh, 44px);
+  margin: 11px auto 9px;
+  background: linear-gradient(180deg, transparent, rgba(255, 239, 216, 0.54), transparent);
+}
+
+.stage-to-paper small {
+  color: rgba(60, 45, 34, 0.58);
+  font-size: 6px;
+  letter-spacing: 0.2em;
+}
+
+/* Slightly warmer, less glaring paper after the night room. */
+.frames-section {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255, 250, 238, 0.54), transparent 44%),
+    radial-gradient(ellipse at 92% 30%, rgba(196, 138, 88, 0.12), transparent 38%),
+    #dfd2bd !important;
+}
+
+.frames-section::before {
+  display: none !important;
+}
+
+.frames-section::after {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12px, rgba(45, 34, 23, 0.16) 12px 17px, transparent 17px 29px),
+    rgba(223, 210, 189, 0.9) !important;
+}
+
+@media (max-width: 760px) {
+  .stage-to-paper {
+    height: clamp(112px, 16vh, 156px);
+  }
+}
+
+/* Match the bridge's cream exactly at the seam, then let the paper grain bloom in. */
+.frames-section {
+  background:
+    linear-gradient(180deg, #dfd2bd 0 46px, rgba(223, 210, 189, 0) 154px),
+    radial-gradient(ellipse at 12% 8%, rgba(255, 250, 238, 0.34), transparent 46%),
+    radial-gradient(ellipse at 92% 30%, rgba(196, 138, 88, 0.11), transparent 38%),
+    #dfd2bd !important;
+}
+
+.stage-to-paper {
+  background: linear-gradient(180deg, #070710 0%, #0d0c14 18%, #1b171a 38%, #3a2e29 58%, #8b7764 76%, #c7b49c 90%, #dfd2bd 100%) !important;
+}
+
+.frames-section {
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Reach the paper colour before the seam, so the two sections cannot band. */
+.stage-to-paper {
+  background:
+    linear-gradient(180deg, #070710 0%, #0d0c14 18%, #1b171a 38%, #3a2e29 58%, #8b7764 74%, #c7b49c 84%, #dfd2bd 88%, #dfd2bd 100%) !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20856,6 +20961,12 @@ body.is-cake-focus-open {
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="stage-to-paper" aria-hidden="true">
+      <span>THE 81 FRAMES</span>
+      <i></i>
+      <small>继续往下</small>
     </section>
 
     <section class="frames-section" id="frames" data-theme="paper">
