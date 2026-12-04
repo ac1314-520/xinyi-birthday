@@ -20494,6 +20494,68 @@ body.is-cake-focus-open {
     linear-gradient(180deg, #070710 0%, #0d0c14 18%, #1b171a 38%, #3a2e29 58%, #8b7764 74%, #c7b49c 84%, #dfd2bd 88%, #dfd2bd 100%) !important;
 }
 
+/* =========================================================
+   Android / touch performance mode
+   ========================================================= */
+.birthday-stage__cake-lite {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  display: none;
+  width: min(96vw, 560px);
+  height: auto;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: brightness(1.12) contrast(1.05) saturate(1.05) drop-shadow(0 26px 54px rgba(0, 0, 0, 0.44));
+  animation: cake-lite-float 9s ease-in-out infinite alternate;
+}
+
+@keyframes cake-lite-float {
+  from { transform: translate(-50%, -50%) translateY(2px) scale(0.997); }
+  to { transform: translate(-50%, -50%) translateY(-6px) scale(1.006); }
+}
+
+@media (max-width: 860px), (pointer: coarse) {
+  .birthday-stage__cake {
+    display: none !important;
+  }
+
+  .birthday-stage__cake-lite {
+    display: block;
+  }
+
+  .login-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(9, 9, 15, 0.86) !important;
+  }
+
+  .gift-gate::before {
+    filter: blur(8px) saturate(0.72) brightness(0.5) !important;
+  }
+
+  .login-gate__photo {
+    filter: saturate(0.86) brightness(0.84) !important;
+  }
+
+  .stage-to-paper::before {
+    display: none !important;
+  }
+}
+
+@media (max-width: 860px), (pointer: coarse) {
+  .gift-gate::before {
+    filter: brightness(0.5) saturate(0.75) !important;
+    opacity: 0.4 !important;
+  }
+
+  .stage-letter {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20719,6 +20781,7 @@ body.is-cake-focus-open {
       <div class="birthday-stage__center">
         <div class="birthday-stage__glow" aria-hidden="true"></div>
         <iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake" title="星尘蛋糕" loading="eager"></iframe>
+        <img class="birthday-stage__cake-lite" id="stageCakeLite" src="assets/cake-cutout.png" alt="星尘蛋糕" />
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
@@ -24552,6 +24615,7 @@ window.XINYI_PHOTO_NOTES = [
   if (!ctx) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lowPower = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
   const particles = [];
   const flashes = [];
   const zones = [
@@ -24580,7 +24644,7 @@ window.XINYI_PHOTO_NOTES = [
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.15 : 2);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
@@ -24589,7 +24653,7 @@ window.XINYI_PHOTO_NOTES = [
   };
 
   const explode = (cx, cy, colors) => {
-    const count = 76 + ((Math.random() * 30) | 0);
+    const count = (lowPower ? 34 : 76) + ((Math.random() * (lowPower ? 14 : 30)) | 0);
     flashes.push({ x: cx, y: cy, life: 1 });
     const power = rand(96, 150);
     for (let i = 0; i < count; i += 1) {
@@ -24688,7 +24752,7 @@ window.XINYI_PHOTO_NOTES = [
     if (!running) return;
     if (now > nextBurst) {
       burstInZone();
-      nextBurst = now + rand(1900, 3000);
+      nextBurst = now + rand(lowPower ? 3000 : 1900, lowPower ? 4400 : 3000);
     }
     draw(now);
     raf = window.requestAnimationFrame(frame);
@@ -24730,6 +24794,7 @@ window.XINYI_PHOTO_NOTES = [
 
 
 
+
 </script>
   <script>
 (() => {
@@ -24744,6 +24809,8 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const cakeFrame = document.getElementById("stageCake");
+  const cakeLite = document.getElementById("stageCakeLite");
+  const mobileLite = window.matchMedia("(max-width: 860px), (pointer: coarse)").matches;
   const photoWrap = document.getElementById("stagePhotos");
   const framesButton = document.getElementById("stageFrames");
   const letterButton = document.getElementById("stageLetter");
@@ -24790,6 +24857,10 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const loadCake = () => {
+    if (mobileLite) {
+      if (cakeLite) cakeLite.hidden = false;
+      return;
+    }
     const source = cakeFrame?.dataset.src;
     if (!cakeFrame || !source) return;
     if (cakeFrame.src && cakeFrame.src.includes("birthday-sparkle")) return;
@@ -24845,7 +24916,7 @@ window.XINYI_PHOTO_NOTES = [
     document.body.classList.add("is-locked");
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_STAGE_FIREWORKS?.pause();
-    if (cakeFrame) cakeFrame.src = "about:blank";
+    if (!mobileLite && cakeFrame) cakeFrame.src = "about:blank";
     playRoomSound();
     void room.offsetWidth;
     requestAnimationFrame(() => {
