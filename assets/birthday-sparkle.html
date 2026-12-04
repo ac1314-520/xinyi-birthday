@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -3476,7 +3476,7 @@ function createBirthdayFireworks(gl, program, buffer) {
     const width = stage.clientWidth, height = stage.clientHeight;
     if (!width || !height) return;
     const smallScreen = width <= SETTINGS.mobileWidth || (touchPointer.matches && Math.min(width, height) <= SETTINGS.mobileWidth);
-    const ratio = Math.min(devicePixelRatio || 1, smallScreen ? 1.25 : SETTINGS.maxPixelRatio,
+    const ratio = Math.min(devicePixelRatio || 1, smallScreen ? 1.5 : SETTINGS.maxPixelRatio,
       SETTINGS.maxCanvasHeight / height, SETTINGS.maxCanvasWidth / width);
     const pixelWidth = Math.max(2, Math.round(width * ratio));
     const pixelHeight = Math.max(2, Math.round(height * ratio));
@@ -3601,3 +3601,4 @@ function createBirthdayFireworks(gl, program, buffer) {
 </script>
 </body>
 </html>
+
