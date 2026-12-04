@@ -20556,6 +20556,38 @@ body.is-cake-focus-open {
   }
 }
 
+/* Restore the full 3D cake on every device; the iframe itself is the
+   performance-tuned renderer now (1.25x on phones, 30fps, lower particle budget). */
+.birthday-stage__cake {
+  display: block !important;
+}
+
+.birthday-stage__cake-lite {
+  display: none !important;
+}
+
+@media (max-width: 860px), (pointer: coarse) {
+  .login-card {
+    backdrop-filter: blur(20px) saturate(1.05) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.05) !important;
+    background: rgba(9, 9, 15, 0.74) !important;
+  }
+
+  .gift-gate::before {
+    filter: blur(18px) saturate(0.7) brightness(0.52) !important;
+    opacity: 0.54 !important;
+  }
+
+  .login-gate__photo {
+    filter: saturate(0.82) sepia(0.08) contrast(1.02) brightness(0.8) !important;
+  }
+
+  .stage-letter {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -20780,8 +20812,7 @@ body.is-cake-focus-open {
 
       <div class="birthday-stage__center">
         <div class="birthday-stage__glow" aria-hidden="true"></div>
-        <iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake" title="星尘蛋糕" loading="eager"></iframe>
-        <img class="birthday-stage__cake-lite" id="stageCakeLite" src="assets/cake-cutout.png" alt="星尘蛋糕" />
+        <iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake&v=perf3" title="星尘蛋糕" loading="eager"></iframe>
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
@@ -24615,7 +24646,6 @@ window.XINYI_PHOTO_NOTES = [
   if (!ctx) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lowPower = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
   const particles = [];
   const flashes = [];
   const zones = [
@@ -24644,7 +24674,7 @@ window.XINYI_PHOTO_NOTES = [
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.15 : 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
@@ -24653,7 +24683,7 @@ window.XINYI_PHOTO_NOTES = [
   };
 
   const explode = (cx, cy, colors) => {
-    const count = (lowPower ? 34 : 76) + ((Math.random() * (lowPower ? 14 : 30)) | 0);
+    const count = 76 + ((Math.random() * 30) | 0);
     flashes.push({ x: cx, y: cy, life: 1 });
     const power = rand(96, 150);
     for (let i = 0; i < count; i += 1) {
@@ -24752,7 +24782,7 @@ window.XINYI_PHOTO_NOTES = [
     if (!running) return;
     if (now > nextBurst) {
       burstInZone();
-      nextBurst = now + rand(lowPower ? 3000 : 1900, lowPower ? 4400 : 3000);
+      nextBurst = now + rand(1900, 3000);
     }
     draw(now);
     raf = window.requestAnimationFrame(frame);
@@ -24795,6 +24825,7 @@ window.XINYI_PHOTO_NOTES = [
 
 
 
+
 </script>
   <script>
 (() => {
@@ -24809,8 +24840,6 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const cakeFrame = document.getElementById("stageCake");
-  const cakeLite = document.getElementById("stageCakeLite");
-  const mobileLite = window.matchMedia("(max-width: 860px), (pointer: coarse)").matches;
   const photoWrap = document.getElementById("stagePhotos");
   const framesButton = document.getElementById("stageFrames");
   const letterButton = document.getElementById("stageLetter");
@@ -24857,10 +24886,6 @@ window.XINYI_PHOTO_NOTES = [
   }
 
   const loadCake = () => {
-    if (mobileLite) {
-      if (cakeLite) cakeLite.hidden = false;
-      return;
-    }
     const source = cakeFrame?.dataset.src;
     if (!cakeFrame || !source) return;
     if (cakeFrame.src && cakeFrame.src.includes("birthday-sparkle")) return;
@@ -24916,7 +24941,7 @@ window.XINYI_PHOTO_NOTES = [
     document.body.classList.add("is-locked");
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_STAGE_FIREWORKS?.pause();
-    if (!mobileLite && cakeFrame) cakeFrame.src = "about:blank";
+    try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
     playRoomSound();
     void room.offsetWidth;
     requestAnimationFrame(() => {
@@ -24933,6 +24958,7 @@ window.XINYI_PHOTO_NOTES = [
     room.hidden = true;
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
     loadCake();
+    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
     window.XINYI_STAGE_FIREWORKS?.start();
   };
 
@@ -24994,6 +25020,7 @@ window.XINYI_PHOTO_NOTES = [
     document.getElementById("openLetter")?.click();
   });
 })();
+
 
 
 
@@ -25591,3 +25618,4 @@ window.XINYI_PHOTO_NOTES = [
   </script>
 </body>
 </html>
+

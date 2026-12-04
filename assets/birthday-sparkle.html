@@ -104,7 +104,7 @@ html[data-clean] .wish-finale,
 html[data-clean] .replay,
 html[data-clean] .closing-line,
 html[data-clean] .notice { display: none !important; }
-html[data-clean], html[data-clean] body { background: #05040a !important; overflow: hidden !important; }
+html[data-clean], html[data-clean] body, html[data-clean] .scene, html[data-clean] #gift-stage { background: transparent !important; overflow: hidden !important; }
 html[data-clean] .scene { background: #05040a; }
 html[data-clean] * { -webkit-tap-highlight-color: transparent; }
 </style>
@@ -2663,11 +2663,11 @@ function createBirthdayFireworks(gl, program, buffer) {
     headlineDust: 1.04, headlineEnd: 1.41, gather: FINALE.returnStart, gatherEnd: FINALE.returnEnd,
   });
   const SETTINGS = Object.freeze({
-    maxPixelRatio: 1.75, maxCanvasHeight: 1320, maxCanvasWidth: 2680, mobileWidth: 620,
-    desktopSparks: 132000, mobileSparks: 80000, ambient: 380,
-    desktopOpeningSparks: 49000, mobileOpeningSparks: 31000,
-    desktopCakeSparks: 211200, mobileCakeSparks: 116000,
-    bloom: .61,
+    maxPixelRatio: 1.6, maxCanvasHeight: 1320, maxCanvasWidth: 2680, mobileWidth: 620,
+    desktopSparks: 132000, mobileSparks: 62000, ambient: 380,
+    desktopOpeningSparks: 49000, mobileOpeningSparks: 23000,
+    desktopCakeSparks: 211200, mobileCakeSparks: 84000,
+    bloom: .54,
   });
 
   const canvas = document.querySelector('#gift-stage');
@@ -3201,7 +3201,7 @@ function createBirthdayFireworks(gl, program, buffer) {
   }
 
   function renderer() {
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is unavailable');
     const starRiver = createBirthdayStarRiver(gl, program, buffer);
     const fireworks = createBirthdayFireworks(gl, program, buffer);
@@ -3325,7 +3325,7 @@ function createBirthdayFireworks(gl, program, buffer) {
       }
       bind(scene);
       gl.disable(gl.BLEND);
-      gl.clearColor(.006, .012, .033, 1);
+      gl.clearColor(.006, .012, .033, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       starRiver.draw(time, idle, canvas.width, canvas.height, motion, layout.smallScreen);
       fireworks.draw(time, canvas.width, canvas.height, FINALE, motion, layout.smallScreen);
@@ -3476,7 +3476,7 @@ function createBirthdayFireworks(gl, program, buffer) {
     const width = stage.clientWidth, height = stage.clientHeight;
     if (!width || !height) return;
     const smallScreen = width <= SETTINGS.mobileWidth || (touchPointer.matches && Math.min(width, height) <= SETTINGS.mobileWidth);
-    const ratio = Math.min(devicePixelRatio || 1, SETTINGS.maxPixelRatio,
+    const ratio = Math.min(devicePixelRatio || 1, smallScreen ? 1.25 : SETTINGS.maxPixelRatio,
       SETTINGS.maxCanvasHeight / height, SETTINGS.maxCanvasWidth / width);
     const pixelWidth = Math.max(2, Math.round(width * ratio));
     const pixelHeight = Math.max(2, Math.round(height * ratio));
@@ -3575,8 +3575,11 @@ function createBirthdayFireworks(gl, program, buffer) {
   document.documentElement.dataset.clean = scene;
   let paused = false;
   let started = performance.now();
+  const lowPower = matchMedia('(pointer: coarse)').matches || innerWidth < 860;
+  let lastFrame = 0;
   const tick = (now) => {
-    if (!paused && typeof window.__giftFrame === 'function') {
+    if (!paused && (!lowPower || now - lastFrame >= 32) && typeof window.__giftFrame === 'function') {
+      lastFrame = now;
       const elapsed = Math.max(0, (now - started) / 1000);
       const time = scene === 'fireworks'
         ? 8.1 + (elapsed % 9.8)
