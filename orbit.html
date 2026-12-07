@@ -1,0 +1,441 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>星际轨道 · 代码复刻</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #eaf5ff;
+    --ice: #a9cfff;
+    --violet: #bca8ff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: #010208;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  }
+
+  #orbit {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .chrome {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(26px, env(safe-area-inset-bottom));
+    pointer-events: none;
+    color: rgba(226, 242, 255, 0.62);
+  }
+
+  .chrome__top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+
+  .chrome__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d9ebff;
+    box-shadow: 0 0 10px #b8d8ff;
+  }
+
+  .chrome__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 7px;
+    letter-spacing: 0.16em;
+  }
+
+  .chrome__foot p {
+    margin: 0;
+    line-height: 1.8;
+  }
+
+  .chrome__count {
+    color: rgba(226, 242, 255, 0.34);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 520px) {
+    .chrome { padding-left: 18px; padding-right: 18px; }
+    .chrome__foot { font-size: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chrome__dot { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="orbit" aria-label="代码生成的星际轨道粒子结构"></canvas>
+
+  <div class="chrome" aria-hidden="true">
+    <div class="chrome__top">
+      <span class="chrome__dot"></span>
+      <span>INTERSTELLAR ORBIT</span>
+      <span>·</span>
+      <span>PARTICLE STUDY 01</span>
+    </div>
+    <div class="chrome__foot">
+      <p>环形轨道与星舰结构之间的连续形变<br />ALL GEOMETRY GENERATED IN CANVAS</p>
+      <span class="chrome__count" id="count">0000 PARTICLES</span>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("orbit");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return;
+
+  const countNode = document.getElementById("count");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const TAU = Math.PI * 2;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let raf = 0;
+
+  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+  const rng = (seed) => {
+    let state = seed >>> 0;
+    return () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  };
+
+  const random = rng(20261209);
+  const rand = (a, b) => a + (b - a) * random();
+  const smoothstep = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const isMobile = coarse || window.innerWidth < 760;
+  const TOTAL = isMobile ? 4200 : 6200;
+
+  const particles = [];
+  const backgroundStars = [];
+  const links = [];
+
+  const pushParticle = (role, band, angle, radius, y, x, size, bright, phase) => {
+    const a = {
+      role,
+      band,
+      angle,
+      radius,
+      y,
+      x,
+      size,
+      bright,
+      phase,
+      ax: 0, ay: 0, az: 0,
+      bx: 0, by: 0, bz: 0,
+    };
+
+    // A · orbital rings
+    const ringRadius = radius;
+    a.ax = Math.cos(angle) * ringRadius;
+    a.az = Math.sin(angle) * ringRadius;
+    a.ay = y;
+
+    // B · long station / train
+    if (role === "hull") {
+      const u = x;
+      const hullRadius = 0.18 + 0.24 * Math.pow(Math.abs(Math.sin(u * 2.2 + 0.3)), 1.8);
+      const wobble = 1 + 0.08 * Math.sin(u * 8 + phase);
+      a.bx = u * 1.78;
+      a.bz = Math.cos(angle) * hullRadius * wobble;
+      a.by = Math.sin(angle) * hullRadius * 0.72;
+    } else if (role === "fin") {
+      const node = band;
+      const finRadius = 0.68 + 0.08 * Math.sin(node * 2.2);
+      a.bx = node * 0.54;
+      a.bz = Math.cos(angle) * finRadius;
+      a.by = Math.sin(angle) * finRadius * 0.7;
+    } else if (role === "tether") {
+      const u = x;
+      a.bx = u * 2.15;
+      a.bz = Math.cos(angle) * 0.44;
+      a.by = Math.sin(angle) * 0.3;
+    } else {
+      const u = x || (random() * 2 - 1);
+      const hullRadius = 0.18 + 0.24 * Math.pow(Math.abs(Math.sin(u * 2.2 + 0.3)), 1.8);
+      a.bx = u * 1.78;
+      a.bz = Math.cos(angle) * hullRadius;
+      a.by = Math.sin(angle) * hullRadius * 0.72;
+    }
+
+    particles.push(a);
+  };
+
+  // Core orbital rings.
+  for (let i = 0; i < TOTAL; i += 1) {
+    const r = random();
+    const band = Math.floor(random() * 7);
+    const angle = random() * TAU;
+    const phase = random() * TAU;
+
+    if (r < 0.54) {
+      // Dense concentric orbit bands.
+      const radius = 0.58 + band * 0.115 + rand(-0.015, 0.015);
+      const y = rand(-0.025, 0.025) + Math.sin(angle * 3 + phase) * 0.018;
+      pushParticle("orbit", band, angle, radius, y, 0, rand(0.7, 1.5), random() < 0.08, phase);
+    } else if (r < 0.76) {
+      // Station hull segments.
+      const x = rand(-1, 1);
+      const angle2 = random() * TAU;
+      pushParticle("hull", 0, angle2, 0.6 + band * 0.06, 0, x, rand(0.65, 1.45), random() < 0.06, random() * TAU);
+    } else if (r < 0.87) {
+      // Structural fins / ring nodes.
+      const node = Math.floor(random() * 5) - 2;
+      const angle2 = random() * TAU;
+      pushParticle("fin", node, angle2, 0.7, 0, 0, rand(0.6, 1.25), random() < 0.05, random() * TAU);
+    } else {
+      // Fine constellation dust and tethers.
+      const angle2 = random() * TAU;
+      const x = rand(-1, 1);
+      pushParticle("tether", Math.floor(random() * 5), angle2, rand(0.9, 1.35), rand(-0.08, 0.08), x, rand(0.5, 1.1), false, random() * TAU);
+    }
+  }
+
+  // Long constellation links between nearby orbiting sections.
+  const linkCount = isMobile ? 320 : 520;
+  for (let i = 0; i < linkCount; i += 1) {
+    links.push([Math.floor(random() * particles.length), Math.floor(random() * particles.length)]);
+  }
+
+  // Background star field.
+  const starCount = isMobile ? 170 : 260;
+  for (let i = 0; i < starCount; i += 1) {
+    backgroundStars.push({
+      x: random(),
+      y: random(),
+      r: rand(0.3, 1.15),
+      alpha: rand(0.12, 0.6),
+      phase: random() * TAU,
+    });
+  }
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.8);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const project = (x, y, z, yaw, pitch, scale, cx, cy) => {
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch);
+    const sinX = Math.sin(pitch);
+
+    const rx = x * cosY - z * sinY;
+    const rz = x * sinY + z * cosY;
+    const ry = y * cosX - rz * sinX;
+    const rz2 = y * sinX + rz * cosX;
+
+    const focal = 2.35;
+    const depth = focal / (focal + rz2 * 0.48);
+    return {
+      x: cx + rx * scale * depth,
+      y: cy + ry * scale * depth,
+      z: rz2,
+      depth,
+    };
+  };
+
+  const draw = (now) => {
+    const t = now * 0.001;
+    const cycle = 18;
+    const phase = (t % cycle) / cycle;
+    const toStation = smoothstep(0.22, 0.34, phase) * (1 - smoothstep(0.56, 0.68, phase));
+    const spin = t * 0.09;
+    const yaw = 0.92 - toStation * 0.58 + Math.sin(t * 0.11) * 0.22 + (pointer.x - 0.5) * 0.28;
+    const pitch = 0.22 + Math.sin(t * 0.075) * 0.12 + (pointer.y - 0.5) * 0.1;
+    const scale = Math.min(width, height) * (width < 520 ? 0.58 : 0.5);
+    const cx = width * 0.5;
+    const cy = height * 0.51;
+
+    // Deep-space wash.
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#010208";
+    ctx.fillRect(0, 0, width, height);
+
+    const haze = ctx.createRadialGradient(cx, cy * 0.88, 0, cx, cy * 0.88, Math.max(width, height) * 0.72);
+    haze.addColorStop(0, "rgba(26, 45, 86, 0.28)");
+    haze.addColorStop(0.42, "rgba(13, 24, 48, 0.12)");
+    haze.addColorStop(1, "rgba(1, 2, 8, 0)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.globalCompositeOperation = "lighter";
+
+    // Background stars.
+    for (const star of backgroundStars) {
+      const twinkle = 0.55 + 0.45 * Math.sin(t * 0.9 + star.phase);
+      ctx.globalAlpha = star.alpha * twinkle;
+      ctx.fillStyle = "#dcecff";
+      ctx.beginPath();
+      ctx.arc(star.x * width, star.y * height, star.r, 0, TAU);
+      ctx.fill();
+    }
+
+    // Project all points once.
+    const projected = new Array(particles.length);
+    for (let i = 0; i < particles.length; i += 1) {
+      const p = particles[i];
+      const radiusPulse = p.role === "orbit" ? 0.035 * Math.sin(t * 0.5 + p.phase) : 0;
+      const ax = p.ax * (1 + radiusPulse) * Math.cos(spin + p.band * 0.03) - p.az * Math.sin(spin + p.band * 0.03);
+      const az = p.ax * Math.sin(spin + p.band * 0.03) + p.az * Math.cos(spin + p.band * 0.03);
+      const bx = p.bx * Math.cos(spin * 0.35) - p.bz * Math.sin(spin * 0.35);
+      const bz = p.bx * Math.sin(spin * 0.35) + p.bz * Math.cos(spin * 0.35);
+      const x = ax + (bx - ax) * toStation;
+      const y = p.ay + (p.by - p.ay) * toStation;
+      const z = az + (bz - az) * toStation;
+      projected[i] = project(x, y, z, yaw, pitch, scale, cx, cy);
+    }
+
+    // Thin constellation lines.
+    ctx.lineWidth = 0.65;
+    for (let i = 0; i < links.length; i += 1) {
+      const pair = links[i];
+      const a = projected[pair[0]];
+      const b = projected[pair[1]];
+      if (!a || !b) continue;
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const dist = dx * dx + dy * dy;
+      if (dist > (isMobile ? 13000 : 19000)) continue;
+      const alpha = (1 - dist / (isMobile ? 13000 : 19000)) * 0.18;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = i % 4 === 0 ? "#b8a6ff" : "#9cc8ff";
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    // Particles.
+    for (let i = 0; i < particles.length; i += 1) {
+      const p = particles[i];
+      const q = projected[i];
+      if (!q) continue;
+      const depthAlpha = Math.max(0.2, Math.min(1, 0.62 + q.depth * 0.45));
+      const alpha = depthAlpha * (0.68 + 0.32 * Math.abs(Math.sin(t * 0.75 + p.phase)));
+      const size = p.size * q.depth * (isMobile ? 1.35 : 1.4);
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.bright ? "#ffffff" : p.role === "fin" ? "#c7b6ff" : p.role === "tether" ? "#a9d7ff" : "#dcecff";
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, size * 0.72, 0, TAU);
+      ctx.fill();
+
+      if (p.bright) {
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = "#d9ecff";
+        ctx.lineWidth = 0.62;
+        ctx.beginPath();
+        ctx.moveTo(q.x - size * 3.4, q.y);
+        ctx.lineTo(q.x + size * 3.4, q.y);
+        ctx.moveTo(q.x, q.y - size * 3.4);
+        ctx.lineTo(q.x, q.y + size * 3.4);
+        ctx.stroke();
+      }
+
+      // A short luminous tail on the station sections.
+      if (toStation > 0.35 && p.role === "hull" && p.bright) {
+        ctx.globalAlpha = alpha * 0.35;
+        ctx.strokeStyle = "#a8d3ff";
+        ctx.lineWidth = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y);
+        ctx.lineTo(q.x - 8 * (p.bx > 0 ? 1 : -1), q.y + 1.2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    if (countNode) countNode.textContent = `${TOTAL.toLocaleString("en-US")} PARTICLES`;
+  };
+
+  const frame = (now) => {
+    draw(now);
+    raf = requestAnimationFrame(frame);
+  };
+
+  const onPointer = (event) => {
+    pointer.tx = event.clientX / window.innerWidth;
+    pointer.ty = event.clientY / window.innerHeight;
+  };
+
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("resize", () => {
+    resize();
+    if (reduced) draw(performance.now());
+  }, { passive: true });
+
+  resize();
+
+  if (reduced) {
+    draw(performance.now());
+  } else {
+    pointer.x = 0.5;
+    pointer.y = 0.5;
+    const animate = (now) => {
+      pointer.x += (pointer.tx - pointer.x) * 0.035;
+      pointer.y += (pointer.ty - pointer.y) * 0.035;
+      draw(now);
+      raf = requestAnimationFrame(animate);
+    };
+    raf = requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("pagehide", () => cancelAnimationFrame(raf));
+})();
+</script>
+</body>
+</html>
+
+
+
+
