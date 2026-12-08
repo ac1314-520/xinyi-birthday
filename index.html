@@ -20951,6 +20951,152 @@ body.is-rose-open {
 }
 
 
+/* A clearer invitation to the hidden rose. */
+.letter-heart {
+  width: clamp(92px, 11vw, 132px);
+  height: clamp(76px, 9vw, 108px);
+  color: rgba(150, 87, 99, 0.42);
+  overflow: visible;
+}
+
+.letter-heart::before {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(150, 87, 99, 0.22);
+  border-radius: 50%;
+  content: "";
+  animation: letter-heart-breathe 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.letter-heart__hint {
+  position: absolute;
+  right: calc(100% - 4px);
+  bottom: 18px;
+  width: max-content;
+  color: rgba(150, 87, 99, 0.5);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: color 0.35s var(--ease-soft);
+}
+
+.letter-heart__shape {
+  position: relative;
+  z-index: 1;
+  display: block;
+  transform: rotate(-4deg);
+  animation: letter-heart-beat 3.8s ease-in-out infinite;
+}
+
+.letter-heart:hover {
+  color: rgba(150, 87, 99, 0.68);
+}
+
+.letter-heart:hover .letter-heart__hint {
+  color: rgba(150, 87, 99, 0.78);
+}
+
+@keyframes letter-heart-breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.42; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+
+@keyframes letter-heart-beat {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.06); }
+}
+
+@media (max-width: 760px) {
+  .letter-heart {
+    right: 2px;
+    bottom: 18px;
+    width: 92px;
+    height: 68px;
+    font-size: 40px;
+  }
+
+  .letter-heart::before {
+    right: 7px;
+    bottom: 2px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .letter-heart__hint {
+    right: calc(100% - 2px);
+    bottom: 14px;
+    font-size: 7px;
+  }
+}
+
+/* Keep the iframe viewport stable while mobile browser chrome moves. */
+.rose-easter {
+  height: 100vh !important;
+  max-height: 100vh !important;
+}
+
+.rose-easter__stage {
+  height: 100vh !important;
+  overscroll-behavior: none;
+  isolation: isolate;
+}
+
+.rose-easter__stage iframe {
+  background: #020914;
+  backface-visibility: hidden;
+}
+
+/* A blurred control on top of a full-screen WebGL canvas is a common
+   source of Android compositor flicker. Keep this surface opaque. */
+.rose-easter__close {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(8, 12, 22, 0.78);
+}
+
+@supports (height: 100svh) {
+  .rose-easter,
+  .rose-easter__stage {
+    height: 100svh !important;
+    max-height: 100svh !important;
+  }
+}
+
+/* Make the invitation legible at a glance, not just a faint symbol. */
+.letter-heart {
+  color: rgba(150, 87, 99, 0.55);
+}
+
+.letter-heart__hint {
+  z-index: 2;
+  padding: 5px 8px;
+  color: rgba(127, 70, 81, 0.78);
+  background: rgba(255, 249, 238, 0.66);
+  border: 1px solid rgba(150, 87, 99, 0.2);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(106, 68, 54, 0.07);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.letter-heart__hint::before {
+  color: rgba(172, 125, 67, 0.9);
+  content: "✦ ";
+}
+
+@media (max-width: 760px) {
+  .letter-heart__hint {
+    padding: 4px 7px;
+    font-size: 7px;
+  }
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21371,8 +21517,9 @@ body.is-rose-open {
         <p>2005 — 2026 <span>✦</span> 故事还长，慢慢来。</p>
       </footer>
 
-      <button class="letter-heart" id="letterHeart" type="button" aria-label="双击打开一朵玫瑰花" title="双击试试">
-        <span aria-hidden="true">♡</span>
+      <button class="letter-heart" id="letterHeart" type="button" aria-label="双击打开一朵玫瑰花" title="双击有花">
+        <small class="letter-heart__hint">双击有花</small>
+        <span class="letter-heart__shape" aria-hidden="true">♡</span>
       </button>
     </section>
   </main>
@@ -21598,7 +21745,7 @@ body.is-rose-open {
     <div class="rose-easter__stage">
       <iframe
         id="roseEasterFrame"
-        data-src="assets/rose-easter-egg.html?v=rose20261208"
+        data-src="assets/rose-easter-egg.html?v=rose20261208b"
         title="星尘花语"
         loading="lazy"
       ></iframe>
@@ -25986,6 +26133,7 @@ window.XINYI_PHOTOS = [
 </script>
 </body>
 </html>
+
 
 
 
