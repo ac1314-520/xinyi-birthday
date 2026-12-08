@@ -26211,38 +26211,40 @@ window.XINYI_PHOTOS = [
       audio.setAttribute("src", audioSource);
       audio.load();
     }
-    if (room.hidden) {
-      video.currentTime = 0;
-      audio.currentTime = 0;
-    }
-    room.hidden = false;
-    video.muted = true;
-    video.volume = 0;
-    video.play().catch(() => {});
+    audio.currentTime = 0;
     startAudio();
+
+    // Wait for the existing room-opening code to finish, then start the
+    // muted film on the visible layer. This keeps the close bar and
+    // transition intact instead of creating an early duplicate layer.
+    let attempts = 0;
+    const syncStart = () => {
+      attempts += 1;
+      if (room.hidden && attempts < 50) {
+        window.setTimeout(syncStart, 50);
+        return;
+      }
+      const offset = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      try { if (video.readyState > 0) video.currentTime = offset; } catch {}
+      video.muted = true;
+      video.volume = 0;
+      video.play().catch(() => {});
+    };
+    syncStart();
   };
 
-  // First candle click just prepares the original film. The second click
-  // starts it inside the same user gesture.
-  let taps = 0;
-  let lastTouch = 0;
-  const tap = () => {
-    taps += 1;
-    if (taps === 1) {
+  // First candle click only prepares the original film. The second click
+  // starts the audio gesture; the film starts once the room is visible.
+  let clicks = 0;
+  action?.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks === 1) {
       ensureVideo();
       video.preload = "auto";
       nativeLoad();
       return;
     }
-    if (taps === 2) begin();
-  };
-  action?.addEventListener("touchend", () => {
-    lastTouch = performance.now();
-    tap();
-  }, { capture: true, passive: true });
-  action?.addEventListener("click", () => {
-    if (performance.now() - lastTouch < 800) return;
-    tap();
+    if (clicks === 2) begin();
   }, { capture: true });
 
   standaloneFireworks?.addEventListener("click", () => {
