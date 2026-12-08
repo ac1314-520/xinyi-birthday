@@ -26139,8 +26139,11 @@ window.XINYI_PHOTO_NOTES = [
   .rose-easter-loading {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
     background: #07060c;
     color: rgba(246, 228, 205, .62);
     font: 12px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
@@ -26148,6 +26151,16 @@ window.XINYI_PHOTO_NOTES = [
     transition: opacity .4s ease;
   }
   .rose-easter-loading.is-hidden { opacity: 0; pointer-events: none; }
+  .rose-easter-loading::after {
+    content: "";
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 228, 205, .18);
+    border-top-color: rgba(246, 228, 205, .75);
+    animation: rose-load-spin .9s linear infinite;
+  }
+  @keyframes rose-load-spin { to { transform: rotate(360deg); } }
   body.is-rose-open { overflow: hidden; }
 </style>
 <dialog class="rose-easter-dialog" id="roseEasterDialog" aria-label="星烬白蔷">
@@ -26169,12 +26182,38 @@ window.XINYI_PHOTO_NOTES = [
 
   const bgMusic = document.getElementById("bgMusic");
   const roomVideo = document.getElementById("fireworkRoomVideo");
-  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@31140683626a1b57a4eb78c69a811b4d1f61f1e1/assets/rose-easter-egg.html.gz?v=rosefull20261208";
+  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@f6bec90e8bf93f330f9bb83a0893b034f951016b/assets/rose-easter-egg.html.gz?v=roseload20261208";
   let lastTap = 0;
   let loaded = false;
   let objectUrl = null;
   let musicWasPlaying = false;
   let roomWasPlaying = false;
+  let roseBufferPromise = null;
+
+  const loadRoseBuffer = () => {
+    if (!roseBufferPromise) {
+      roseBufferPromise = fetch(ROSE_CDN, { cache: "force-cache" })
+        .then((response) => {
+          if (!response.ok) throw new Error("rose cdn " + response.status);
+          return response.arrayBuffer();
+        })
+        .catch((error) => {
+          roseBufferPromise = null;
+          throw error;
+        });
+    }
+    return roseBufferPromise;
+  };
+
+  // Only fetch bytes when the heart approaches the viewport; do not build
+  // or execute the WebGL scene until it is actually double-clicked.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadRoseBuffer().catch(() => {});
+    }, { rootMargin: "700px 0px" }).observe(heart);
+  }
+  document.getElementById("envelopeButton")?.addEventListener("pointerdown", () => loadRoseBuffer().catch(() => {}), { passive: true });
+  document.getElementById("openLetter")?.addEventListener("pointerdown", () => loadRoseBuffer().catch(() => {}), { passive: true });
 
   const open = () => {
     if (dialog.open) return;
@@ -26194,11 +26233,7 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_STAGE_FIREWORKS?.pause();
     window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
 
-    fetch(ROSE_CDN, { cache: "force-cache" })
-      .then((response) => {
-        if (!response.ok) throw new Error("rose cdn " + response.status);
-        return response.arrayBuffer();
-      })
+    loadRoseBuffer()
       .then(async (buffer) => {
         const bytes = new Uint8Array(buffer);
         if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
@@ -26215,7 +26250,16 @@ window.XINYI_PHOTO_NOTES = [
         frame.src = objectUrl;
       })
       .catch(() => {
-        frame.src = frame.dataset.src;
+        fetch("https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@f6bec90e8bf93f330f9bb83a0893b034f951016b/assets/rose-easter-egg.html?v=roseload20261208", { cache: "force-cache" })
+          .then((response) => response.text())
+          .then((html) => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+            frame.src = objectUrl;
+          })
+          .catch(() => {
+            frame.src = frame.dataset.src;
+          });
       });
   };
 
