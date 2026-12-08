@@ -21318,7 +21318,7 @@ body.is-rose-open {
 
       <div class="birthday-stage__center">
         <div class="birthday-stage__glow" aria-hidden="true"></div>
-        <div class="cake-slot" id="cakeSlot" aria-hidden="true"></div>
+        <div class="cake-slot" id="cakeSlot"><iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake&v=cake20261208" title="星尘蛋糕" loading="eager"></iframe></div>
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
@@ -21597,7 +21597,7 @@ body.is-rose-open {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <div class="firework-slot" id="fireworkSlot" aria-hidden="true"></div>
+    <div class="firework-slot" id="fireworkSlot"><video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-2026.mp4?v=20261208" playsinline muted loop preload="metadata" style="opacity:1"></video></div>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
       <span>THE FIREWORK ROOM · FOR XINYI</span>
@@ -21742,7 +21742,7 @@ body.is-rose-open {
     <div class="rose-easter__stage">
       <iframe
         id="roseEasterFrame"
-        data-src="assets/rose-easter-egg.html?v=rose20261208b"
+        data-src="assets/rose-easter-egg.html?v=rose20261208c"
         title="星尘花语"
         loading="lazy"
       ></iframe>
@@ -24844,6 +24844,7 @@ window.XINYI_PHOTOS = [
     image.src = atlasUrl;
     image.alt = alt;
     image.decoding = "async";
+    image.loading = "lazy";
     image.draggable = false;
 
     const [u0, v0, u1, v1] = photo.atlas;
@@ -24911,6 +24912,7 @@ window.XINYI_PHOTOS = [
     wall.hidden = false;
     toolbar.hidden = false;
     wallHead.hidden = view !== "month";
+    buildFrames();
     setFilter(view === "all" ? "all" : month);
   };
 
@@ -24997,7 +24999,12 @@ window.XINYI_PHOTOS = [
     monthsWrap.append(card);
   };
 
-  photos.forEach(makeFrame);
+  let framesBuilt = false;
+  const buildFrames = () => {
+    if (framesBuilt) return;
+    framesBuilt = true;
+    photos.forEach(makeFrame);
+  };
   monthOrder.forEach(makeMonthCard);
 
   viewButtons.forEach((button) => {
@@ -25727,12 +25734,8 @@ window.XINYI_PHOTOS = [
   .cake-slot {
     position: absolute;
     z-index: 0;
-    top: 50%;
-    left: 50%;
-    width: min(92vw, 580px);
-    height: min(58vh, 560px);
+    inset: 0;
     pointer-events: none;
-    transform: translate(-50%, -50%);
   }
 
   .firework-slot {
@@ -25742,6 +25745,7 @@ window.XINYI_PHOTOS = [
     pointer-events: none;
   }
 
+  .stage-cake-loader,
   .birthday-stage__cake-caption {
     display: none !important;
   }
@@ -25760,8 +25764,14 @@ window.XINYI_PHOTOS = [
   const fireworksButton = document.getElementById("stageFireworks");
   const room = document.getElementById("fireworkRoom");
   const roomClose = document.getElementById("fireworkRoomClose");
+  const cake = document.getElementById("stageCake");
+  const roomVideo = document.getElementById("fireworkRoomVideo");
 
-  // Keep the five floating photos, without any cake logic.
+  const loadCake = () => {
+    if (cake && !cake.getAttribute("src")) cake.src = cake.dataset.src;
+  };
+
+  // Keep the five floating photos.
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
   const portrait = photos
     .map((photo, index) => ({ photo, index }))
@@ -25805,10 +25815,13 @@ window.XINYI_PHOTOS = [
       if (title) title.textContent = "现在，许一个愿";
       if (lede) lede.textContent = "把想说的话留在心里，然后吹灭它。";
       if (action) action.textContent = "吹灭蜡烛";
+      loadCake();
       return;
     }
     stage.classList.add("is-celebrated");
     ceremony?.classList.add("is-blown");
+    loadCake();
+    window.setTimeout(openRoom, 520);
   });
 
   const openRoom = () => {
@@ -25819,9 +25832,12 @@ window.XINYI_PHOTOS = [
       room.classList.add("is-open");
       roomClose?.focus({ preventScroll: true });
     });
+    try { roomVideo.currentTime = 0; } catch {}
+    roomVideo?.play().catch(() => {});
   };
   const closeRoom = () => {
     if (!room) return;
+    roomVideo?.pause();
     room.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     room.hidden = true;
