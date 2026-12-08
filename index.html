@@ -26259,6 +26259,25 @@ window.XINYI_PHOTO_NOTES = [
   });
 })();
 </script>
+<script>
+(() => {
+  const cake = document.getElementById("stageCake");
+  if (!cake) return;
+  let started = false;
+  const startCake = () => {
+    if (started) return;
+    started = true;
+    if (!cake.getAttribute("src")) cake.src = cake.dataset.src;
+  };
+  // Start as soon as the page is unlocked, well before the candle is blown.
+  if (document.body.classList.contains("is-unlocked")) startCake();
+  new MutationObserver(startCake).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+  window.setTimeout(startCake, 2200);
+})();
+</script>
 </body>
 </html>
 
