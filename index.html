@@ -26133,8 +26133,8 @@ window.XINYI_PHOTOS = [
 </script>
 
 <style id="xinyi-video-fix">
-  /* iOS WebKit can stop painting a video when it sits in an opacity/filter/
-     transform composited layer. Keep the original film fully opaque. */
+  /* Keep the original film opaque and out of WebKit's filtered/transformed
+     video compositor path. */
   .firework-room__video,
   .firework-room.is-open .firework-room__video {
     opacity: 1 !important;
@@ -26143,67 +26143,165 @@ window.XINYI_PHOTOS = [
     transform: none !important;
     transition: none !important;
   }
+
+  .firework-room__sound {
+    -webkit-tap-highlight-color: transparent;
+  }
 </style>
 <script>
 (() => {
   const room = document.getElementById("fireworkRoom");
   const video = document.getElementById("fireworkRoomVideo");
   const action = document.getElementById("ceremonyAction");
+  const closeButton = document.getElementById("fireworkRoomClose");
+  const oldSound = document.getElementById("fireworkRoomSound");
+  const standaloneFireworks = document.getElementById("stageFireworks");
   if (!room || !video) return;
 
-  // Force inline playback in WeChat/X5 instead of a separate native layer.
+  // The original 900x1600 film stays silent. Its own AAC track is played by
+  // a separate audio element, so iOS/WeChat never has to autoplay a video
+  // with sound (the exact case that leaves a frozen first frame).
+  const videoSource = video.getAttribute("src");
+  const audioSource = "assets/fireworks-sound.m4a?v=fireworkssound20261208";
+  const audio = document.createElement("audio");
+  audio.src = audioSource;
+  audio.preload = "auto";
+  audio.loop = true;
+  audio.volume = 0.68;
+  audio.setAttribute("playsinline", "true");
+  audio.style.display = "none";
+  room.append(audio);
+
+  const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+  mutedDescriptor.set.call(video, true);
+  Object.defineProperty(video, "muted", {
+    configurable: true,
+    get() { return true; },
+    set() { mutedDescriptor.set.call(video, true); }
+  });
+  video.volume = 0;
+
   video.setAttribute("webkit-playsinline", "true");
   video.setAttribute("x5-playsinline", "true");
   video.setAttribute("x5-video-player-type", "h5");
   video.setAttribute("x5-video-player-fullscreen", "false");
-
-  // Preload the untouched 900x1600 original.
   video.preload = "auto";
   const nativeLoad = video.load.bind(video);
   video.load = () => {};
   nativeLoad();
 
-  const startVideo = () => {
-    video.muted = false;
-    video.volume = 0.68;
-    video.play().catch(() => {
-      video.muted = true;
-      video.volume = 0;
-      video.play().then(() => {
-        video.muted = false;
-        video.volume = 0.68;
-      }).catch(() => {});
-    });
+  const soundButton = oldSound ? oldSound.cloneNode(true) : null;
+  if (oldSound && soundButton) oldSound.replaceWith(soundButton);
+
+  const setSoundUI = (on) => {
+    if (!soundButton) return;
+    soundButton.classList.toggle("is-on", on);
+    soundButton.setAttribute("aria-pressed", String(on));
+    soundButton.textContent = on ? "♪ 原声中" : "♪ 开启原声";
+  };
+  setSoundUI(false);
+
+  const startAudio = () => {
+    if (!audio.paused && !audio.muted) {
+      setSoundUI(true);
+      return;
+    }
+    audio.muted = false;
+    audio.volume = 0.68;
+    if (audio.paused) audio.currentTime = 0;
+    audio.play().then(() => setSoundUI(true)).catch(() => setSoundUI(false));
   };
 
-  let clicks = 0;
-  action?.addEventListener("click", () => {
-    clicks += 1;
-    if (clicks < 2) return;
-    // The video must be display:block before play on iOS, otherwise the
-    // first frame can stay frozen even though playback started.
+  const startVideo = () => {
+    video.muted = true;
+    video.volume = 0;
+    const attempt = video.play();
+    attempt?.catch?.(() => {});
+  };
+
+  const begin = () => {
+    if (!video.hasAttribute("src") && videoSource) {
+      video.setAttribute("src", videoSource);
+      nativeLoad();
+    }
+    if (!audio.hasAttribute("src")) {
+      audio.setAttribute("src", audioSource);
+      audio.load();
+    }
+    if (room.hidden) {
+      video.currentTime = 0;
+      audio.currentTime = 0;
+    }
     room.hidden = false;
     startVideo();
-  }, true);
+    startAudio();
+  };
 
-  // WeChat iOS needs its bridge to unlock inline video. Prime the element
-  // silently once, then pause it at the first frame until the candle action.
-  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
-  const primeForWeChat = () => {
-    if (!isWeChat || !window.WeixinJSBridge) return;
-    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
-    video.muted = true;
-    const attempt = video.play();
-    attempt?.then?.(() => {
+  // Mouse/keyboard path.
+  let taps = 0;
+  let lastTouch = 0;
+  const countTap = () => {
+    taps += 1;
+    if (taps >= 2) begin();
+  };
+  action?.addEventListener("touchend", () => {
+    lastTouch = performance.now();
+    countTap();
+  }, { capture: true, passive: true });
+  action?.addEventListener("click", () => {
+    if (performance.now() - lastTouch < 800) return;
+    countTap();
+  }, { capture: true });
+
+  // The direct "再放一场烟花" button is already a user gesture.
+  standaloneFireworks?.addEventListener("click", begin, { capture: true });
+
+  soundButton?.addEventListener("click", () => {
+    if (audio.muted) {
+      startAudio();
+    } else {
+      audio.muted = true;
+      setSoundUI(false);
+    }
+  });
+
+  closeButton?.addEventListener("click", () => {
+    audio.pause();
+    audio.currentTime = 0;
+    setSoundUI(false);
+  }, { capture: true });
+
+  let releaseTimer = 0;
+  const releaseMedia = () => {
+    window.clearTimeout(releaseTimer);
+    releaseTimer = window.setTimeout(() => {
       if (!room.hidden) return;
       video.pause();
-      video.currentTime = 0;
-      video.muted = false;
-    }).catch?.(() => {});
+      video.removeAttribute("src");
+      nativeLoad();
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeAttribute("src");
+      audio.load();
+      setSoundUI(false);
+    }, 450);
   };
-  if (isWeChat) {
-    if (window.WeixinJSBridge) primeForWeChat();
-    else document.addEventListener("WeixinJSBridgeReady", primeForWeChat, { once: true });
+
+  new MutationObserver(() => {
+    if (room.hidden) {
+      audio.pause();
+      audio.currentTime = 0;
+      setSoundUI(false);
+      releaseMedia();
+    }
+  }).observe(room, { attributes: true, attributeFilter: ["hidden"] });
+
+  if (window.WeixinJSBridge) {
+    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
+  } else {
+    document.addEventListener("WeixinJSBridgeReady", () => {
+      window.WeixinJSBridge?.invoke("getNetworkType", {}, () => {});
+    }, { once: true });
   }
 })();
 </script>
