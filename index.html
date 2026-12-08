@@ -26131,6 +26131,164 @@ window.XINYI_PHOTOS = [
 })();
 
 </script>
+<style id="xinyi-fireworks-media">
+  .firework-room__video,
+  .firework-room.is-open .firework-room__video {
+    opacity: 1 !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+</style>
+<script>
+(() => {
+  const room = document.getElementById("fireworkRoom");
+  const video = document.getElementById("fireworkRoomVideo");
+  const action = document.getElementById("ceremonyAction");
+  const closeButton = document.getElementById("fireworkRoomClose");
+  const oldSound = document.getElementById("fireworkRoomSound");
+  const standaloneFireworks = document.getElementById("stageFireworks");
+  if (!room || !video) return;
+
+  const videoSource = video.getAttribute("src");
+  const audioSource = "assets/fireworks-sound.m4a?v=fireworkssound20261208";
+  const audio = document.createElement("audio");
+  audio.src = audioSource;
+  audio.preload = "auto";
+  audio.loop = true;
+  audio.volume = 0.68;
+  audio.setAttribute("playsinline", "true");
+  audio.style.display = "none";
+  room.append(audio);
+
+  // The original film is always muted. Its own audio track is played
+  // separately below; this is what keeps iOS/WeChat from freezing the frame.
+  const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+  mutedDescriptor.set.call(video, true);
+  Object.defineProperty(video, "muted", {
+    configurable: true,
+    get() { return true; },
+    set() { mutedDescriptor.set.call(video, true); }
+  });
+  video.volume = 0;
+  video.setAttribute("webkit-playsinline", "true");
+  video.setAttribute("x5-playsinline", "true");
+  video.setAttribute("x5-video-player-type", "h5");
+  video.setAttribute("x5-video-player-fullscreen", "false");
+  video.preload = "metadata";
+
+  const nativeLoad = video.load.bind(video);
+  video.load = () => {};
+
+  const soundButton = oldSound ? oldSound.cloneNode(true) : null;
+  if (oldSound && soundButton) oldSound.replaceWith(soundButton);
+
+  const setSoundUI = (on) => {
+    if (!soundButton) return;
+    soundButton.classList.toggle("is-on", on);
+    soundButton.setAttribute("aria-pressed", String(on));
+    soundButton.textContent = on ? "♪ 原声中" : "♪ 开启原声";
+  };
+  setSoundUI(false);
+
+  const ensureVideo = () => {
+    if (!video.hasAttribute("src") && videoSource) {
+      video.setAttribute("src", videoSource);
+      nativeLoad();
+    }
+  };
+
+  const startAudio = () => {
+    audio.muted = false;
+    audio.volume = 0.68;
+    audio.play().then(() => setSoundUI(true)).catch(() => setSoundUI(false));
+  };
+
+  const begin = () => {
+    ensureVideo();
+    if (!audio.hasAttribute("src")) {
+      audio.setAttribute("src", audioSource);
+      audio.load();
+    }
+    if (room.hidden) {
+      video.currentTime = 0;
+      audio.currentTime = 0;
+    }
+    room.hidden = false;
+    video.muted = true;
+    video.volume = 0;
+    video.play().catch(() => {});
+    startAudio();
+  };
+
+  // First candle click just prepares the original film. The second click
+  // starts it inside the same user gesture.
+  let taps = 0;
+  let lastTouch = 0;
+  const tap = () => {
+    taps += 1;
+    if (taps === 1) {
+      ensureVideo();
+      video.preload = "auto";
+      nativeLoad();
+      return;
+    }
+    if (taps === 2) begin();
+  };
+  action?.addEventListener("touchend", () => {
+    lastTouch = performance.now();
+    tap();
+  }, { capture: true, passive: true });
+  action?.addEventListener("click", () => {
+    if (performance.now() - lastTouch < 800) return;
+    tap();
+  }, { capture: true });
+
+  standaloneFireworks?.addEventListener("click", () => {
+    ensureVideo();
+    video.preload = "auto";
+    nativeLoad();
+    begin();
+  }, { capture: true });
+
+  soundButton?.addEventListener("click", () => {
+    if (audio.muted) startAudio();
+    else { audio.muted = true; setSoundUI(false); }
+  });
+
+  const releaseMedia = () => {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.removeAttribute("src");
+    audio.load();
+    video.pause();
+    video.removeAttribute("src");
+    nativeLoad();
+    setSoundUI(false);
+  };
+
+  closeButton?.addEventListener("click", () => {
+    // Free the decoder before WebGL resumes underneath.
+    releaseMedia();
+  }, { capture: true });
+
+  new MutationObserver(() => {
+    if (room.hidden) {
+      audio.pause();
+      setSoundUI(false);
+    }
+  }).observe(room, { attributes: true, attributeFilter: ["hidden"] });
+
+  if (window.WeixinJSBridge) {
+    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
+  } else {
+    document.addEventListener("WeixinJSBridgeReady", () => {
+      window.WeixinJSBridge?.invoke("getNetworkType", {}, () => {});
+    }, { once: true });
+  }
+})();
+</script>
 </body>
 </html>
 
