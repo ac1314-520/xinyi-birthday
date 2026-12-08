@@ -26131,6 +26131,48 @@ window.XINYI_PHOTOS = [
 })();
 
 </script>
+
+<style id="xinyi-video-fix">
+  /* iOS video frames can freeze when a live CSS filter/transform is applied. */
+  .firework-room__video {
+    filter: none !important;
+    -webkit-filter: none !important;
+    transform: none !important;
+  }
+</style>
+<script>
+(() => {
+  const video = document.getElementById("fireworkRoomVideo");
+  const action = document.getElementById("ceremonyAction");
+  if (!video) return;
+
+  const compact = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
+  if (compact) {
+    video.src = "assets/fireworks-portrait-mobile.mp4?v=portraitmobile20261208";
+  }
+
+  video.preload = "auto";
+  const nativeLoad = video.load.bind(video);
+  video.load = () => {};
+  nativeLoad();
+
+  let clicks = 0;
+  action?.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks < 2) return;
+    video.muted = false;
+    video.volume = 0.68;
+    video.play().catch(() => {
+      video.muted = true;
+      video.volume = 0;
+      video.play().then(() => {
+        video.muted = false;
+        video.volume = 0.68;
+      }).catch(() => {});
+    });
+  }, true);
+})();
+</script>
 </body>
 </html>
 
