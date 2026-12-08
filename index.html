@@ -21505,7 +21505,7 @@ body.is-cake-focus-open {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-portrait.mp4?v=portrait20261201" poster="assets/fireworks-poster.jpg?v=portrait20261201" playsinline muted loop preload="metadata"></video>
+    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-portrait.mp4?v=fireworksautoplay20261208" poster="assets/fireworks-poster.jpg?v=fireworksautoplay20261208" playsinline muted loop preload="metadata"></video>
     <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
@@ -25261,6 +25261,24 @@ window.XINYI_PHOTO_NOTES = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   const roomClose = document.getElementById("fireworkRoomClose");
   const roomSound = document.getElementById("fireworkRoomSound");
+  const roomAudio = new Audio("assets/fireworks-audio.m4a?v=fireworksautoplay20261208");
+  roomAudio.preload = "metadata";
+  roomAudio.loop = true;
+  roomAudio.volume = 0.68;
+  roomAudio.setAttribute("playsinline", "true");
+  roomAudio.style.display = "none";
+  room?.append(roomAudio);
+
+  if (roomVideo) {
+    const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+    mutedDescriptor.set.call(roomVideo, true);
+    Object.defineProperty(roomVideo, "muted", {
+      configurable: true,
+      get() { return true; },
+      set() { mutedDescriptor.set.call(roomVideo, true); }
+    });
+    roomVideo.volume = 0;
+  }
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
   const stagePhotoOverrides = new Map([
@@ -25322,29 +25340,21 @@ window.XINYI_PHOTO_NOTES = [
     roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
   };
 
-  const playRoomSound = () => {
+  const startRoomMedia = (restart = false) => {
     if (!roomVideo) return;
-    roomVideo.muted = false;
-    roomVideo.volume = 0.04;
-    const attempt = roomVideo.play();
-    if (attempt?.then) {
-      attempt.then(() => {
-        setRoomSound(true);
-        const startedAt = performance.now();
-        const fade = (now) => {
-          const progress = Math.min(1, (now - startedAt) / 1300);
-          roomVideo.volume = 0.04 + progress * 0.64;
-          if (progress < 1) requestAnimationFrame(fade);
-        };
-        requestAnimationFrame(fade);
-      }).catch(() => {
-        roomVideo.muted = true;
-        roomVideo.play().catch(() => {});
-        setRoomSound(false);
-      });
-    } else {
-      setRoomSound(!roomVideo.muted);
+    roomVideo.muted = true;
+    roomVideo.volume = 0;
+    if (restart) {
+      try { roomVideo.currentTime = 0; } catch {}
+      try { roomAudio.currentTime = 0; } catch {}
     }
+    if (roomVideo.paused) {
+      try { roomVideo.currentTime = Math.min(roomAudio.currentTime || 0, roomVideo.duration || 0); } catch {}
+      roomVideo.play().catch(() => {});
+    }
+    roomAudio.muted = false;
+    roomAudio.volume = 0.68;
+    roomAudio.play().then(() => setRoomSound(true)).catch(() => setRoomSound(false));
   };
 
   const openRoom = () => {
@@ -25354,7 +25364,7 @@ window.XINYI_PHOTO_NOTES = [
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_STAGE_FIREWORKS?.pause();
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-    playRoomSound();
+    startRoomMedia(false);
     void room.offsetWidth;
     requestAnimationFrame(() => {
       room.classList.add("is-open");
@@ -25367,6 +25377,7 @@ window.XINYI_PHOTO_NOTES = [
     room.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     if (roomVideo) roomVideo.pause();
+    roomAudio.pause();
     room.hidden = true;
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
     loadCake();
@@ -25377,6 +25388,7 @@ window.XINYI_PHOTO_NOTES = [
   const completeCeremony = ({ surprise = false } = {}) => {
     revealStage();
     if (surprise) {
+      startRoomMedia(true);
       stage.classList.add("is-transitioning");
       stageTransition?.classList.remove("is-fading", "is-dark", "is-flash", "is-clearing", "is-active");
       stageTransition?.classList.add("is-bloom");
@@ -25401,6 +25413,8 @@ window.XINYI_PHOTO_NOTES = [
         roomVideo.preload = "auto";
         roomVideo.load();
       }
+      roomAudio.preload = "auto";
+      roomAudio.load();
       if (ceremonyTitle) ceremonyTitle.textContent = "现在，许一个愿";
       if (ceremonyLede) ceremonyLede.textContent = "把想说的话留在心里，然后吹灭它。";
       if (ceremonyAction) ceremonyAction.textContent = "吹灭蜡烛";
@@ -25412,10 +25426,11 @@ window.XINYI_PHOTO_NOTES = [
   roomClose?.addEventListener("click", closeRoom);
   roomSound?.addEventListener("click", () => {
     if (soundOn) {
-      if (roomVideo) roomVideo.muted = true;
+      roomAudio.muted = true;
       setRoomSound(false);
     } else {
-      playRoomSound();
+      roomAudio.muted = false;
+      roomAudio.play().then(() => setRoomSound(true)).catch(() => setRoomSound(false));
     }
   });
 
