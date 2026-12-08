@@ -26133,33 +26133,37 @@ window.XINYI_PHOTOS = [
 </script>
 
 <style id="xinyi-video-fix">
-  /* iOS video frames can freeze when a live CSS filter/transform is applied. */
-  .firework-room__video {
+  /* iOS WebKit can stop painting a video when it sits in an opacity/filter/
+     transform composited layer. Keep the original film fully opaque. */
+  .firework-room__video,
+  .firework-room.is-open .firework-room__video {
+    opacity: 1 !important;
     filter: none !important;
     -webkit-filter: none !important;
     transform: none !important;
+    transition: none !important;
   }
 </style>
 <script>
 (() => {
+  const room = document.getElementById("fireworkRoom");
   const video = document.getElementById("fireworkRoomVideo");
   const action = document.getElementById("ceremonyAction");
-  if (!video) return;
+  if (!room || !video) return;
 
-  const compact = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
-  if (compact) {
-    video.src = "assets/fireworks-portrait-mobile.mp4?v=portraitmobile20261208";
-  }
+  // Force inline playback in WeChat/X5 instead of a separate native layer.
+  video.setAttribute("webkit-playsinline", "true");
+  video.setAttribute("x5-playsinline", "true");
+  video.setAttribute("x5-video-player-type", "h5");
+  video.setAttribute("x5-video-player-fullscreen", "false");
 
+  // Preload the untouched 900x1600 original.
   video.preload = "auto";
   const nativeLoad = video.load.bind(video);
   video.load = () => {};
   nativeLoad();
 
-  let clicks = 0;
-  action?.addEventListener("click", () => {
-    clicks += 1;
-    if (clicks < 2) return;
+  const startVideo = () => {
     video.muted = false;
     video.volume = 0.68;
     video.play().catch(() => {
@@ -26170,7 +26174,37 @@ window.XINYI_PHOTOS = [
         video.volume = 0.68;
       }).catch(() => {});
     });
+  };
+
+  let clicks = 0;
+  action?.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks < 2) return;
+    // The video must be display:block before play on iOS, otherwise the
+    // first frame can stay frozen even though playback started.
+    room.hidden = false;
+    startVideo();
   }, true);
+
+  // WeChat iOS needs its bridge to unlock inline video. Prime the element
+  // silently once, then pause it at the first frame until the candle action.
+  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  const primeForWeChat = () => {
+    if (!isWeChat || !window.WeixinJSBridge) return;
+    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
+    video.muted = true;
+    const attempt = video.play();
+    attempt?.then?.(() => {
+      if (!room.hidden) return;
+      video.pause();
+      video.currentTime = 0;
+      video.muted = false;
+    }).catch?.(() => {});
+  };
+  if (isWeChat) {
+    if (window.WeixinJSBridge) primeForWeChat();
+    else document.addEventListener("WeixinJSBridgeReady", primeForWeChat, { once: true });
+  }
 })();
 </script>
 </body>
