@@ -26169,7 +26169,7 @@ window.XINYI_PHOTO_NOTES = [
 
   const bgMusic = document.getElementById("bgMusic");
   const roomVideo = document.getElementById("fireworkRoomVideo");
-  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@b15a484030260f7da0393f37cb2c14f06afdae86/assets/rose-easter-egg.html?v=starrose20261208c";
+  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@31140683626a1b57a4eb78c69a811b4d1f61f1e1/assets/rose-easter-egg.html.gz?v=rosefull20261208";
   let lastTap = 0;
   let loaded = false;
   let objectUrl = null;
@@ -26197,7 +26197,17 @@ window.XINYI_PHOTO_NOTES = [
     fetch(ROSE_CDN, { cache: "force-cache" })
       .then((response) => {
         if (!response.ok) throw new Error("rose cdn " + response.status);
-        return response.text();
+        return response.arrayBuffer();
+      })
+      .then(async (buffer) => {
+        const bytes = new Uint8Array(buffer);
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          if (!("DecompressionStream" in window)) throw new Error("no gzip support");
+          return new Response(
+            new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))
+          ).text();
+        }
+        return new TextDecoder().decode(buffer);
       })
       .then((html) => {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
