@@ -25331,6 +25331,10 @@ window.XINYI_PHOTO_NOTES = [
     });
   }
 
+  roomVideo?.addEventListener("canplay", () => {
+    if (room && !room.hidden && roomVideo.paused) roomVideo.play().catch(() => {});
+  });
+
   const loadCake = () => {
     const source = cakeFrame?.dataset.src;
     if (!cakeFrame || !source) return;
@@ -26185,7 +26189,7 @@ window.XINYI_PHOTO_NOTES = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   if (!heart || !dialog || !frame) return;
 
-  const ROSE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@aae5ac38065e3a193abe5d9098c6178239b9f75d/assets/rose-easter-egg.html.gz?v=starrose20261208d";
+  const ROSE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@526dcc25650133a8db826465b3d7c9384fab11a1/assets/rose-easter-egg.html.gz?v=starrose20261208d";
   let lastTap = 0;
   let loaded = false;
   let objectUrl = null;
@@ -26283,6 +26287,50 @@ window.XINYI_PHOTO_NOTES = [
     }
     heart.focus({ preventScroll: true });
   });
+})();
+</script>
+<script id="cake-blob-loader">
+(() => {
+  const cake = document.getElementById("stageCake");
+  const action = document.getElementById("ceremonyAction");
+  const stage = document.getElementById("birthdayStage");
+  const roomVideo = document.getElementById("fireworkRoomVideo");
+  if (!cake || !action) return;
+  const CAKE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@526dcc25650133a8db826465b3d7c9384fab11a1/assets/birthday-sparkle.html.gz?v=cakefast20261208";
+  let started = false;
+  const startVideoPreload = () => {
+    if (!roomVideo) return;
+    roomVideo.preload = "auto";
+    roomVideo.load();
+  };
+  const prepareCake = async () => {
+    try {
+      const response = await fetch(CAKE_GZ, { cache: "force-cache" });
+      if (!response.ok) throw new Error("cake cdn " + response.status);
+      const buffer = await response.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) throw new Error("cake gzip");
+      if (!("DecompressionStream" in window)) throw new Error("no gzip support");
+      const html = await new Response(
+        new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))
+      ).text();
+      const prepared = html.replace(/if \(!params\.has\(["']qa["']\)\) return;/, "if (false) return;");
+      const url = URL.createObjectURL(new Blob([prepared], { type: "text/html" }));
+      cake.dataset.src = url;
+      if (stage?.classList.contains("is-celebrated")) cake.src = url;
+    } catch {}
+    startVideoPreload();
+  };
+  window.setTimeout(() => {
+    if (started) return;
+    started = true;
+    prepareCake();
+  }, 2500);
+  action.addEventListener("click", () => {
+    if (started) return;
+    started = true;
+    prepareCake();
+  }, { capture: true });
 })();
 </script>
 </body>
