@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -29,7 +29,7 @@
 
 </style>
   <style>
-/* =========================================================
+﻿/* =========================================================
    For Xinyi 鈥?a tiny universe
    ========================================================= */
 
@@ -20783,10 +20783,177 @@ body.is-cake-focus-open {
 }
 
 
+/* =========================================================
+   Hidden rose: double-click the small heart at the end
+   ========================================================= */
+.letter-section::after {
+  display: none !important;
+}
+
+.letter-heart {
+  position: absolute;
+  z-index: 8;
+  right: clamp(4px, 3.5vw, 44px);
+  bottom: clamp(10px, 4vh, 42px);
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 9vw, 116px);
+  height: clamp(64px, 8vw, 104px);
+  padding: 0;
+  color: rgba(150, 87, 99, 0.24);
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5vw, 66px);
+  font-weight: 400;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: color 0.35s var(--ease-soft), transform 0.35s var(--ease-soft);
+}
+
+.letter-heart span {
+  display: block;
+  transform: rotate(-4deg);
+}
+
+.letter-heart:hover {
+  color: rgba(150, 87, 99, 0.52);
+  transform: translateY(-2px);
+}
+
+.letter-heart:active {
+  transform: scale(0.96);
+}
+
+.letter-heart:focus-visible {
+  outline: 1px solid rgba(150, 87, 99, 0.38);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+.rose-easter {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #020914;
+  color: #ecf4ff;
+}
+
+.rose-easter::backdrop {
+  background: #020914;
+}
+
+.rose-easter__stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #020914;
+}
+
+.rose-easter__stage iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #020914;
+}
+
+.rose-easter__close {
+  position: absolute;
+  z-index: 4;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: rgba(246, 239, 224, 0.8);
+  background: rgba(8, 12, 22, 0.56);
+  border: 1px solid rgba(231, 218, 194, 0.22);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.rose-easter__close svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.rose-easter__loading {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: rgba(231, 222, 202, 0.58);
+  background: #020914;
+  pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.rose-easter__loading.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.rose-easter__loading span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(225, 213, 187, 0.18);
+  border-top-color: rgba(239, 218, 167, 0.75);
+  border-radius: 50%;
+  animation: rose-loading-spin 1.2s linear infinite;
+}
+
+.rose-easter__loading p {
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+@keyframes rose-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .letter-heart {
+    right: 2px;
+    bottom: 10px;
+    width: 78px;
+    height: 72px;
+    font-size: 46px;
+  }
+}
+
+body.is-rose-open {
+  overflow: hidden;
+}
+
+
 </style>
 </head>
 <body class="is-auth-locked">
-  <a class="skip-link" href="#story" inert>跳到我们的故事</a>
   <noscript>
     <p class="noscript-note">这个页面需要一点点 JavaScript 魔法，才能点亮蛋糕和信件。请在浏览器里启用 JavaScript 后再打开。</p>
   </noscript>
@@ -20912,8 +21079,7 @@ body.is-cake-focus-open {
     </a>
     <nav class="nav-links" aria-label="页面导航">
       <a href="#frames" data-nav="frames"><span>01</span>八十五帧</a>
-      <a href="#cake" data-nav="cake"><span>02</span>蛋糕</a>
-      <a href="#letter" data-nav="letter"><span>03</span>信</a>
+      <a href="#letter" data-nav="letter"><span>02</span>信</a>
     </nav>
   </header>
 
@@ -21026,231 +21192,7 @@ body.is-cake-focus-open {
       <p class="birthday-stage__foot">A YEAR IN LIGHT · MADE JUST FOR YOU</p>
     </section>
 
-    <section class="hero" id="top" data-theme="light">
-      <div class="hero__aurora hero__aurora--one" aria-hidden="true"></div>
-      <div class="hero__aurora hero__aurora--two" aria-hidden="true"></div>
 
-      <div class="hero__inner">
-        <div class="hero__copy">
-          <p class="eyebrow">
-            <span class="eyebrow__line" aria-hidden="true"></span>
-            <span>FOR MY DEAREST SISTER</span>
-            <span class="eyebrow__spark" aria-hidden="true">✦</span>
-            <span>SINCE 2020</span>
-          </p>
-
-          <h1 class="hero-title">
-            <span class="hero-title__name">胡欣仪</span>
-            <span class="hero-title__line">二十一岁</span>
-            <span class="hero-title__line hero-title__line--accent">生日快乐<span class="hero-title__dot">。</span></span>
-          </h1>
-
-          <p class="hero-lede">
-            八十五张照片，十一个月，<br>
-            拼成二十一岁的你。
-          </p>
-
-          <div class="hero-actions">
-            <button class="button button--dark" id="openStarlight" type="button">
-              <span>打开这一年的光</span>
-            </button>
-            <a class="text-link" href="#frames">
-              <span>先看八十五帧</span>
-            </a>
-          </div>
-
-          <div class="hero-meta">
-            <div class="hero-meta__item">
-              <span class="hero-meta__label">BIRTHDAY</span>
-              <span>农历十一月初一 · 2026.12.09</span>
-            </div>
-            <div class="hero-meta__item">
-              <span class="hero-meta__label">THIS YEAR</span>
-              <span>11 个月 · 85 帧 · 第 <b id="heroDayCount">—</b> 天</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero__aside">
-          <div class="age-seal" aria-label="二十一岁">
-            <svg class="age-seal__ring" viewbox="0 0 220 220" aria-hidden="true">
-              <defs>
-                <path id="sealCircle" d="M110,110 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"></path>
-              </defs>
-              <text>
-                <textpath href="#sealCircle" startoffset="0%">HAPPY BIRTHDAY · XINYI · TWENTY ONE · </textpath>
-              </text>
-            </svg>
-            <span class="age-seal__num">21</span>
-            <span class="age-seal__caption">YEARS OF YOU</span>
-          </div>
-          <p class="hero__aside-note">A LITTLE WORLD<br>MADE JUST FOR YOU</p>
-        </div>
-      </div>
-
-      <div class="hero__footer">
-        <div class="scroll-cue">
-          <span class="scroll-cue__line" aria-hidden="true"></span>
-          <span>向下，翻开这一年的 85 页</span>
-        </div>
-        <p class="hero__footnote">2005 — 2026 · 冬月初一</p>
-      </div>
-    </section>
-
-    <section class="story" id="story" data-theme="dark">
-      <div class="story__glow" aria-hidden="true"></div>
-      <div class="container">
-        <header class="section-head">
-          <p class="section-label"><span>01</span> THE NIGHT WE MET</p>
-          <div class="section-head__row">
-            <h2 class="display-title">故事的开头，<br>是一场<span class="text-rose">随机匹配</span>。</h2>
-            <div class="section-intro">
-              <p>2020 年 1 月 4 日，星期六。那天我和同学去了网吧，把周末交给游戏。</p>
-              <p>打到后半夜，我累了，随手点开 QQ 的扩列匹配。屏幕亮了一下，然后，是你。</p>
-            </div>
-          </div>
-        </header>
-
-        <div class="story-experience">
-          <div class="memory-card">
-            <div class="memory-card__head">
-              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <p>NIGHT LOG <span>/</span> 2020.01.04</p>
-              <button class="replay-button" id="replayStory" type="button">
-                <svg viewbox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5V5h-2.5"></path></svg>
-                <span>重播这一晚</span>
-              </button>
-            </div>
-
-            <div class="memory-screen" id="memoryScreen" data-scene="0" aria-hidden="true">
-              <div class="memory-screen__sky"></div>
-              <div class="memory-screen__orb"></div>
-
-              <div class="scene scene--room">
-                <div class="room-window">
-                  <span class="room-window__moon"></span>
-                  <span class="room-window__stars"></span>
-                  <span class="room-window__city"></span>
-                </div>
-                <div class="room-monitor room-monitor--back">
-                  <span></span>
-                </div>
-                <div class="room-monitor room-monitor--front">
-                  <div class="room-monitor__screen">
-                    <small>LAST ROUND</small>
-                    <div class="game-bars"><i></i><i></i><i></i></div>
-                    <span class="game-crosshair"></span>
-                    <div class="game-floor"></div>
-                  </div>
-                  <span class="room-monitor__stand"></span>
-                </div>
-                <div class="room-desk"></div>
-                <div class="room-keyboard"></div>
-                <div class="room-cup"></div>
-                <div class="tired-note">打累了<span>zzz</span></div>
-              </div>
-
-              <div class="scene scene--radar">
-                <div class="radar">
-                  <span class="radar__ring radar__ring--one"></span>
-                  <span class="radar__ring radar__ring--two"></span>
-                  <span class="radar__ring radar__ring--three"></span>
-                  <span class="radar__sweep"></span>
-                  <span class="radar__blip radar__blip--one"></span>
-                  <span class="radar__blip radar__blip--two"></span>
-                  <div class="radar__core">
-                    <span class="radar__qq">QQ</span>
-                    <span>扩列</span>
-                  </div>
-                </div>
-                <p class="scene-note scene-note--radar">正在黑夜里，寻找同一频率的人<span class="typing-dots"><i></i><i></i><i></i></span></p>
-              </div>
-
-              <div class="scene scene--matched">
-                <div class="pair">
-                  <div class="pair__avatar pair__avatar--me">我</div>
-                  <div class="pair__link">
-                    <span class="pair__line"></span>
-                    <span class="pair__spark">✦</span>
-                  </div>
-                  <div class="pair__avatar pair__avatar--her">欣</div>
-                </div>
-                <p class="matched-label"><span></span> 匹配成功 <span></span></p>
-                <p class="scene-note">从那天起，聊天框里多了一个你。</p>
-                <div class="chat-echo" aria-hidden="true">
-                  <span class="chat-echo__avatar">欣</span>
-                  <span class="chat-echo__bubble"><i></i><i></i><i></i></span>
-                  <small>那晚，我们聊了很久</small>
-                </div>
-              </div>
-
-              <div class="memory-screen__stamp">
-                <span id="sceneStamp">SAT · 2020.01.04</span>
-                <span>CH. 01 — 04</span>
-              </div>
-            </div>
-
-            <div class="memory-caption" aria-live="polite">
-              <span class="memory-caption__num" id="captionNum">01</span>
-              <p id="memoryCaption">那一天是周末。网吧的灯还亮着，键盘声、游戏声，和一整排屏幕，填满了那个普通的冬夜。</p>
-              <button class="memory-next" id="nextScene" type="button">
-                <span id="nextSceneLabel">下一幕</span>
-                <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5"></path></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="story-panel">
-            <div class="story-tabs" role="tablist" aria-label="相遇故事的四个片段">
-              <button class="story-tab is-active" id="storyTab0" type="button" role="tab" aria-selected="true" aria-controls="memoryScreen" data-scene="0">
-                <span class="story-tab__num">01</span>
-                <span class="story-tab__body"><strong>周六 · 网吧</strong><small>2020.01.04 · 故事的第一页</small></span>
-                <span class="story-tab__dot" aria-hidden="true"></span>
-              </button>
-              <button class="story-tab" id="storyTab1" type="button" role="tab" aria-selected="false" aria-controls="memoryScreen" data-scene="1" tabindex="-1">
-                <span class="story-tab__num">02</span>
-                <span class="story-tab__body"><strong>后半夜 · 打累了</strong><small>游戏声慢慢安静下来</small></span>
-                <span class="story-tab__dot" aria-hidden="true"></span>
-              </button>
-              <button class="story-tab" id="storyTab2" type="button" role="tab" aria-selected="false" aria-controls="memoryScreen" data-scene="2" tabindex="-1">
-                <span class="story-tab__num">03</span>
-                <span class="story-tab__body"><strong>随手 · 扩列</strong><small>在 QQ 按下随机匹配</small></span>
-                <span class="story-tab__dot" aria-hidden="true"></span>
-              </button>
-              <button class="story-tab" id="storyTab3" type="button" role="tab" aria-selected="false" aria-controls="memoryScreen" data-scene="3" tabindex="-1">
-                <span class="story-tab__num">04</span>
-                <span class="story-tab__body"><strong>屏幕那头 · 是你</strong><small>从一句你好开始，慢慢熟络</small></span>
-                <span class="story-tab__dot" aria-hidden="true"></span>
-              </button>
-            </div>
-            <p class="story-panel__hint">点击任意片段，回到那一晚 · 也可以按「下一幕」</p>
-
-            <div class="story-luck">
-              <span class="story-luck__star" aria-hidden="true">✦</span>
-              <p>后来我们慢慢熟络。<br>很多普通的夜晚，因为聊天框里有你，变得值得期待。</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="story-foot">
-          <div class="story-foot__copy">
-            <p class="story-foot__line">
-              <span class="story-foot__quote">“</span>
-              那天的随机匹配，大概是我这些年，<br class="mobile-br">运气最好的一次。
-            </p>
-            <p class="story-foot__soundtrack">
-              <span aria-hidden="true">♪</span>
-              那一晚的页面背景音 · C-BLOCK《很高兴认识你》
-            </p>
-          </div>
-          <div class="days-counter">
-            <span class="days-counter__label">DAYS SINCE WE MET</span>
-            <strong class="days-counter__number" id="daysKnown">—</strong>
-            <span class="days-counter__note">从 2020.01.04 到今天</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section class="stage-to-paper" aria-hidden="true">
       <span>THE 85 FRAMES</span>
@@ -21428,6 +21370,10 @@ body.is-cake-focus-open {
         <p>MADE WITH LOVE, FOR XINYI</p>
         <p>2005 — 2026 <span>✦</span> 故事还长，慢慢来。</p>
       </footer>
+
+      <button class="letter-heart" id="letterHeart" type="button" aria-label="双击打开一朵玫瑰花" title="双击试试">
+        <span aria-hidden="true">♡</span>
+      </button>
     </section>
   </main>
 
@@ -21645,6 +21591,24 @@ body.is-cake-focus-open {
         <span>发送于 2020 年的后半夜</span>
         <i>已读</i>
       </footer>
+    </div>
+  </dialog>
+
+  <dialog class="rose-easter" id="roseEasterDialog" aria-label="星尘花语彩蛋">
+    <div class="rose-easter__stage">
+      <iframe
+        id="roseEasterFrame"
+        data-src="assets/rose-easter-egg.html?v=rose20261208"
+        title="星尘花语"
+        loading="lazy"
+      ></iframe>
+      <div class="rose-easter__loading" id="roseEasterLoading">
+        <span aria-hidden="true"></span>
+        <p>正在把星光聚成花。</p>
+      </div>
+      <button class="rose-easter__close" id="roseEasterClose" type="button" aria-label="关闭玫瑰花彩蛋">
+        <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg>
+      </button>
     </div>
   </dialog>
 
@@ -22052,6 +22016,34 @@ body.is-cake-focus-open {
     window.clearTimeout(videoPauseTimer);
     if (!videoWasPlaying || unavailable) return;
     videoWasPlaying = false;
+    audio.muted = false;
+    audio.play().then(() => {
+      setStatus("playing");
+      fadeTo(0.32, 1200);
+    }).catch(() => {
+      setStatus("paused");
+    });
+  });
+
+  // The hidden rose is silent, but it should not fight the page soundtrack.
+  let roseWasPlaying = false;
+  let rosePauseTimer = 0;
+
+  window.addEventListener("xinyi:rose-open", () => {
+    if (unavailable) return;
+    window.clearTimeout(rosePauseTimer);
+    roseWasPlaying = !audio.paused;
+    if (!roseWasPlaying) return;
+    fadeTo(0.02, 320);
+    rosePauseTimer = window.setTimeout(() => {
+      if (roseWasPlaying) audio.pause();
+    }, 340);
+  });
+
+  window.addEventListener("xinyi:rose-close", () => {
+    window.clearTimeout(rosePauseTimer);
+    if (!roseWasPlaying || unavailable) return;
+    roseWasPlaying = false;
     audio.muted = false;
     audio.play().then(() => {
       setStatus("playing");
@@ -24891,92 +24883,6 @@ window.XINYI_PHOTOS = [
 
 </script>
   <script>
-window.XINYI_PHOTO_NOTES = [
-    "手写的字，是那一年冬天最早的脚印。",
-    "黑猫卫衣，冷天也要可爱。",
-    "镜头里比了个耶，今天心情不错。",
-    "一张安静的自拍，留住了那天的光。",
-    "那年冬天，眼睛里有星星。",
-    "城墙亮起来的时候，像一场不散的灯会。",
-    "小朋友的生日帽，比蛋糕还抢镜。",
-    "粉色外套和粉色心情。",
-    "先喝一口热汤，再慢慢过冬。",
-    "好好吃饭，是最小单位的幸福。",
-    "花市里，春天提前到了。",
-    "甜点、聊天，和一下午的慢。",
-    "街边橱窗亮着，像一颗小星球。",
-    "猫在闻什么？反正很认真。",
-    "出门前，包和床都在挽留。",
-    "窝在床上的那天，什么也没发生，很好。",
-    "玩偶排排坐，今天也要开心。",
-    "猫猫探头：可以摸摸我吗？",
-    "锦鲤游过来，好运也跟过来。",
-    "一整片花，把春天举得很高。",
-    "蓝天、白墙，适合抬头发呆。",
-    "夜色里的花园，像另一个世界。",
-    "仙女棒亮的那几秒，舍不得眨眼。",
-    "把喜欢的图案，挂到墙上。",
-    "一桌热菜，和熟悉的人。",
-    "围在一起的时候，最像家。",
-    "橱窗里的衣服，写着夏天。",
-    "白猫在架子上，像一小团云。",
-    "城市的夜，灯牌替星星值班。",
-    "水乡的屋檐，把时间放慢了。",
-    "黄墙前站一会儿，像走进旧电影。",
-    "现代建筑也有温柔的光。",
-    "抬头看楼，脖子酸也值得。",
-    "竹林里，风把叶子翻成海浪。",
-    "小店灯光很暗，适合说悄悄话。",
-    "桌边的人，比菜单更值得记住。",
-    "教室的灯亮着，青春还在上课。",
-    "投影上写着的，是那天的快乐。",
-    "吃饭、聊天，普通的一天也闪光。",
-    "一碗面，能把坏心情捞起来。",
-    "小玩偶也来蹭饭啦。",
-    "树影落在水面上，慢慢走。",
-    "五颜六色的桌子，像打翻的调色盘。",
-    "在桌边忙碌的人，认真得好看。",
-    "一群人坐在教室里，像还没长大。",
-    "热闹的画面，挤满了朋友。",
-    "树缝里的天空，是被切开的一小块蓝。",
-    "合照里，每个人都笑得很用力。",
-    "猫猫仰起头，世界就软了。",
-    "戴墨镜的玩偶，今天走酷路线。",
-    "小玩偶有自己的穿搭哲学。",
-    "红围巾一戴，冬天也变可爱。",
-    "蓝裙子和小发夹，是今天的仪式感。",
-    "夜里的街，灯火比人还热闹。",
-    "电脑前的水果，是加班的小奖励。",
-    "暗场里等一束光。",
-    "绿色的舞台，像一整片发亮的森林。",
-    "热锅咕嘟咕嘟，烦恼先靠边。",
-    "店里坐一会儿，看陌生人经过。",
-    "霓虹写着 B-BLOCK，夜生活开场。",
-    "一桌小菜，认真生活的人最会点菜。",
-    "小小的房子模型，装着一个家。",
-    "娃娃屋的窗，朝着一场梦。",
-    "棕榈树和云，像夏天寄来的明信片。",
-    "把喜欢的味道，都点一遍。",
-    "山顶的风，把城市吹得很远。",
-    "一盘面，酱汁比话还浓。",
-    "摆满一桌的，是烟火气。",
-    "手机落在垫子上，偷来半分钟空白。",
-    "一碗热面，今天也算圆满。",
-    "墙上的字，是路过的人留下的心情。",
-    "暗处的一点粉，像偷偷亮起的星星。",
-    "空房间和一只小猫，安静得刚刚好。",
-    "面要趁热吃，日子要慢慢过。",
-    "三个锅一起沸腾，快乐也翻倍。",
-    "把桌面布置成喜欢的样子。",
-    "路边偶遇的猫，替今天加分。",
-    "认真吃饭，是对自己好的方式。",
-    "水果切得整整齐齐，心情也是。",
-    "二十六岁的生日拼贴，是故事开始的地方。",
-    "那年冬天的照片墙，装着一整年的热闹。",
-  ];
-
-</script>
-  <script>
 (() => {
   "use strict";
 
@@ -26002,34 +25908,85 @@ window.XINYI_PHOTO_NOTES = [
 
 </script>
   <script>
-    (() => {
-      const removeStory = () => {
-        document.getElementById("story")?.remove();
-        document.querySelectorAll('a[href="#story"]').forEach((link) => {
-          const item = link.closest("li");
-          if (item) item.remove();
-          else link.remove();
-        });
-        const cakeNumber = document.querySelector("#cake .section-label span");
-        const letterNumber = document.querySelector("#letter .section-label span");
-        if (cakeNumber) cakeNumber.textContent = "02";
-        if (letterNumber) letterNumber.textContent = "03";
-        document.querySelectorAll('[data-nav="cake"] span').forEach((node) => {
-          node.textContent = "02";
-        });
-        document.querySelectorAll('[data-nav="letter"] span').forEach((node) => {
-          node.textContent = "03";
-        });
-      };
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", removeStory, { once: true });
-      } else {
-        removeStory();
-      }
-    })();
-  </script>
+(() => {
+  "use strict";
+
+  const heart = document.getElementById("letterHeart");
+  const dialog = document.getElementById("roseEasterDialog");
+  const frame = document.getElementById("roseEasterFrame");
+  const closeButton = document.getElementById("roseEasterClose");
+  const loading = document.getElementById("roseEasterLoading");
+  if (!heart || !dialog || !frame || !closeButton) return;
+
+  const cakeFrame = document.getElementById("stageCake");
+  let lastTap = 0;
+  let loaded = false;
+
+  const open = () => {
+    if (dialog.open) return;
+    loading?.classList.remove("is-hidden");
+    frame.src = frame.dataset.src;
+    dialog.showModal();
+    document.body.classList.add("is-rose-open");
+
+    try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
+    window.XINYI_STAGE_FIREWORKS?.pause();
+    window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
+  };
+
+  const close = () => {
+    if (dialog.open) dialog.close();
+  };
+
+  heart.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    open();
+  });
+
+  heart.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch") return;
+    const now = performance.now();
+    if (now - lastTap < 380) {
+      lastTap = 0;
+      open();
+    } else {
+      lastTap = now;
+    }
+  });
+
+  heart.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    open();
+  });
+
+  closeButton.addEventListener("click", close);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) close();
+  });
+
+  frame.addEventListener("load", () => {
+    if (!frame.src.includes("rose-easter-egg")) return;
+    loaded = true;
+    loading?.classList.add("is-hidden");
+  });
+
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("is-rose-open");
+    if (loaded) {
+      frame.src = "about:blank";
+      loaded = false;
+    }
+    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
+    window.XINYI_STAGE_FIREWORKS?.start();
+    window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
+  });
+})();
+
+</script>
 </body>
 </html>
+
 
 
 
