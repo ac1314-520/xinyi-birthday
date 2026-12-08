@@ -21511,7 +21511,7 @@ body.is-cake-focus-open {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-portrait.mp4?v=fireworksautoplay20261208" poster="assets/fireworks-poster.jpg?v=fireworksautoplay20261208" playsinline muted loop preload="metadata"></video>
+    <video class="firework-room__video" id="fireworkRoomVideo" src="https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@main/assets/fireworks-fast.mp4?v=fast20261208" poster="assets/fireworks-poster.jpg?v=fast20261208" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" muted loop preload="metadata"></video>
     <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
@@ -25267,7 +25267,17 @@ window.XINYI_PHOTO_NOTES = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   const roomClose = document.getElementById("fireworkRoomClose");
   const roomSound = document.getElementById("fireworkRoomSound");
-  const roomAudio = new Audio("assets/fireworks-audio.m4a?v=fireworksautoplay20261208");
+  const roomAudio = new Audio("https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@main/assets/fireworks-audio.m4a?v=fast20261208");
+  if (roomVideo) {
+    roomVideo.addEventListener("error", () => {
+      const local = "assets/fireworks-fast.mp4?v=fast20261208";
+      if (roomVideo.getAttribute("src") !== local) {
+        roomVideo.src = local;
+        roomVideo.load();
+        roomVideo.play().catch(() => {});
+      }
+    });
+  }
   roomAudio.preload = "metadata";
   roomAudio.loop = true;
   roomAudio.volume = 0.68;
@@ -26157,19 +26167,46 @@ window.XINYI_PHOTO_NOTES = [
   const cakeFrame = document.getElementById("stageCake");
   if (!heart || !dialog || !frame) return;
 
+  const bgMusic = document.getElementById("bgMusic");
+  const roomVideo = document.getElementById("fireworkRoomVideo");
+  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@main/assets/rose-easter-egg.html?v=starrose20261208c";
   let lastTap = 0;
   let loaded = false;
+  let objectUrl = null;
+  let musicWasPlaying = false;
+  let roomWasPlaying = false;
 
   const open = () => {
     if (dialog.open) return;
     loading?.classList.remove("is-hidden");
-    frame.src = frame.dataset.src;
+    if (bgMusic && !bgMusic.paused) {
+      musicWasPlaying = true;
+      bgMusic.pause();
+    }
+    if (roomVideo && !roomVideo.paused) {
+      roomWasPlaying = true;
+      roomVideo.pause();
+    }
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     document.body.classList.add("is-rose-open");
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
     window.XINYI_STAGE_FIREWORKS?.pause();
     window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
+
+    fetch(ROSE_CDN, { cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("rose cdn " + response.status);
+        return response.text();
+      })
+      .then((html) => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        frame.src = objectUrl;
+      })
+      .catch(() => {
+        frame.src = frame.dataset.src;
+      });
   };
 
   const close = () => {
@@ -26193,7 +26230,7 @@ window.XINYI_PHOTO_NOTES = [
   closeButton?.addEventListener("click", close);
   dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
   frame.addEventListener("load", () => {
-    if (!frame.src.includes("rose-easter-egg")) return;
+    if (!frame.src || frame.src === "about:blank") return;
     loaded = true;
     loading?.classList.add("is-hidden");
   });
@@ -26202,7 +26239,20 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_STAGE_FIREWORKS?.start();
     try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
     window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
-    if (loaded) { frame.src = "about:blank"; loaded = false; }
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+    frame.src = "about:blank";
+    loaded = false;
+    if (musicWasPlaying && bgMusic) {
+      bgMusic.play().catch(() => {});
+      musicWasPlaying = false;
+    }
+    if (roomWasPlaying && roomVideo) {
+      roomVideo.play().catch(() => {});
+      roomWasPlaying = false;
+    }
   });
 })();
 </script>
