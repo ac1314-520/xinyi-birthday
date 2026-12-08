@@ -21597,7 +21597,7 @@ body.is-rose-open {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <div class="firework-slot" id="fireworkSlot"><video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-2026.mp4?v=20261208" playsinline muted loop preload="metadata" style="opacity:1"></video></div>
+    <div class="firework-slot" id="fireworkSlot"><video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-2026.mp4?v=20261208" poster="assets/fireworks-2026-poster.jpg?v=20261208" playsinline muted loop preload="metadata" style="opacity:1"></video></div>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
       <span>THE FIREWORK ROOM · FOR XINYI</span>
@@ -25816,6 +25816,10 @@ window.XINYI_PHOTOS = [
       if (lede) lede.textContent = "把想说的话留在心里，然后吹灭它。";
       if (action) action.textContent = "吹灭蜡烛";
       loadCake();
+      if (roomVideo) {
+        roomVideo.preload = "auto";
+        roomVideo.load();
+      }
       return;
     }
     stage.classList.add("is-celebrated");
