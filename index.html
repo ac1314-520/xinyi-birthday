@@ -21665,10 +21665,6 @@ html.is-android body.is-locked .birthday-stage__fireworks {
     <video class="firework-room__video" id="fireworkRoomVideo" data-desktop-src="assets/fireworks-portrait.mp4?v=portrait20261201" data-mobile-src="assets/fireworks-portrait-mobile.mp4?v=portraitmobile20261208" poster="assets/fireworks-poster.jpg?v=portrait20261201" playsinline muted loop preload="metadata"></video>
     <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
     <div class="firework-room__veil" aria-hidden="true"></div>
-    <button class="firework-room__play" id="fireworkRoomPlay" type="button" aria-label="播放烟花" hidden>
-      <span aria-hidden="true">▶</span>
-      <small>点击播放烟花</small>
-    </button>
     <header class="firework-room__bar">
       <span>THE FIREWORK ROOM · FOR XINYI</span>
       <button class="firework-room__close" id="fireworkRoomClose" type="button" aria-label="关闭">×</button>
@@ -25402,7 +25398,6 @@ window.XINYI_PHOTOS = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   const roomClose = document.getElementById("fireworkRoomClose");
   const roomSound = document.getElementById("fireworkRoomSound");
-  const roomPlay = document.getElementById("fireworkRoomPlay");
   const isAndroid = /Android/i.test(navigator.userAgent);
   const compactVideo = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
 
@@ -25471,36 +25466,36 @@ window.XINYI_PHOTOS = [
     roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
   };
 
-  const showRoomPlay = (show) => {
-    if (roomPlay) roomPlay.hidden = !show;
-  };
-
-  const playRoomSound = ({ muted = false } = {}) => {
+  const playRoomSound = () => {
     if (!roomVideo) return;
-    roomVideo.muted = muted;
-    roomVideo.volume = muted ? 0 : 0.04;
+    roomVideo.muted = false;
     if (roomVideo.readyState === 0) roomVideo.load();
+    roomVideo.volume = 0.04;
+    const startedAt = performance.now();
+    const fade = () => {
+      const progress = Math.min(1, (performance.now() - startedAt) / 1300);
+      roomVideo.volume = 0.04 + progress * 0.64;
+      if (progress < 1) requestAnimationFrame(fade);
+    };
+
     const attempt = roomVideo.play();
     if (attempt?.then) {
       attempt.then(() => {
-        showRoomPlay(false);
-        setRoomSound(!roomVideo.muted);
-        if (roomVideo.muted) return;
-        const startedAt = performance.now();
-        const fade = (now) => {
-          const progress = Math.min(1, (now - startedAt) / 1300);
-          roomVideo.volume = 0.04 + progress * 0.64;
-          if (progress < 1) requestAnimationFrame(fade);
-        };
+        setRoomSound(true);
         requestAnimationFrame(fade);
       }).catch(() => {
+        // Some phones reject audible autoplay even inside a gesture. Start
+        // muted, then unmute as soon as the element is actually playing.
         roomVideo.muted = true;
         roomVideo.volume = 0;
-        roomVideo.play().then(() => showRoomPlay(false)).catch(() => showRoomPlay(true));
-        setRoomSound(false);
+        roomVideo.play().then(() => {
+          roomVideo.muted = false;
+          roomVideo.volume = 0.68;
+          setRoomSound(true);
+        }).catch(() => setRoomSound(false));
       });
     } else {
-      setRoomSound(!roomVideo.muted);
+      setRoomSound(true);
     }
   };
 
@@ -25511,11 +25506,8 @@ window.XINYI_PHOTOS = [
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_STAGE_FIREWORKS?.pause();
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-    // Muted autoplay is reliable on Android; the sound control is user-driven.
-    playRoomSound({ muted: true });
-    window.setTimeout(() => {
-      if (roomVideo?.paused) showRoomPlay(true);
-    }, 800);
+    if (!roomVideo || roomVideo.paused) playRoomSound();
+    else setRoomSound(true);
     void room.offsetWidth;
     requestAnimationFrame(() => {
       room.classList.add("is-open");
@@ -25538,6 +25530,9 @@ window.XINYI_PHOTOS = [
   const completeCeremony = ({ surprise = false } = {}) => {
     revealStage();
     if (surprise) {
+      // Start inside the candle click so mobile browsers keep the user
+      // activation and allow the original sound to play automatically.
+      playRoomSound();
       stage.classList.add("is-transitioning");
       stageTransition?.classList.remove("is-fading", "is-dark", "is-flash", "is-clearing", "is-active");
       stageTransition?.classList.add("is-bloom");
@@ -25571,14 +25566,6 @@ window.XINYI_PHOTOS = [
   });
 
   roomClose?.addEventListener("click", closeRoom);
-  roomPlay?.addEventListener("click", () => {
-    playRoomSound({ muted: true });
-    showRoomPlay(false);
-  });
-  roomVideo?.addEventListener("playing", () => showRoomPlay(false));
-  roomVideo?.addEventListener("waiting", () => {
-    if (room && !room.hidden) showRoomPlay(true);
-  });
 
   const warmRoomVideo = () => {
     if (!roomVideo) return;
