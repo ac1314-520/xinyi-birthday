@@ -25263,6 +25263,11 @@ window.XINYI_PHOTO_NOTES = [
   const roomSound = document.getElementById("fireworkRoomSound");
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
+  const stagePhotoOverrides = new Map([
+    ["五月 · 03", "assets/stage/childhood.jpg?v=stage20261208"],
+    ["就爱这一口", "assets/stage/apple.jpg?v=stage20261208"],
+    ["喜欢", "assets/stage/selfie.jpg?v=stage20261208"],
+  ]);
   const portrait = photos
     .map((photo, index) => ({ photo, index }))
     .filter(({ photo }) => Number(photo.height || 0) > Number(photo.width || 0));
@@ -25281,7 +25286,7 @@ window.XINYI_PHOTO_NOTES = [
       const card = document.createElement("figure");
       card.className = "birthday-stage__photo";
       const image = document.createElement("img");
-      image.src = photo.card;
+      image.src = stagePhotoOverrides.get(photo.label) || stagePhotoOverrides.get(photo.shortLabel) || photo.card;
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
