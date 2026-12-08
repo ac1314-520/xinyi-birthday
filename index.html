@@ -24846,6 +24846,7 @@ window.XINYI_PHOTOS = [
 
   let activeMonth = "all";
   let activeView = "months";
+  let framesBuilt = false;
   const filterButtons = [];
   const viewButtons = [...document.querySelectorAll("[data-frames-view]")];
 
@@ -24856,6 +24857,7 @@ window.XINYI_PHOTOS = [
     image.src = atlasUrl;
     image.alt = alt;
     image.decoding = "async";
+    image.loading = "lazy";
     image.draggable = false;
 
     const [u0, v0, u1, v1] = photo.atlas;
@@ -24901,6 +24903,12 @@ window.XINYI_PHOTOS = [
     updateCaption(visible);
   };
 
+  const ensureFrames = () => {
+    if (framesBuilt) return;
+    framesBuilt = true;
+    photos.forEach(makeFrame);
+  };
+
   const setView = (view, month = "all") => {
     activeView = view;
     viewButtons.forEach((button) => {
@@ -24919,6 +24927,7 @@ window.XINYI_PHOTOS = [
       return;
     }
 
+    ensureFrames();
     monthsWrap.hidden = true;
     wall.hidden = false;
     toolbar.hidden = false;
@@ -25009,7 +25018,6 @@ window.XINYI_PHOTOS = [
     monthsWrap.append(card);
   };
 
-  photos.forEach(makeFrame);
   monthOrder.forEach(makeMonthCard);
 
   viewButtons.forEach((button) => {
@@ -25036,6 +25044,7 @@ window.XINYI_PHOTOS = [
 
   setView("months");
 })();
+
 
 </script>
   <script>
