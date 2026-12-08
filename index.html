@@ -30,7 +30,7 @@
 
 </style>
   <style>
-﻿/* =========================================================
+/* =========================================================
    For Xinyi 鈥?a tiny universe
    ========================================================= */
 
@@ -21106,6 +21106,61 @@ html.is-android .film-grain {
   display: none !important;
 }
 
+/* The opening film is already graded; a live CSS filter on a full-screen
+   video is costly and causes playback hitches on phones. */
+.firework-room__video {
+  filter: none !important;
+}
+
+/* While the film owns the screen, its WebGL layer underneath does not need
+   to be composited at all. The context stays alive, so closing is instant. */
+html.is-android body.is-locked .birthday-stage__cake,
+html.is-android body.is-locked .birthday-stage__fireworks {
+  visibility: hidden !important;
+}
+
+.firework-room__play {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  color: #fff7e8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.firework-room__play[hidden] {
+  display: none;
+}
+
+.firework-room__play span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding-left: 4px;
+  border: 1px solid rgba(255, 246, 229, 0.58);
+  border-radius: 50%;
+  background: rgba(6, 8, 16, 0.35);
+  font-size: 18px;
+}
+
+.firework-room__play small {
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -21607,9 +21662,13 @@ html.is-android .film-grain {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-portrait.mp4?v=portrait20261201" poster="assets/fireworks-poster.jpg?v=portrait20261201" playsinline muted loop preload="metadata"></video>
+    <video class="firework-room__video" id="fireworkRoomVideo" data-desktop-src="assets/fireworks-portrait.mp4?v=portrait20261201" data-mobile-src="assets/fireworks-portrait-mobile.mp4?v=portraitmobile20261208" poster="assets/fireworks-poster.jpg?v=portrait20261201" playsinline muted loop preload="metadata"></video>
     <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
     <div class="firework-room__veil" aria-hidden="true"></div>
+    <button class="firework-room__play" id="fireworkRoomPlay" type="button" aria-label="播放烟花" hidden>
+      <span aria-hidden="true">▶</span>
+      <small>点击播放烟花</small>
+    </button>
     <header class="firework-room__bar">
       <span>THE FIREWORK ROOM · FOR XINYI</span>
       <button class="firework-room__close" id="fireworkRoomClose" type="button" aria-label="关闭">×</button>
@@ -25317,7 +25376,7 @@ window.XINYI_PHOTOS = [
 
 </script>
   <script>
-﻿(() => {
+(() => {
   "use strict";
 
   const stage = document.getElementById("birthdayStage");
@@ -25343,6 +25402,14 @@ window.XINYI_PHOTOS = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   const roomClose = document.getElementById("fireworkRoomClose");
   const roomSound = document.getElementById("fireworkRoomSound");
+  const roomPlay = document.getElementById("fireworkRoomPlay");
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const compactVideo = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
+
+  if (roomVideo) {
+    const chosenSource = compactVideo ? roomVideo.dataset.mobileSrc : roomVideo.dataset.desktopSrc;
+    if (chosenSource) roomVideo.src = chosenSource;
+  }
 
   const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
   const stagePhotoOverrides = new Map([
@@ -25404,13 +25471,19 @@ window.XINYI_PHOTOS = [
     roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
   };
 
+  const showRoomPlay = (show) => {
+    if (roomPlay) roomPlay.hidden = !show;
+  };
+
   const playRoomSound = ({ muted = false } = {}) => {
     if (!roomVideo) return;
     roomVideo.muted = muted;
     roomVideo.volume = muted ? 0 : 0.04;
+    if (roomVideo.readyState === 0) roomVideo.load();
     const attempt = roomVideo.play();
     if (attempt?.then) {
       attempt.then(() => {
+        showRoomPlay(false);
         setRoomSound(!roomVideo.muted);
         if (roomVideo.muted) return;
         const startedAt = performance.now();
@@ -25423,7 +25496,7 @@ window.XINYI_PHOTOS = [
       }).catch(() => {
         roomVideo.muted = true;
         roomVideo.volume = 0;
-        roomVideo.play().catch(() => {});
+        roomVideo.play().then(() => showRoomPlay(false)).catch(() => showRoomPlay(true));
         setRoomSound(false);
       });
     } else {
@@ -25440,6 +25513,9 @@ window.XINYI_PHOTOS = [
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
     // Muted autoplay is reliable on Android; the sound control is user-driven.
     playRoomSound({ muted: true });
+    window.setTimeout(() => {
+      if (roomVideo?.paused) showRoomPlay(true);
+    }, 800);
     void room.offsetWidth;
     requestAnimationFrame(() => {
       room.classList.add("is-open");
@@ -25484,7 +25560,7 @@ window.XINYI_PHOTOS = [
       ceremony?.classList.add("is-lit");
       if (roomVideo) {
         roomVideo.preload = "auto";
-        roomVideo.load();
+        if (roomVideo.readyState === 0) roomVideo.load();
       }
       if (ceremonyTitle) ceremonyTitle.textContent = "现在，许一个愿";
       if (ceremonyLede) ceremonyLede.textContent = "把想说的话留在心里，然后吹灭它。";
@@ -25495,6 +25571,22 @@ window.XINYI_PHOTOS = [
   });
 
   roomClose?.addEventListener("click", closeRoom);
+  roomPlay?.addEventListener("click", () => {
+    playRoomSound({ muted: true });
+    showRoomPlay(false);
+  });
+  roomVideo?.addEventListener("playing", () => showRoomPlay(false));
+  roomVideo?.addEventListener("waiting", () => {
+    if (room && !room.hidden) showRoomPlay(true);
+  });
+
+  const warmRoomVideo = () => {
+    if (!roomVideo) return;
+    roomVideo.preload = "auto";
+    if (roomVideo.readyState === 0) roomVideo.load();
+  };
+  window.addEventListener("xinyi:gift-armed", warmRoomVideo, { once: true });
+  window.addEventListener("xinyi:unlocked", warmRoomVideo, { once: true });
   roomSound?.addEventListener("click", () => {
     if (soundOn) {
       if (roomVideo) roomVideo.muted = true;
@@ -25507,7 +25599,6 @@ window.XINYI_PHOTOS = [
   // Android keeps a WebGL iframe alive even after it scrolls away. Pause the
   // cake and the code fireworks while the stage is off-screen, then resume
   // when it returns. This is invisible, but removes the biggest scroll cost.
-  const isAndroid = /Android/i.test(navigator.userAgent);
   let stageVisible = true;
   if (isAndroid && "IntersectionObserver" in window) {
     const stageObserver = new IntersectionObserver((entries) => {
