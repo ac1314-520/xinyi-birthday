@@ -26076,7 +26076,7 @@ window.XINYI_PHOTO_NOTES = [
     border: 0;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 224, 205, .28), rgba(255, 224, 205, 0) 68%);
-    color: rgba(174, 108, 96, 0.78);
+    color: rgba(174, 108, 96, .78);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: color .3s ease, transform .3s ease;
@@ -26092,10 +26092,6 @@ window.XINYI_PHOTO_NOTES = [
     letter-spacing: .14em;
     color: rgba(174, 108, 96, .72);
   }
-  @keyframes outro-heart-breathe {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 210, 190, 0)); }
-    50% { transform: scale(1.07); filter: drop-shadow(0 0 10px rgba(255, 210, 190, .55)); }
-  }
   .outro-heart svg { width: 100%; height: 100%; overflow: visible; }
   .outro-heart path {
     fill: none;
@@ -26105,7 +26101,14 @@ window.XINYI_PHOTO_NOTES = [
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
-  .outro-heart:hover, .outro-heart:focus-visible { color: rgba(159, 116, 103, 0.8); transform: scale(1.05); outline: none; }
+  .outro-heart:hover, .outro-heart:focus-visible {
+    color: rgba(174, 108, 96, .95);
+    outline: none;
+  }
+  @keyframes outro-heart-breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 210, 190, 0)); }
+    50% { transform: scale(1.07); filter: drop-shadow(0 0 10px rgba(255, 210, 190, .55)); }
+  }
 
   .rose-easter-dialog {
     width: 100vw;
@@ -26165,7 +26168,7 @@ window.XINYI_PHOTO_NOTES = [
 </style>
 <dialog class="rose-easter-dialog" id="roseEasterDialog" aria-label="星烬白蔷">
   <div class="rose-easter-shell">
-    <iframe id="roseEasterFrame" data-src="assets/rose-easter-egg.html?v=starrose20261208b" title="星烬白蔷" allow="autoplay; fullscreen"></iframe>
+    <iframe id="roseEasterFrame" data-src="assets/rose-easter-egg.html?v=starrose20261208d" title="星烬白蔷" allow="autoplay; fullscreen"></iframe>
     <button class="rose-easter-close" id="roseEasterClose" type="button" aria-label="关闭">×</button>
     <div class="rose-easter-loading" id="roseEasterLoading">正在盛开…</div>
   </div>
@@ -26177,43 +26180,17 @@ window.XINYI_PHOTO_NOTES = [
   const frame = document.getElementById("roseEasterFrame");
   const closeButton = document.getElementById("roseEasterClose");
   const loading = document.getElementById("roseEasterLoading");
+  const bgMusic = document.getElementById("bgMusic");
   const cakeFrame = document.getElementById("stageCake");
+  const roomVideo = document.getElementById("fireworkRoomVideo");
   if (!heart || !dialog || !frame) return;
 
-  const bgMusic = document.getElementById("bgMusic");
-  const roomVideo = document.getElementById("fireworkRoomVideo");
-  const ROSE_CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@f6bec90e8bf93f330f9bb83a0893b034f951016b/assets/rose-easter-egg.html.gz?v=roseload20261208";
+  const ROSE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@aae5ac38065e3a193abe5d9098c6178239b9f75d/assets/rose-easter-egg.html.gz?v=starrose20261208d";
   let lastTap = 0;
   let loaded = false;
   let objectUrl = null;
   let musicWasPlaying = false;
   let roomWasPlaying = false;
-  let roseBufferPromise = null;
-
-  const loadRoseBuffer = () => {
-    if (!roseBufferPromise) {
-      roseBufferPromise = fetch(ROSE_CDN, { cache: "force-cache" })
-        .then((response) => {
-          if (!response.ok) throw new Error("rose cdn " + response.status);
-          return response.arrayBuffer();
-        })
-        .catch((error) => {
-          roseBufferPromise = null;
-          throw error;
-        });
-    }
-    return roseBufferPromise;
-  };
-
-  // Only fetch bytes when the heart approaches the viewport; do not build
-  // or execute the WebGL scene until it is actually double-clicked.
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) loadRoseBuffer().catch(() => {});
-    }, { rootMargin: "700px 0px" }).observe(heart);
-  }
-  document.getElementById("envelopeButton")?.addEventListener("pointerdown", () => loadRoseBuffer().catch(() => {}), { passive: true });
-  document.getElementById("openLetter")?.addEventListener("pointerdown", () => loadRoseBuffer().catch(() => {}), { passive: true });
 
   const open = () => {
     if (dialog.open) return;
@@ -26233,7 +26210,12 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_STAGE_FIREWORKS?.pause();
     window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
 
-    loadRoseBuffer()
+    // The rose bytes are requested only here, on the double-click gesture.
+    fetch(ROSE_GZ, { cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("rose cdn " + response.status);
+        return response.arrayBuffer();
+      })
       .then(async (buffer) => {
         const bytes = new Uint8Array(buffer);
         if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
@@ -26250,16 +26232,7 @@ window.XINYI_PHOTO_NOTES = [
         frame.src = objectUrl;
       })
       .catch(() => {
-        fetch("https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@f6bec90e8bf93f330f9bb83a0893b034f951016b/assets/rose-easter-egg.html?v=roseload20261208", { cache: "force-cache" })
-          .then((response) => response.text())
-          .then((html) => {
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
-            objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-            frame.src = objectUrl;
-          })
-          .catch(() => {
-            frame.src = frame.dataset.src;
-          });
+        frame.src = frame.dataset.src;
       });
   };
 
@@ -26268,6 +26241,7 @@ window.XINYI_PHOTO_NOTES = [
     else dialog.removeAttribute("open");
   };
 
+  // Single click does nothing; only double-click / double-tap / keyboard opens.
   heart.addEventListener("dblclick", (event) => { event.preventDefault(); open(); });
   heart.addEventListener("pointerup", (event) => {
     if (event.pointerType !== "touch") return;
@@ -26307,6 +26281,7 @@ window.XINYI_PHOTO_NOTES = [
       roomVideo.play().catch(() => {});
       roomWasPlaying = false;
     }
+    heart.focus({ preventScroll: true });
   });
 })();
 </script>
