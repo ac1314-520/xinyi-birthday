@@ -26291,6 +26291,123 @@ window.XINYI_PHOTOS = [
   }
 })();
 </script>
+<style id="xinyi-ceremony-cake-fix">
+  html.ceremony-lock,
+  body.ceremony-lock {
+    overflow: hidden !important;
+    height: 100% !important;
+    overscroll-behavior: none !important;
+  }
+
+  .stage-cake-fallback {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    display: none;
+    width: min(94vw, 540px);
+    height: auto;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    filter: brightness(1.08) contrast(1.02) saturate(1.02);
+  }
+
+  .stage-cake-fallback.is-visible {
+    display: block;
+  }
+</style>
+<script>
+(() => {
+  const stage = document.getElementById("birthdayStage");
+  const cake = document.getElementById("stageCake");
+  const room = document.getElementById("fireworkRoom");
+  const center = stage?.querySelector(".birthday-stage__center");
+  const closeButton = document.getElementById("fireworkRoomClose");
+  const action = document.getElementById("ceremonyAction");
+  if (!stage) return;
+
+  // The candle page must not scroll into the album until the wish is blown.
+  const lock = () => {
+    document.documentElement.classList.add("ceremony-lock");
+    document.body.classList.add("ceremony-lock");
+  };
+  const unlock = () => {
+    document.documentElement.classList.remove("ceremony-lock");
+    document.body.classList.remove("ceremony-lock");
+  };
+  if (!stage.classList.contains("is-celebrated")) lock();
+  new MutationObserver(() => {
+    if (stage.classList.contains("is-celebrated")) unlock();
+  }).observe(stage, { attributes: true, attributeFilter: ["class"] });
+
+  // Some phone GPUs lose the iframe's WebGL surface under the full-screen
+  // film. Reload it behind a static cake instead of leaving a black hole.
+  let fallback = null;
+  if (center && cake) {
+    fallback = document.createElement("img");
+    fallback.className = "stage-cake-fallback";
+    fallback.src = "assets/cake-cutout.png?v=stage-cake-fallback";
+    fallback.alt = "";
+    center.append(fallback);
+  }
+  const reloadCake = () => {
+    if (!cake || !fallback) return;
+    fallback.classList.add("is-visible");
+    window.setTimeout(() => {
+      try { cake.src = "about:blank"; } catch {}
+      window.setTimeout(() => {
+        cake.src = cake.dataset.src;
+        cake.addEventListener("load", () => {
+          fallback.classList.remove("is-visible");
+        }, { once: true });
+      }, 40);
+    }, 250);
+  };
+  closeButton?.addEventListener("click", reloadCake, { capture: true });
+  if (room) {
+    new MutationObserver(() => {
+      if (room.hidden) reloadCake();
+    }).observe(room, { attributes: true, attributeFilter: ["hidden"] });
+    let roomWasOpen = false;
+    window.setInterval(() => {
+      if (!room.hidden) {
+        roomWasOpen = true;
+        return;
+      }
+      if (roomWasOpen) {
+        roomWasOpen = false;
+        reloadCake();
+      }
+    }, 240);
+  }
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !document.getElementById("fireworkRoom")?.hidden) {
+      reloadCake();
+    }
+  });
+
+  // On touch, start the separate audio track in the touchend gesture; the
+  // existing click handler still owns opening the room (avoids two layers).
+  let touchTaps = 0;
+  action?.addEventListener("touchend", () => {
+    touchTaps += 1;
+    if (touchTaps === 2) {
+      const audio = [...document.querySelectorAll("audio")].find((el) =>
+        el.getAttribute("src")?.includes("fireworks-sound")
+      );
+      if (audio) {
+        if (!audio.hasAttribute("src")) {
+          audio.setAttribute("src", "assets/fireworks-sound.m4a?v=fireworkssound20261208");
+          audio.load();
+        }
+        audio.muted = false;
+        audio.volume = 0.68;
+        audio.play().catch(() => {});
+      }
+    }
+  }, { capture: true, passive: true });
+})();
+</script>
 </body>
 </html>
 
