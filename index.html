@@ -25136,6 +25136,7 @@ window.XINYI_PHOTOS = [
   let dpr = 1;
   let raf = 0;
   let running = false;
+  let visible = true;
   let nextBurst = 0;
 
   const rand = (min, max) => min + Math.random() * (max - min);
@@ -25249,6 +25250,10 @@ window.XINYI_PHOTOS = [
 
   const frame = (now) => {
     if (!running) return;
+    if (!visible) {
+      raf = window.requestAnimationFrame(frame);
+      return;
+    }
     if (now > nextBurst) {
       burstInZone();
       nextBurst = now + rand(1900, 3000);
@@ -25279,6 +25284,11 @@ window.XINYI_PHOTOS = [
     raf = 0;
   };
 
+  const setVisible = (value) => {
+    visible = Boolean(value);
+    if (visible && running) nextBurst = Math.min(nextBurst, performance.now() + 360);
+  };
+
   window.addEventListener("resize", () => {
     if (running) {
       resize();
@@ -25286,8 +25296,9 @@ window.XINYI_PHOTOS = [
     }
   });
 
-  window.XINYI_STAGE_FIREWORKS = { start, pause };
+  window.XINYI_STAGE_FIREWORKS = { start, pause, setVisible };
 })();
+
 
 
 
@@ -25297,7 +25308,7 @@ window.XINYI_PHOTOS = [
 
 </script>
   <script>
-(() => {
+﻿(() => {
   "use strict";
 
   const stage = document.getElementById("birthdayStage");
@@ -25384,14 +25395,15 @@ window.XINYI_PHOTOS = [
     roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
   };
 
-  const playRoomSound = () => {
+  const playRoomSound = ({ muted = false } = {}) => {
     if (!roomVideo) return;
-    roomVideo.muted = false;
-    roomVideo.volume = 0.04;
+    roomVideo.muted = muted;
+    roomVideo.volume = muted ? 0 : 0.04;
     const attempt = roomVideo.play();
     if (attempt?.then) {
       attempt.then(() => {
-        setRoomSound(true);
+        setRoomSound(!roomVideo.muted);
+        if (roomVideo.muted) return;
         const startedAt = performance.now();
         const fade = (now) => {
           const progress = Math.min(1, (now - startedAt) / 1300);
@@ -25401,6 +25413,7 @@ window.XINYI_PHOTOS = [
         requestAnimationFrame(fade);
       }).catch(() => {
         roomVideo.muted = true;
+        roomVideo.volume = 0;
         roomVideo.play().catch(() => {});
         setRoomSound(false);
       });
@@ -25416,7 +25429,8 @@ window.XINYI_PHOTOS = [
     window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
     window.XINYI_STAGE_FIREWORKS?.pause();
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-    playRoomSound();
+    // Muted autoplay is reliable on Android; the sound control is user-driven.
+    playRoomSound({ muted: true });
     void room.offsetWidth;
     requestAnimationFrame(() => {
       room.classList.add("is-open");
@@ -25489,21 +25503,21 @@ window.XINYI_PHOTOS = [
   if (isAndroid && "IntersectionObserver" in window) {
     const stageObserver = new IntersectionObserver((entries) => {
       const entry = entries[0];
-      const nextVisible = entry.isIntersecting && entry.intersectionRatio > 0.12;
+      const nextVisible = entry.isIntersecting && entry.intersectionRatio >= 0.85;
       if (nextVisible === stageVisible) return;
       stageVisible = nextVisible;
 
       if (!stageVisible) {
         try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-        window.XINYI_STAGE_FIREWORKS?.pause();
+        window.XINYI_STAGE_FIREWORKS?.setVisible?.(false);
         return;
       }
 
+      window.XINYI_STAGE_FIREWORKS?.setVisible?.(true);
       if (stage.classList.contains("is-lit") && (!room || room.hidden)) {
         try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
-        window.XINYI_STAGE_FIREWORKS?.start();
       }
-    }, { threshold: [0, 0.12, 0.25] });
+    }, { threshold: [0, 0.5, 0.85, 0.95] });
     stageObserver.observe(stage);
   }
 
@@ -25520,6 +25534,8 @@ window.XINYI_PHOTOS = [
     document.getElementById("openLetter")?.click();
   });
 })();
+
+
 
 
 
@@ -26166,8 +26182,8 @@ window.XINYI_PHOTOS = [
     );
     if (stageStillVisible) {
       try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
-      window.XINYI_STAGE_FIREWORKS?.start();
     }
+    window.XINYI_STAGE_FIREWORKS?.start();
     window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
   });
 })();
