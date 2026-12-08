@@ -16229,7 +16229,7 @@ body.is-cake-focus-open {
   }
 }
 
-/* Use the original birthday-sparkle WebGL cake and fireworks inside the page. */
+
 .cake-visual .main-cake__slot,
 .cake-visual .main-cake__orbit,
 .cake-visual .main-cake__themes {
@@ -21211,7 +21211,6 @@ body.is-rose-open {
   </div>
 
   <div class="page-backdrop" aria-hidden="true">
-    <div class="page-backdrop__photo"></div>
     <div class="page-backdrop__vignette"></div>
   </div>
   <div class="film-grain" aria-hidden="true"></div>
@@ -21319,11 +21318,11 @@ body.is-rose-open {
 
       <div class="birthday-stage__center">
         <div class="birthday-stage__glow" aria-hidden="true"></div>
-        <iframe class="birthday-stage__cake" id="stageCake" data-src="assets/birthday-sparkle.html?qa&scene=cake&v=perf4" title="星尘蛋糕" loading="eager"></iframe>
+        <div class="cake-slot" id="cakeSlot" aria-hidden="true"></div>
         <p class="birthday-stage__cake-caption">THE LAST CARD · HAPPY BIRTHDAY</p>
       </div>
 
-      <canvas class="birthday-stage__fireworks-canvas" id="stageFireworksCanvas" aria-hidden="true"></canvas>
+      
 
       <div class="birthday-stage__photos" id="stagePhotos" aria-hidden="true"></div>
 
@@ -21598,8 +21597,7 @@ body.is-rose-open {
         <feconvolvematrix order="3" kernelmatrix="0 -0.55 0 -0.55 3.1 -0.55 0 -0.55 0" preservealpha="true"></feconvolvematrix>
       </filter>
     </svg>
-    <video class="firework-room__video" id="fireworkRoomVideo" src="assets/fireworks-portrait.mp4?v=portrait20261201" poster="assets/fireworks-poster.jpg?v=portrait20261201" playsinline muted loop preload="metadata"></video>
-    <canvas class="firework-room__canvas" id="fireworkRoomCanvas" aria-hidden="true"></canvas>
+    <div class="firework-slot" id="fireworkSlot" aria-hidden="true"></div>
     <div class="firework-room__veil" aria-hidden="true"></div>
     <header class="firework-room__bar">
       <span>THE FIREWORK ROOM · FOR XINYI</span>
@@ -21609,8 +21607,7 @@ body.is-rose-open {
       <p>THE SKY, JUST FOR YOU</p>
       <h2>今晚的烟花<br><em>只为你一个人放</em></h2>
     </div>
-    <button class="firework-room__sound" id="fireworkRoomSound" type="button" aria-pressed="false">♪ 开启原声</button>
-  </section>
+    </section>
 
   <dialog class="photo-archive" id="photoArchive" aria-labelledby="photoArchiveTitle" aria-describedby="photoArchiveHint">
     <div class="photo-archive__inner">
@@ -25096,408 +25093,8 @@ window.XINYI_PHOTOS = [
 })();
 
 </script>
-  <script>
-(() => {
-  "use strict";
-
-  const canvas = document.getElementById("stageFireworksCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return;
-
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const particles = [];
-  const flashes = [];
-  const zones = [
-    { x: [0.28, 0.44], y: [0.08, 0.17] },
-    { x: [0.58, 0.74], y: [0.07, 0.16] },
-    { x: [0.02, 0.16], y: [0.3, 0.46] },
-    { x: [0.84, 0.98], y: [0.26, 0.43] },
-    { x: [0.05, 0.18], y: [0.62, 0.74] },
-    { x: [0.82, 0.95], y: [0.56, 0.7] },
-  ];
-  const palettes = [
-    ["#ffe1b4", "#ffc27d", "#fff3d8"],
-    ["#bfd7ff", "#e8efff", "#ffe6b8"],
-    ["#f3c2b4", "#ffe3c5", "#d9c2ef"],
-  ];
-
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  let raf = 0;
-  let running = false;
-  let nextBurst = 0;
-
-  const rand = (min, max) => min + Math.random() * (max - min);
-  const pick = (list) => list[(Math.random() * list.length) | 0];
-
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(1, rect.width);
-    height = Math.max(1, rect.height);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-
-  const explode = (cx, cy, colors) => {
-    const count = 76 + ((Math.random() * 30) | 0);
-    flashes.push({ x: cx, y: cy, life: 1 });
-    const power = rand(96, 150);
-    for (let i = 0; i < count; i += 1) {
-      const angle = (i / count) * Math.PI * 2 + rand(-0.08, 0.08);
-      const speed = power * rand(0.4, 1.05);
-      particles.push({
-        x: cx,
-        y: cy,
-        px: cx,
-        py: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: rand(2.2, 3.4),
-        maxLife: 2.7,
-        size: rand(1.1, 1.9),
-        gravity: rand(5, 12),
-        drag: rand(0.975, 0.988),
-        color: pick(colors),
-        twinkle: rand(0, Math.PI * 2),
-      });
-    }
-  };
-
-  const burstInZone = () => {
-    const zone = pick(zones);
-    const x = rand(zone.x[0], zone.x[1]) * width;
-    const y = rand(zone.y[0], zone.y[1]) * height;
-    explode(x, y, pick(palettes));
-  };
-
-  const draw = (now) => {
-    ctx.clearRect(0, 0, width, height);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
-
-    for (let i = flashes.length - 1; i >= 0; i -= 1) {
-      const flash = flashes[i];
-      flash.life -= 0.028;
-      if (flash.life <= 0) {
-        flashes.splice(i, 1);
-        continue;
-      }
-      const radius = 12 + (1 - flash.life) * 26;
-      const glow = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
-      glow.addColorStop(0, "rgba(255, 245, 220, 0.42)");
-      glow.addColorStop(0.35, "rgba(255, 216, 160, 0.16)");
-      glow.addColorStop(1, "rgba(255, 200, 140, 0)");
-      ctx.globalAlpha = flash.life * 0.62;
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = particles.length - 1; i >= 0; i -= 1) {
-      const p = particles[i];
-      p.life -= 0.016;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-      p.px = p.x - p.vx * 0.08;
-      p.py = p.y - p.vy * 0.08;
-      p.vx *= p.drag;
-      p.vy = p.vy * p.drag + p.gravity * 0.016;
-      p.x += p.vx * 0.016;
-      p.y += p.vy * 0.016;
-
-      const life = p.life / p.maxLife;
-      const alpha = Math.pow(Math.max(0, life), 1.05) * (0.9 + 0.1 * Math.sin(now * 0.012 + p.twinkle));
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = p.size;
-      ctx.shadowBlur = 5;
-      ctx.shadowColor = p.color;
-      ctx.beginPath();
-      ctx.moveTo(p.px, p.py);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-
-      if (Math.random() < 0.22) {
-        ctx.globalAlpha = alpha * 0.75;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(0.35, p.size * 0.5), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.shadowBlur = 0;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-  };
-
-  const frame = (now) => {
-    if (!running) return;
-    if (now > nextBurst) {
-      burstInZone();
-      nextBurst = now + rand(1900, 3000);
-    }
-    draw(now);
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const start = () => {
-    if (running) return;
-    resize();
-    running = true;
-    nextBurst = performance.now() + 260;
-    particles.length = 0;
-    flashes.length = 0;
-    if (reduced) {
-      explode(width * 0.34, height * 0.12, palettes[0]);
-      explode(width * 0.74, height * 0.12, palettes[1]);
-      draw(performance.now());
-      return;
-    }
-    raf = window.requestAnimationFrame(frame);
-  };
-
-  const pause = () => {
-    running = false;
-    cancelAnimationFrame(raf);
-    raf = 0;
-  };
-
-  window.addEventListener("resize", () => {
-    if (running) {
-      resize();
-      if (reduced) draw(performance.now());
-    }
-  });
-
-  window.XINYI_STAGE_FIREWORKS = { start, pause };
-})();
-
-
-
-
-
-
-
-</script>
-  <script>
-(() => {
-  "use strict";
-
-  const stage = document.getElementById("birthdayStage");
-  if (!stage) return;
-
-  const stageTransition = document.getElementById("stageTransition");
-  if (stageTransition && stageTransition.parentElement !== document.body) {
-    document.body.append(stageTransition);
-  }
-
-  const cakeFrame = document.getElementById("stageCake");
-  const photoWrap = document.getElementById("stagePhotos");
-  const framesButton = document.getElementById("stageFrames");
-  const letterButton = document.getElementById("stageLetter");
-  const fireworksButton = document.getElementById("stageFireworks");
-
-  const ceremony = document.getElementById("stageCeremony");
-  const ceremonyTitle = document.getElementById("ceremonyTitle");
-  const ceremonyLede = document.getElementById("ceremonyLede");
-  const ceremonyAction = document.getElementById("ceremonyAction");
-
-  const room = document.getElementById("fireworkRoom");
-  const roomVideo = document.getElementById("fireworkRoomVideo");
-  const roomClose = document.getElementById("fireworkRoomClose");
-  const roomSound = document.getElementById("fireworkRoomSound");
-
-  const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
-  const stagePhotoOverrides = new Map([
-    ["五月 · 03", "assets/stage/childhood.jpg?v=stage20261208"],
-    ["就爱这一口", "assets/stage/apple.jpg?v=stage20261208"],
-    ["喜欢", "assets/stage/selfie.jpg?v=stage20261208"],
-  ]);
-  const portrait = photos
-    .map((photo, index) => ({ photo, index }))
-    .filter(({ photo }) => Number(photo.height || 0) > Number(photo.width || 0));
-  const pool = portrait.length >= 5 ? portrait.map(({ index }) => index) : photos.map((_, index) => index);
-  const picks = pool.length
-    ? [0.04, 0.26, 0.46, 0.66, 0.92]
-        .map((ratio) => pool[Math.min(pool.length - 1, Math.round((pool.length - 1) * ratio))])
-        .filter((index, position, list) => list.indexOf(index) === position)
-    : [];
-
-  if (photoWrap) {
-    photoWrap.innerHTML = "";
-    picks.forEach((index) => {
-      const photo = photos[index];
-      if (!photo) return;
-      const card = document.createElement("figure");
-      card.className = "birthday-stage__photo";
-      const image = document.createElement("img");
-      image.src = stagePhotoOverrides.get(photo.label) || stagePhotoOverrides.get(photo.shortLabel) || photo.card;
-      image.alt = "";
-      image.loading = "lazy";
-      image.decoding = "async";
-      const caption = document.createElement("span");
-      caption.textContent = `${photo.shortLabel || photo.month} · ${String(photo.inMonth || index + 1).padStart(2, "0")}`;
-      card.append(image, caption);
-      photoWrap.append(card);
-    });
-  }
-
-  const loadCake = () => {
-    const source = cakeFrame?.dataset.src;
-    if (!cakeFrame || !source) return;
-    if (cakeFrame.src && cakeFrame.src.includes("birthday-sparkle")) return;
-    cakeFrame.src = source;
-  };
-
-  let ceremonyLit = false;
-  let soundOn = false;
-
-  const revealStage = () => {
-    stage.classList.add("is-lit", "is-celebrated");
-    ceremony?.classList.add("is-blown");
-    loadCake();
-    window.XINYI_STAGE_FIREWORKS?.start();
-  };
-
-  const setRoomSound = (on) => {
-    soundOn = on;
-    if (!roomSound) return;
-    roomSound.classList.toggle("is-on", on);
-    roomSound.setAttribute("aria-pressed", String(on));
-    roomSound.textContent = on ? "♪ 原声中" : "♪ 开启原声";
-  };
-
-  const playRoomSound = () => {
-    if (!roomVideo) return;
-    roomVideo.muted = false;
-    roomVideo.volume = 0.04;
-    const attempt = roomVideo.play();
-    if (attempt?.then) {
-      attempt.then(() => {
-        setRoomSound(true);
-        const startedAt = performance.now();
-        const fade = (now) => {
-          const progress = Math.min(1, (now - startedAt) / 1300);
-          roomVideo.volume = 0.04 + progress * 0.64;
-          if (progress < 1) requestAnimationFrame(fade);
-        };
-        requestAnimationFrame(fade);
-      }).catch(() => {
-        roomVideo.muted = true;
-        roomVideo.play().catch(() => {});
-        setRoomSound(false);
-      });
-    } else {
-      setRoomSound(!roomVideo.muted);
-    }
-  };
-
-  const openRoom = () => {
-    if (!room) return;
-    room.hidden = false;
-    document.body.classList.add("is-locked");
-    window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
-    window.XINYI_STAGE_FIREWORKS?.pause();
-    try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-    playRoomSound();
-    void room.offsetWidth;
-    requestAnimationFrame(() => {
-      room.classList.add("is-open");
-      roomClose?.focus({ preventScroll: true });
-    });
-  };
-
-  const closeRoom = () => {
-    if (!room) return;
-    room.classList.remove("is-open");
-    document.body.classList.remove("is-locked");
-    if (roomVideo) roomVideo.pause();
-    room.hidden = true;
-    window.dispatchEvent(new CustomEvent("xinyi:fireworks-close"));
-    loadCake();
-    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
-    window.XINYI_STAGE_FIREWORKS?.start();
-  };
-
-  const completeCeremony = ({ surprise = false } = {}) => {
-    revealStage();
-    if (surprise) {
-      stage.classList.add("is-transitioning");
-      stageTransition?.classList.remove("is-fading", "is-dark", "is-flash", "is-clearing", "is-active");
-      stageTransition?.classList.add("is-bloom");
-      window.setTimeout(() => openRoom(), 420);
-      window.setTimeout(() => {
-        stageTransition?.classList.remove("is-bloom");
-        stageTransition?.classList.add("is-fading");
-      }, 900);
-      window.setTimeout(() => {
-        stageTransition?.classList.remove("is-fading");
-        stage.classList.remove("is-transitioning");
-      }, 2450);
-    }
-  };
-
-  ceremonyAction?.addEventListener("click", () => {
-    if (!ceremonyLit) {
-      ceremonyLit = true;
-      stage.classList.add("is-lit");
-      ceremony?.classList.add("is-lit");
-      if (roomVideo) {
-        roomVideo.preload = "auto";
-        roomVideo.load();
-      }
-      if (ceremonyTitle) ceremonyTitle.textContent = "现在，许一个愿";
-      if (ceremonyLede) ceremonyLede.textContent = "把想说的话留在心里，然后吹灭它。";
-      if (ceremonyAction) ceremonyAction.textContent = "吹灭蜡烛";
-    } else {
-      completeCeremony({ surprise: true });
-    }
-  });
-
-  roomClose?.addEventListener("click", closeRoom);
-  roomSound?.addEventListener("click", () => {
-    if (soundOn) {
-      if (roomVideo) roomVideo.muted = true;
-      setRoomSound(false);
-    } else {
-      playRoomSound();
-    }
-  });
-
-  fireworksButton?.addEventListener("click", openRoom);
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && room && !room.hidden) closeRoom();
-  });
-
-  framesButton?.addEventListener("click", () => {
-    document.getElementById("frames")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  letterButton?.addEventListener("click", () => {
-    document.getElementById("openLetter")?.click();
-  });
-})();
-
-
-
-
-
-
-
-
-
-
-
-
-</script>
+  
+  
   <script>
 (() => {
   "use strict";
@@ -26065,7 +25662,6 @@ window.XINYI_PHOTOS = [
   const loading = document.getElementById("roseEasterLoading");
   if (!heart || !dialog || !frame || !closeButton) return;
 
-  const cakeFrame = document.getElementById("stageCake");
   let lastTap = 0;
   let loaded = false;
 
@@ -26076,8 +25672,6 @@ window.XINYI_PHOTOS = [
     dialog.showModal();
     document.body.classList.add("is-rose-open");
 
-    try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
-    window.XINYI_STAGE_FIREWORKS?.pause();
     window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
   };
 
@@ -26124,15 +25718,131 @@ window.XINYI_PHOTOS = [
       frame.src = "about:blank";
       loaded = false;
     }
-    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
-    window.XINYI_STAGE_FIREWORKS?.start();
     window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
   });
 })();
 
 </script>
+<style id="xinyi-empty-slots">
+  .cake-slot {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: min(92vw, 580px);
+    height: min(58vh, 560px);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .firework-slot {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .birthday-stage__cake-caption {
+    display: none !important;
+  }
+</style>
+<script>
+(() => {
+  const stage = document.getElementById("birthdayStage");
+  if (!stage) return;
+  const ceremony = document.getElementById("stageCeremony");
+  const title = document.getElementById("ceremonyTitle");
+  const lede = document.getElementById("ceremonyLede");
+  const action = document.getElementById("ceremonyAction");
+  const photoWrap = document.getElementById("stagePhotos");
+  const framesButton = document.getElementById("stageFrames");
+  const letterButton = document.getElementById("stageLetter");
+  const fireworksButton = document.getElementById("stageFireworks");
+  const room = document.getElementById("fireworkRoom");
+  const roomClose = document.getElementById("fireworkRoomClose");
+
+  // Keep the five floating photos, without any cake logic.
+  const photos = Array.isArray(window.XINYI_PHOTOS) ? window.XINYI_PHOTOS : [];
+  const portrait = photos
+    .map((photo, index) => ({ photo, index }))
+    .filter(({ photo }) => Number(photo.height || 0) > Number(photo.width || 0));
+  const pool = portrait.length >= 5 ? portrait.map(({ index }) => index) : photos.map((_, index) => index);
+  const picks = pool.length
+    ? [0.04, 0.26, 0.46, 0.66, 0.92]
+        .map((ratio) => pool[Math.min(pool.length - 1, Math.round((pool.length - 1) * ratio))])
+        .filter((index, position, list) => list.indexOf(index) === position)
+    : [];
+  const overrides = new Map([
+    ["五月 · 03", "assets/stage/childhood.jpg?v=stage20261208"],
+    ["就爱这一口", "assets/stage/apple.jpg?v=stage20261208"],
+    ["喜欢", "assets/stage/selfie.jpg?v=stage20261208"],
+  ]);
+  if (photoWrap) {
+    photoWrap.innerHTML = "";
+    picks.forEach((index) => {
+      const photo = photos[index];
+      if (!photo) return;
+      const card = document.createElement("figure");
+      card.className = "birthday-stage__photo";
+      const image = document.createElement("img");
+      image.src = overrides.get(photo.label) || overrides.get(photo.shortLabel) || photo.card;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      const caption = document.createElement("span");
+      caption.textContent = `${photo.shortLabel || photo.month} · ${String(photo.inMonth || index + 1).padStart(2, "0")}`;
+      card.append(image, caption);
+      photoWrap.append(card);
+    });
+  }
+
+  let lit = false;
+  action?.addEventListener("click", () => {
+    if (!lit) {
+      lit = true;
+      stage.classList.add("is-lit");
+      ceremony?.classList.add("is-lit");
+      if (title) title.textContent = "现在，许一个愿";
+      if (lede) lede.textContent = "把想说的话留在心里，然后吹灭它。";
+      if (action) action.textContent = "吹灭蜡烛";
+      return;
+    }
+    stage.classList.add("is-celebrated");
+    ceremony?.classList.add("is-blown");
+  });
+
+  const openRoom = () => {
+    if (!room) return;
+    room.hidden = false;
+    document.body.classList.add("is-locked");
+    requestAnimationFrame(() => {
+      room.classList.add("is-open");
+      roomClose?.focus({ preventScroll: true });
+    });
+  };
+  const closeRoom = () => {
+    if (!room) return;
+    room.classList.remove("is-open");
+    document.body.classList.remove("is-locked");
+    room.hidden = true;
+  };
+
+  framesButton?.addEventListener("click", () => {
+    document.getElementById("frames")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  letterButton?.addEventListener("click", () => {
+    document.getElementById("openLetter")?.click();
+  });
+  fireworksButton?.addEventListener("click", openRoom);
+  roomClose?.addEventListener("click", closeRoom);
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && room && !room.hidden) closeRoom();
+  });
+})();
+</script>
 </body>
 </html>
+
 
 
 
