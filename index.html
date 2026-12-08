@@ -12,6 +12,7 @@
     main { width: min(78vw, 320px); text-align: center; }
     .dot { width: 7px; height: 7px; margin: 0 auto 18px; border-radius: 50%; background: #e7c79a; box-shadow: 0 0 18px rgba(231, 199, 154, .8); animation: pulse 1.4s ease-in-out infinite; }
     p { margin: 0; letter-spacing: .12em; color: rgba(246, 228, 205, .72); }
+    .sub { margin-top: 8px; font-size: 11px; letter-spacing: .06em; color: rgba(246, 228, 205, .35); }
     a { display: inline-block; margin-top: 18px; color: rgba(246, 228, 205, .55); font-size: 12px; }
     @keyframes pulse { 50% { opacity: .32; transform: scale(.78); } }
   </style>
@@ -20,16 +21,57 @@
   <main>
     <div class="dot"></div>
     <p>正在进入…</p>
-    <a id="fallback" href="#">如果长时间没有进入，点这里</a>
+    <p class="sub" id="stage">准备内容</p>
+    <a id="fallback" href="https://ac1314-520.github.io/xinyi-birthday/app.html" hidden>直接打开原页面</a>
   </main>
   <script>
     (() => {
-      const base = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@main/app.html";
-      const query = location.search || "";
-      const target = base + query;
+      const CDN = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@main/";
+      const status = document.getElementById("stage");
       const fallback = document.getElementById("fallback");
-      if (fallback) fallback.href = target;
-      location.replace(target);
+      const query = location.search || "";
+            const mark = (text) => { if (status) status.textContent = text; };
+
+      const load = async () => {
+        try {
+          mark("加载页面");
+          const [appRes, cakeRes, roseRes] = await Promise.all([
+            fetch(CDN + "app.html", { cache: "force-cache" }),
+            fetch(CDN + "assets/birthday-sparkle.html", { cache: "force-cache" }),
+            fetch(CDN + "assets/rose-easter-egg.html", { cache: "force-cache" }),
+          ]);
+          if (!appRes.ok || !cakeRes.ok || !roseRes.ok) throw new Error("CDN 未返回页面");
+          mark("准备 3D 蛋糕");
+          const [appHtml, cakeHtml, roseHtml] = await Promise.all([
+            appRes.text(),
+            cakeRes.text(),
+            roseRes.text(),
+          ]);
+
+          const cakeBlob = URL.createObjectURL(new Blob([
+            cakeHtml.replace(/if \(!params\.has\(["']qa["']\)\) return;/, "if (false) return;"),
+          ], { type: "text/html" }));
+          const roseBlob = URL.createObjectURL(new Blob([roseHtml], { type: "text/html" }));
+
+          let html = appHtml
+            .replaceAll("assets/birthday-sparkle.html?qa&scene=cake&v=cake20261208", cakeBlob)
+            .replaceAll("assets/rose-easter-egg.html?v=rose20261208c", roseBlob)
+            .replace("<head>", '<head><base href="' + CDN + '">');
+
+          mark("载入页面");
+          document.open();
+          document.write(html);
+          document.close();
+        } catch (error) {
+          mark("网络较慢，改用原页面");
+          if (fallback) {
+            fallback.hidden = false;
+            fallback.href = "https://ac1314-520.github.io/xinyi-birthday/app.html" + query;
+          }
+          console.error(error);
+        }
+      };
+      load();
     })();
   </script>
 </body>
