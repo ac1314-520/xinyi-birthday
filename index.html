@@ -21421,7 +21421,8 @@ body.is-cake-focus-open {
           <p class="outro__name">生日快乐，欣仪。</p>
           <div class="outro__rule" aria-hidden="true"><span></span><b>✦</b><span></span></div>
           <p class="outro__meta">2020.01.04 — FOREVER <span>·</span> NO. 21</p>
-          <button class="outro-heart" id="letterHeart" type="button" aria-label="双击打开玫瑰花彩蛋" title="双击打开">
+          <button class="outro-heart" id="letterHeart" type="button" aria-label="双击打开玫瑰花彩蛋" title="双击打开玫瑰花">
+            <span class="outro-heart__hint">双击有惊喜</span>
             <svg viewBox="0 0 64 64" aria-hidden="true">
               <path d="M32 52S13 40.5 13 26.5A10.5 10.5 0 0 1 32 19a10.5 10.5 0 0 1 19 7.5C51 40.5 32 52 32 52Z"></path>
             </svg>
@@ -26054,15 +26055,31 @@ window.XINYI_PHOTO_NOTES = [
     position: absolute;
     right: 3.5%;
     bottom: 6%;
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     padding: 0;
     border: 0;
-    background: transparent;
-    color: rgba(159, 116, 103, 0.42);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 205, .28), rgba(255, 224, 205, 0) 68%);
+    color: rgba(174, 108, 96, 0.78);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: color .3s ease, transform .3s ease;
+    animation: outro-heart-breathe 3.4s ease-in-out infinite;
+  }
+  .outro-heart__hint {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font: 500 10px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    letter-spacing: .14em;
+    color: rgba(174, 108, 96, .72);
+  }
+  @keyframes outro-heart-breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 210, 190, 0)); }
+    50% { transform: scale(1.07); filter: drop-shadow(0 0 10px rgba(255, 210, 190, .55)); }
   }
   .outro-heart svg { width: 100%; height: 100%; overflow: visible; }
   .outro-heart path {
@@ -26120,7 +26137,7 @@ window.XINYI_PHOTO_NOTES = [
 </style>
 <dialog class="rose-easter-dialog" id="roseEasterDialog" aria-label="星烬白蔷">
   <div class="rose-easter-shell">
-    <iframe id="roseEasterFrame" data-src="assets/rose-easter-egg.html?v=starrose20261208" title="星烬白蔷" allow="autoplay; fullscreen"></iframe>
+    <iframe id="roseEasterFrame" data-src="assets/rose-easter-egg.html?v=starrose20261208b" title="星烬白蔷" allow="autoplay; fullscreen"></iframe>
     <button class="rose-easter-close" id="roseEasterClose" type="button" aria-label="关闭">×</button>
     <div class="rose-easter-loading" id="roseEasterLoading">正在盛开…</div>
   </div>
