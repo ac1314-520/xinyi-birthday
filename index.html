@@ -21421,6 +21421,11 @@ body.is-cake-focus-open {
           <p class="outro__name">生日快乐，欣仪。</p>
           <div class="outro__rule" aria-hidden="true"><span></span><b>✦</b><span></span></div>
           <p class="outro__meta">2020.01.04 — FOREVER <span>·</span> NO. 21</p>
+          <button class="outro-heart" id="letterHeart" type="button" aria-label="双击打开玫瑰花彩蛋" title="双击打开">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 52S13 40.5 13 26.5A10.5 10.5 0 0 1 32 19a10.5 10.5 0 0 1 19 7.5C51 40.5 32 52 32 52Z"></path>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -26043,6 +26048,142 @@ window.XINYI_PHOTO_NOTES = [
       }
     })();
   </script>
+<style id="rose-easter-style">
+  .outro { position: relative; }
+  .outro-heart {
+    position: absolute;
+    right: 3.5%;
+    bottom: 6%;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgba(159, 116, 103, 0.42);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .3s ease, transform .3s ease;
+  }
+  .outro-heart svg { width: 100%; height: 100%; overflow: visible; }
+  .outro-heart path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .outro-heart:hover, .outro-heart:focus-visible { color: rgba(159, 116, 103, 0.8); transform: scale(1.05); outline: none; }
+
+  .rose-easter-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background: #07060c;
+    overflow: hidden;
+  }
+  .rose-easter-dialog::backdrop { background: rgba(5, 4, 10, .92); }
+  .rose-easter-shell { position: fixed; inset: 0; background: #07060c; }
+  .rose-easter-shell iframe { width: 100%; height: 100%; border: 0; display: block; background: #07060c; }
+  .rose-easter-close {
+    position: absolute;
+    z-index: 3;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 228, 208, .28);
+    background: rgba(8, 7, 12, .52);
+    color: rgba(250, 240, 226, .82);
+    font: 24px/34px -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .rose-easter-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #07060c;
+    color: rgba(246, 228, 205, .62);
+    font: 12px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    letter-spacing: .14em;
+    transition: opacity .4s ease;
+  }
+  .rose-easter-loading.is-hidden { opacity: 0; pointer-events: none; }
+  body.is-rose-open { overflow: hidden; }
+</style>
+<dialog class="rose-easter-dialog" id="roseEasterDialog" aria-label="星烬白蔷">
+  <div class="rose-easter-shell">
+    <iframe id="roseEasterFrame" data-src="assets/rose-easter-egg.html?v=starrose20261208" title="星烬白蔷" allow="autoplay; fullscreen"></iframe>
+    <button class="rose-easter-close" id="roseEasterClose" type="button" aria-label="关闭">×</button>
+    <div class="rose-easter-loading" id="roseEasterLoading">正在盛开…</div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const heart = document.getElementById("letterHeart");
+  const dialog = document.getElementById("roseEasterDialog");
+  const frame = document.getElementById("roseEasterFrame");
+  const closeButton = document.getElementById("roseEasterClose");
+  const loading = document.getElementById("roseEasterLoading");
+  const cakeFrame = document.getElementById("stageCake");
+  if (!heart || !dialog || !frame) return;
+
+  let lastTap = 0;
+  let loaded = false;
+
+  const open = () => {
+    if (dialog.open) return;
+    loading?.classList.remove("is-hidden");
+    frame.src = frame.dataset.src;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    document.body.classList.add("is-rose-open");
+    try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
+    window.XINYI_STAGE_FIREWORKS?.pause();
+    window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
+  };
+
+  const close = () => {
+    if (dialog.open && typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  };
+
+  heart.addEventListener("dblclick", (event) => { event.preventDefault(); open(); });
+  heart.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch") return;
+    const now = performance.now();
+    if (now - lastTap < 380) { lastTap = 0; open(); }
+    else lastTap = now;
+  });
+  heart.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    open();
+  });
+
+  closeButton?.addEventListener("click", close);
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+  frame.addEventListener("load", () => {
+    if (!frame.src.includes("rose-easter-egg")) return;
+    loaded = true;
+    loading?.classList.add("is-hidden");
+  });
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("is-rose-open");
+    window.XINYI_STAGE_FIREWORKS?.start();
+    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
+    window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
+    if (loaded) { frame.src = "about:blank"; loaded = false; }
+  });
+})();
+</script>
 </body>
 </html>
 
