@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   胡欣仪 · 二十一岁生日快乐
   页面版：主页面、字体、Three.js、照片清单与交互已内嵌；
@@ -9,6 +9,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <script>document.documentElement.classList.toggle("is-android", /Android/i.test(navigator.userAgent));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="给胡欣仪的二十一岁生日小宇宙：从 2020.01.04 的那个深夜开始的故事。">
   <meta name="robots" content="noindex, nofollow">
@@ -21097,6 +21098,14 @@ body.is-rose-open {
   }
 }
 
+/* Android: fixed full-screen photo/grain layers force the compositor to
+   repaint the whole viewport on every scroll frame. They are purely
+   decorative and invisible behind the opaque sections. */
+html.is-android .page-backdrop,
+html.is-android .film-grain {
+  display: none !important;
+}
+
 </style>
 </head>
 <body class="is-auth-locked">
@@ -25472,6 +25481,32 @@ window.XINYI_PHOTOS = [
     }
   });
 
+  // Android keeps a WebGL iframe alive even after it scrolls away. Pause the
+  // cake and the code fireworks while the stage is off-screen, then resume
+  // when it returns. This is invisible, but removes the biggest scroll cost.
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  let stageVisible = true;
+  if (isAndroid && "IntersectionObserver" in window) {
+    const stageObserver = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      const nextVisible = entry.isIntersecting && entry.intersectionRatio > 0.12;
+      if (nextVisible === stageVisible) return;
+      stageVisible = nextVisible;
+
+      if (!stageVisible) {
+        try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
+        window.XINYI_STAGE_FIREWORKS?.pause();
+        return;
+      }
+
+      if (stage.classList.contains("is-lit") && (!room || room.hidden)) {
+        try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
+        window.XINYI_STAGE_FIREWORKS?.start();
+      }
+    }, { threshold: [0, 0.12, 0.25] });
+    stageObserver.observe(stage);
+  }
+
   fireworksButton?.addEventListener("click", openRoom);
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && room && !room.hidden) closeRoom();
@@ -26124,8 +26159,15 @@ window.XINYI_PHOTOS = [
       frame.src = "about:blank";
       loaded = false;
     }
-    try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
-    window.XINYI_STAGE_FIREWORKS?.start();
+    const stage = document.getElementById("birthdayStage");
+    const stageRect = stage?.getBoundingClientRect();
+    const stageStillVisible = Boolean(
+      stageRect && stageRect.bottom > innerHeight * 0.12 && stageRect.top < innerHeight * 0.88
+    );
+    if (stageStillVisible) {
+      try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
+      window.XINYI_STAGE_FIREWORKS?.start();
+    }
     window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
   });
 })();
