@@ -26131,7 +26131,14 @@ window.XINYI_PHOTOS = [
 })();
 
 </script>
-<style id="xinyi-fireworks-media">
+<style id="xinyi-stable-fix">
+  html.ceremony-lock,
+  body.ceremony-lock {
+    overflow: hidden !important;
+    height: 100% !important;
+    overscroll-behavior: none !important;
+  }
+
   .firework-room__video,
   .firework-room.is-open .firework-room__video {
     opacity: 1 !important;
@@ -26139,164 +26146,6 @@ window.XINYI_PHOTOS = [
     -webkit-filter: none !important;
     transform: none !important;
     transition: none !important;
-  }
-</style>
-<script>
-(() => {
-  const room = document.getElementById("fireworkRoom");
-  const video = document.getElementById("fireworkRoomVideo");
-  const action = document.getElementById("ceremonyAction");
-  const closeButton = document.getElementById("fireworkRoomClose");
-  const oldSound = document.getElementById("fireworkRoomSound");
-  const standaloneFireworks = document.getElementById("stageFireworks");
-  if (!room || !video) return;
-
-  const videoSource = video.getAttribute("src");
-  const audioSource = "assets/fireworks-sound.m4a?v=fireworkssound20261208";
-  const audio = document.createElement("audio");
-  audio.src = audioSource;
-  audio.preload = "auto";
-  audio.loop = true;
-  audio.volume = 0.68;
-  audio.setAttribute("playsinline", "true");
-  audio.style.display = "none";
-  room.append(audio);
-
-  // The original film is always muted. Its own audio track is played
-  // separately below; this is what keeps iOS/WeChat from freezing the frame.
-  const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
-  mutedDescriptor.set.call(video, true);
-  Object.defineProperty(video, "muted", {
-    configurable: true,
-    get() { return true; },
-    set() { mutedDescriptor.set.call(video, true); }
-  });
-  video.volume = 0;
-  video.setAttribute("webkit-playsinline", "true");
-  video.setAttribute("x5-playsinline", "true");
-  video.setAttribute("x5-video-player-type", "h5");
-  video.setAttribute("x5-video-player-fullscreen", "false");
-  video.preload = "metadata";
-
-  const nativeLoad = video.load.bind(video);
-  video.load = () => {};
-
-  const soundButton = oldSound ? oldSound.cloneNode(true) : null;
-  if (oldSound && soundButton) oldSound.replaceWith(soundButton);
-
-  const setSoundUI = (on) => {
-    if (!soundButton) return;
-    soundButton.classList.toggle("is-on", on);
-    soundButton.setAttribute("aria-pressed", String(on));
-    soundButton.textContent = on ? "♪ 原声中" : "♪ 开启原声";
-  };
-  setSoundUI(false);
-
-  const ensureVideo = () => {
-    if (!video.hasAttribute("src") && videoSource) {
-      video.setAttribute("src", videoSource);
-      nativeLoad();
-    }
-  };
-
-  const startAudio = () => {
-    audio.muted = false;
-    audio.volume = 0.68;
-    audio.play().then(() => setSoundUI(true)).catch(() => setSoundUI(false));
-  };
-
-  const begin = () => {
-    ensureVideo();
-    if (!audio.hasAttribute("src")) {
-      audio.setAttribute("src", audioSource);
-      audio.load();
-    }
-    audio.currentTime = 0;
-    startAudio();
-
-    // Wait for the existing room-opening code to finish, then start the
-    // muted film on the visible layer. This keeps the close bar and
-    // transition intact instead of creating an early duplicate layer.
-    let attempts = 0;
-    const syncStart = () => {
-      attempts += 1;
-      if (room.hidden && attempts < 50) {
-        window.setTimeout(syncStart, 50);
-        return;
-      }
-      const offset = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
-      try { if (video.readyState > 0) video.currentTime = offset; } catch {}
-      video.muted = true;
-      video.volume = 0;
-      video.play().catch(() => {});
-    };
-    syncStart();
-  };
-
-  // First candle click only prepares the original film. The second click
-  // starts the audio gesture; the film starts once the room is visible.
-  let clicks = 0;
-  action?.addEventListener("click", () => {
-    clicks += 1;
-    if (clicks === 1) {
-      ensureVideo();
-      video.preload = "auto";
-      nativeLoad();
-      return;
-    }
-    if (clicks === 2) begin();
-  }, { capture: true });
-
-  standaloneFireworks?.addEventListener("click", () => {
-    ensureVideo();
-    video.preload = "auto";
-    nativeLoad();
-    begin();
-  }, { capture: true });
-
-  soundButton?.addEventListener("click", () => {
-    if (audio.muted) startAudio();
-    else { audio.muted = true; setSoundUI(false); }
-  });
-
-  const releaseMedia = () => {
-    audio.pause();
-    audio.currentTime = 0;
-    audio.removeAttribute("src");
-    audio.load();
-    video.pause();
-    video.removeAttribute("src");
-    nativeLoad();
-    setSoundUI(false);
-  };
-
-  closeButton?.addEventListener("click", () => {
-    // Free the decoder before WebGL resumes underneath.
-    releaseMedia();
-  }, { capture: true });
-
-  new MutationObserver(() => {
-    if (room.hidden) {
-      audio.pause();
-      setSoundUI(false);
-    }
-  }).observe(room, { attributes: true, attributeFilter: ["hidden"] });
-
-  if (window.WeixinJSBridge) {
-    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
-  } else {
-    document.addEventListener("WeixinJSBridgeReady", () => {
-      window.WeixinJSBridge?.invoke("getNetworkType", {}, () => {});
-    }, { once: true });
-  }
-})();
-</script>
-<style id="xinyi-ceremony-cake-fix">
-  html.ceremony-lock,
-  body.ceremony-lock {
-    overflow: hidden !important;
-    height: 100% !important;
-    overscroll-behavior: none !important;
   }
 
   .stage-cake-fallback {
@@ -26318,15 +26167,94 @@ window.XINYI_PHOTOS = [
 </style>
 <script>
 (() => {
+  const room = document.getElementById("fireworkRoom");
+  const video = document.getElementById("fireworkRoomVideo");
+  const action = document.getElementById("ceremonyAction");
+  const closeButton = document.getElementById("fireworkRoomClose");
+  const oldSound = document.getElementById("fireworkRoomSound");
+  const standaloneFireworks = document.getElementById("stageFireworks");
   const stage = document.getElementById("birthdayStage");
   const cake = document.getElementById("stageCake");
-  const room = document.getElementById("fireworkRoom");
   const center = stage?.querySelector(".birthday-stage__center");
-  const closeButton = document.getElementById("fireworkRoomClose");
-  const action = document.getElementById("ceremonyAction");
-  if (!stage) return;
+  if (!room || !video) return;
 
-  // The candle page must not scroll into the album until the wish is blown.
+  const videoSource = video.getAttribute("src");
+  const audioSource = "assets/fireworks-sound.m4a?v=fireworkssound20261208";
+  const audio = document.createElement("audio");
+  audio.src = audioSource;
+  audio.preload = "auto";
+  audio.loop = true;
+  audio.volume = 0.68;
+  audio.setAttribute("playsinline", "true");
+  audio.style.display = "none";
+  room.append(audio);
+
+  // The original film plays muted; its own audio track plays separately.
+  const mutedDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+  mutedDescriptor.set.call(video, true);
+  Object.defineProperty(video, "muted", {
+    configurable: true,
+    get() { return true; },
+    set() { mutedDescriptor.set.call(video, true); }
+  });
+  video.volume = 0;
+  video.setAttribute("webkit-playsinline", "true");
+  video.setAttribute("x5-playsinline", "true");
+  video.setAttribute("x5-video-player-type", "h5");
+  video.setAttribute("x5-video-player-fullscreen", "false");
+  video.preload = "metadata";
+  const nativeLoad = video.load.bind(video);
+  video.load = () => {};
+
+  const soundButton = oldSound ? oldSound.cloneNode(true) : null;
+  if (oldSound && soundButton) oldSound.replaceWith(soundButton);
+  const setSoundUI = (on) => {
+    if (!soundButton) return;
+    soundButton.classList.toggle("is-on", on);
+    soundButton.setAttribute("aria-pressed", String(on));
+    soundButton.textContent = on ? "♪ 原声中" : "♪ 开启原声";
+  };
+  setSoundUI(false);
+
+  const ensureVideo = () => {
+    if (!video.hasAttribute("src") && videoSource) {
+      video.setAttribute("src", videoSource);
+      nativeLoad();
+    }
+  };
+
+  const startAudio = () => {
+    if (!audio.hasAttribute("src")) {
+      audio.setAttribute("src", audioSource);
+      audio.load();
+    }
+    audio.muted = false;
+    audio.volume = 0.68;
+    audio.play().then(() => setSoundUI(true)).catch(() => setSoundUI(false));
+  };
+
+  const startVideo = () => {
+    ensureVideo();
+    video.muted = true;
+    video.volume = 0;
+    video.play().catch(() => {});
+  };
+
+  const openRoomNow = () => {
+    room.hidden = false;
+    document.body.classList.add("is-locked");
+    window.dispatchEvent(new CustomEvent("xinyi:fireworks-open"));
+    window.XINYI_STAGE_FIREWORKS?.pause();
+    try { cake?.contentWindow?.postMessage("pause", "*"); } catch {}
+    requestAnimationFrame(() => {
+      room.classList.add("is-open");
+      closeButton?.focus({ preventScroll: true });
+    });
+    startVideo();
+    startAudio();
+  };
+
+  // Candle page must not scroll into the album until the wish is blown.
   const lock = () => {
     document.documentElement.classList.add("ceremony-lock");
     document.body.classList.add("ceremony-lock");
@@ -26335,13 +26263,49 @@ window.XINYI_PHOTOS = [
     document.documentElement.classList.remove("ceremony-lock");
     document.body.classList.remove("ceremony-lock");
   };
-  if (!stage.classList.contains("is-celebrated")) lock();
-  new MutationObserver(() => {
-    if (stage.classList.contains("is-celebrated")) unlock();
-  }).observe(stage, { attributes: true, attributeFilter: ["class"] });
+  if (!stage?.classList.contains("is-celebrated")) lock();
+  if (stage) {
+    new MutationObserver(() => {
+      if (stage.classList.contains("is-celebrated")) unlock();
+    }).observe(stage, { attributes: true, attributeFilter: ["class"] });
+  }
 
-  // Some phone GPUs lose the iframe's WebGL surface under the full-screen
-  // film. Reload it behind a static cake instead of leaving a black hole.
+  let clicks = 0;
+  action?.addEventListener("click", () => {
+    clicks += 1;
+    if (clicks === 1) {
+      ensureVideo();
+      video.preload = "auto";
+      nativeLoad();
+      return;
+    }
+    if (clicks === 2) {
+      window.setTimeout(openRoomNow, 0);
+    }
+  }, { capture: true });
+
+  let touchTaps = 0;
+  action?.addEventListener("touchend", () => {
+    touchTaps += 1;
+    if (touchTaps === 2) startAudio();
+  }, { capture: true, passive: true });
+
+  standaloneFireworks?.addEventListener("click", () => {
+    ensureVideo();
+    video.preload = "auto";
+    nativeLoad();
+    window.setTimeout(() => {
+      startVideo();
+      startAudio();
+    }, 0);
+  }, { capture: true });
+
+  soundButton?.addEventListener("click", () => {
+    if (audio.muted) startAudio();
+    else { audio.muted = true; setSoundUI(false); }
+  });
+
+  // Static cake while the iframe reloads; never a black hole.
   let fallback = null;
   if (center && cake) {
     fallback = document.createElement("img");
@@ -26357,55 +26321,41 @@ window.XINYI_PHOTOS = [
       try { cake.src = "about:blank"; } catch {}
       window.setTimeout(() => {
         cake.src = cake.dataset.src;
-        cake.addEventListener("load", () => {
-          fallback.classList.remove("is-visible");
-        }, { once: true });
+        cake.addEventListener("load", () => fallback.classList.remove("is-visible"), { once: true });
       }, 40);
     }, 250);
   };
-  closeButton?.addEventListener("click", reloadCake, { capture: true });
+
+  closeButton?.addEventListener("click", () => {
+    audio.pause();
+    audio.currentTime = 0;
+    video.pause();
+    video.removeAttribute("src");
+    nativeLoad();
+    audio.removeAttribute("src");
+    audio.load();
+    setSoundUI(false);
+    window.setTimeout(reloadCake, 120);
+  }, { capture: true });
+
   if (room) {
-    new MutationObserver(() => {
-      if (room.hidden) reloadCake();
-    }).observe(room, { attributes: true, attributeFilter: ["hidden"] });
     let roomWasOpen = false;
     window.setInterval(() => {
-      if (!room.hidden) {
-        roomWasOpen = true;
-        return;
-      }
-      if (roomWasOpen) {
+      if (!room.hidden) roomWasOpen = true;
+      else if (roomWasOpen) {
         roomWasOpen = false;
         reloadCake();
       }
     }, 240);
   }
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !document.getElementById("fireworkRoom")?.hidden) {
-      reloadCake();
-    }
-  });
 
-  // On touch, start the separate audio track in the touchend gesture; the
-  // existing click handler still owns opening the room (avoids two layers).
-  let touchTaps = 0;
-  action?.addEventListener("touchend", () => {
-    touchTaps += 1;
-    if (touchTaps === 2) {
-      const audio = [...document.querySelectorAll("audio")].find((el) =>
-        el.getAttribute("src")?.includes("fireworks-sound")
-      );
-      if (audio) {
-        if (!audio.hasAttribute("src")) {
-          audio.setAttribute("src", "assets/fireworks-sound.m4a?v=fireworkssound20261208");
-          audio.load();
-        }
-        audio.muted = false;
-        audio.volume = 0.68;
-        audio.play().catch(() => {});
-      }
-    }
-  }, { capture: true, passive: true });
+  if (window.WeixinJSBridge) {
+    window.WeixinJSBridge.invoke("getNetworkType", {}, () => {});
+  } else {
+    document.addEventListener("WeixinJSBridgeReady", () => {
+      window.WeixinJSBridge?.invoke("getNetworkType", {}, () => {});
+    }, { once: true });
+  }
 })();
 </script>
 </body>
