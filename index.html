@@ -26189,10 +26189,8 @@ window.XINYI_PHOTO_NOTES = [
   const roomVideo = document.getElementById("fireworkRoomVideo");
   if (!heart || !dialog || !frame) return;
 
-  const ROSE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@526dcc25650133a8db826465b3d7c9384fab11a1/assets/rose-easter-egg.html.gz?v=starrose20261208d";
   let lastTap = 0;
   let loaded = false;
-  let objectUrl = null;
   let musicWasPlaying = false;
   let roomWasPlaying = false;
 
@@ -26207,37 +26205,14 @@ window.XINYI_PHOTO_NOTES = [
       roomWasPlaying = true;
       roomVideo.pause();
     }
+    // Load the original rose file directly; no gzip/blob path on mobile.
+    frame.src = frame.dataset.src;
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     document.body.classList.add("is-rose-open");
     try { cakeFrame?.contentWindow?.postMessage("pause", "*"); } catch {}
     window.XINYI_STAGE_FIREWORKS?.pause();
     window.dispatchEvent(new CustomEvent("xinyi:rose-open"));
-
-    // The rose bytes are requested only here, on the double-click gesture.
-    fetch(ROSE_GZ, { cache: "force-cache" })
-      .then((response) => {
-        if (!response.ok) throw new Error("rose cdn " + response.status);
-        return response.arrayBuffer();
-      })
-      .then(async (buffer) => {
-        const bytes = new Uint8Array(buffer);
-        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-          if (!("DecompressionStream" in window)) throw new Error("no gzip support");
-          return new Response(
-            new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))
-          ).text();
-        }
-        return new TextDecoder().decode(buffer);
-      })
-      .then((html) => {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-        frame.src = objectUrl;
-      })
-      .catch(() => {
-        frame.src = frame.dataset.src;
-      });
   };
 
   const close = () => {
@@ -26245,7 +26220,6 @@ window.XINYI_PHOTO_NOTES = [
     else dialog.removeAttribute("open");
   };
 
-  // Single click does nothing; only double-click / double-tap / keyboard opens.
   heart.addEventListener("dblclick", (event) => { event.preventDefault(); open(); });
   heart.addEventListener("pointerup", (event) => {
     if (event.pointerType !== "touch") return;
@@ -26271,10 +26245,6 @@ window.XINYI_PHOTO_NOTES = [
     window.XINYI_STAGE_FIREWORKS?.start();
     try { cakeFrame?.contentWindow?.postMessage("resume", "*"); } catch {}
     window.dispatchEvent(new CustomEvent("xinyi:rose-close"));
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      objectUrl = null;
-    }
     frame.src = "about:blank";
     loaded = false;
     if (musicWasPlaying && bgMusic) {
@@ -26287,50 +26257,6 @@ window.XINYI_PHOTO_NOTES = [
     }
     heart.focus({ preventScroll: true });
   });
-})();
-</script>
-<script id="cake-blob-loader">
-(() => {
-  const cake = document.getElementById("stageCake");
-  const action = document.getElementById("ceremonyAction");
-  const stage = document.getElementById("birthdayStage");
-  const roomVideo = document.getElementById("fireworkRoomVideo");
-  if (!cake || !action) return;
-  const CAKE_GZ = "https://gcore.jsdelivr.net/gh/ac1314-520/xinyi-birthday@526dcc25650133a8db826465b3d7c9384fab11a1/assets/birthday-sparkle.html.gz?v=cakefast20261208";
-  let started = false;
-  const startVideoPreload = () => {
-    if (!roomVideo) return;
-    roomVideo.preload = "auto";
-    roomVideo.load();
-  };
-  const prepareCake = async () => {
-    try {
-      const response = await fetch(CAKE_GZ, { cache: "force-cache" });
-      if (!response.ok) throw new Error("cake cdn " + response.status);
-      const buffer = await response.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) throw new Error("cake gzip");
-      if (!("DecompressionStream" in window)) throw new Error("no gzip support");
-      const html = await new Response(
-        new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))
-      ).text();
-      const prepared = html.replace(/if \(!params\.has\(["']qa["']\)\) return;/, "if (false) return;");
-      const url = URL.createObjectURL(new Blob([prepared], { type: "text/html" }));
-      cake.dataset.src = url;
-      if (stage?.classList.contains("is-celebrated")) cake.src = url;
-    } catch {}
-    startVideoPreload();
-  };
-  window.setTimeout(() => {
-    if (started) return;
-    started = true;
-    prepareCake();
-  }, 2500);
-  action.addEventListener("click", () => {
-    if (started) return;
-    started = true;
-    prepareCake();
-  }, { capture: true });
 })();
 </script>
 </body>
