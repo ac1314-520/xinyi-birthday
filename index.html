@@ -25348,6 +25348,11 @@ window.XINYI_PHOTO_NOTES = [
 
   const startRoomMedia = (restart = false) => {
     if (!roomVideo) return;
+    if (room) {
+      room.hidden = false;
+      document.body.classList.add("is-locked");
+      requestAnimationFrame(() => room.classList.add("is-open"));
+    }
     roomVideo.muted = true;
     roomVideo.volume = 0;
     if (restart) {
